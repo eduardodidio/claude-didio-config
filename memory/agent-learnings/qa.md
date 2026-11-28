@@ -128,6 +128,14 @@
 
 **What worked:** Live fire validation with real data (6 War Room cards through the full lifecycle) was more valuable than synthetic-only testing. The exercise uncovered the dry-run status issue (cards left in "triaging" after `--dry-run`) that unit tests alone would not have caught. Running E2E tests (19/19 TAP) before writing the QA report grounded the verdict in fresh evidence.
 
+## F36 — 2026-11-27
+
+**What worked:** Running the Bravo scanner against real project data (smoke test) validated detections that synthetic fixtures cannot: F33/F34 as real failed pipelines, stale token budget from actual usage. Combining synthetic E2E (18/18) + real smoke test gives higher confidence than either alone. Running F35 regression tests (19/19) confirmed no cross-feature impact.
+
+**What to avoid:** `ls ... | wc -l` piping on MINGW/Windows returns inconsistent results when the glob matches zero files. Use bash array expansion `files=("$dir"/*.json); [[ -e "${files[0]}" ]]` for portable file counting in test scripts.
+
+**Pattern to repeat:** For monitoring/intelligence agents, QA should validate against real project data in addition to synthetic fixtures. The real data catches detection accuracy issues (are the thresholds right? are the JSON paths correct?) that synthetic-only testing misses.
+
 **What to avoid:** When a feature has a known limitation (agent spawn exit 126 in nested context), document the workaround as a first-class test path rather than silently skipping. F35 correctly used manual assessment injection as the documented fallback, and the live fire report captures both the limitation and the workaround.
 
 **Pattern to repeat:** For features that fix a data-format bug (promote creating loose file vs directory), validate BOTH the corrected output format AND the error paths (no assessment, wrong recommendation, missing card) in the E2E test. The error paths are where the original bug would have silently produced wrong output — they need the most coverage.

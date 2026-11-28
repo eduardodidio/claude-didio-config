@@ -1,6 +1,6 @@
 # F06 — Token Benchmark Results
 
-Generated: 2026-09-21T14:39:25Z
+Generated: 2026-11-27T18:43:36Z
 Token proxy: bytes / 4 (GPT heuristic, ±10%).
 
 > **Note:** second-brain MCP not detected in `claude mcp list`.
@@ -10,4 +10,4 @@ Token proxy: bytes / 4 (GPT heuristic, ±10%).
 
 | Role | Local bytes | Local tokens | Second-brain bytes | Second-brain tokens | Delta % |
 |------|-------------|--------------|--------------------|---------------------|---------|
-| architect | 11711 | 2927 | 2400 | 600 | 79% |
+| architect | 14753 | 3688 | 2400 | 600 | 83% |

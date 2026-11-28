@@ -140,6 +140,22 @@
 
 **What worked:** Python3 for JSON manipulation in bash scripts (`python3 -c "import json..."`) is safer than sed/awk/jq alternatives. The promote script uses `python3 -c` for all JSON reads and writes, avoiding quote-escaping bugs and malformed JSON risks. Test fixtures with pre-baked assessment JSON (WR-TEST-001/002/003) decoupled E2E tests from agent availability, keeping tests fast and deterministic.
 
+## F36 — 2026-11-27
+
+**What worked:** Time-dependent test fixtures using an `hours_ago()` bash helper (calls python3 to generate ISO timestamps relative to now) prevent test staleness. All 18 E2E tests use relative timestamps — deterministic regardless of when they run. The `2>/dev/null || echo '{"status":"ok","findings":[]}'` fallback pattern on every python3 scanner call ensures graceful degradation on missing data.
+
+**What to avoid:** Passing large JSON strings as shell arguments to `python3 -c`. F36 findings are small enough, but TechLead flagged (I01) that very large findings could hit argument length limits. For future scanners with potentially large output, use stdin/heredoc: `echo "$JSON" | python3 -c "import json,sys; d=json.load(sys.stdin)..."`.
+
+**Pattern to repeat:** Card dedup by title prefix (`[Bravo] <Finding Type>`) prevents duplicate War Room cards when continuous monitoring rescans the same anomaly. The stable title format + check against incoming/triaging cards is the right dedup strategy. Future card creators should follow: `[<AgentName>] <Finding Type>`.
+
+## F37 — 2026-11-27
+
+**What worked:** Reusing existing `didio-learnings-export.sh` and `didio-learnings-import.sh` for mesh sync avoided duplicating learnings logic. The N-to-N sync is a clean extension of the 1-to-1 sync. All commands in a single script (`bin/didio-mesh.sh`) with function dispatch keeps the CLI cohesive.
+
+**What to avoid:** On MINGW, bash `/tmp/` paths don't resolve in python3. Always use `cygpath -m` to convert POSIX paths before passing to python3. This applies to any script that creates temp dirs with `mktemp` and passes paths to python3. Pattern: `_native_path() { command -v cygpath &>/dev/null && cygpath -m "$1" || echo "$1"; }`.
+
+**Pattern to repeat:** `DIDIO_MESH_REGISTRY` env var override for testing — avoids touching real `~/.didio/` during E2E tests. All user-level config paths should have env var overrides for testability.
+
 **What to avoid:** When consolidating duplicated logic, verify the delegation chain end-to-end: CLI → lib → implementation script. F35 found that `lib/blackhawk-triage.sh` delegated to the promote CLI, but the CLI itself was broken. The lib delegation was correct but the target was wrong. Always test the final script directly, not just the delegation path.
 
 **Pattern to repeat:** For any pipeline-stage test, prefer fixtures with pre-computed upstream outputs (e.g., card JSON with pre-baked `overlord_assessment`) over mocking or spawning real agents. This decouples test execution from agent availability. Use `mktemp -d` + `DIDIO_PROJECT_ROOT` override + `trap cleanup EXIT` for complete isolation from real data.

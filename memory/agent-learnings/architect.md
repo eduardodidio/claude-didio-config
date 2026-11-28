@@ -91,6 +91,14 @@
 
 **What worked:** Structuring waves so the bug fix (T01: promote directory fix) and refactor (T02: triage consolidation) are separate parallel tasks in Wave 0 prevented the refactor from blocking the fix and allowed immediate testing of corrected behavior. The dependency graph was clean: Wave 0 (fix + refactor + fixtures) → Wave 1 (E2E + live fire) → Wave 2 (docs + diagrams). No cross-wave surprises.
 
+## F36 — 2026-11-27
+
+**What worked:** The 4-scanner modular architecture (each scanner = one function, one data source, one status/findings output) makes the agent extensible without touching the aggregator. Wave 1 had 4 parallel scanner tasks with zero shared files — clean parallelism. Wave 0 included a lib stub so the CLI could be syntax-checked before scanners were implemented.
+
+**What to avoid:** When planning a monitoring agent, include the report aggregator and E2E test in the same wave (Wave 2) rather than separating them. The aggregator is the only consumer of scanner output, so testing it separately from the E2E test adds no value.
+
+**Pattern to repeat:** Scanner -> Aggregator -> Card pattern: each scanner reads one data source and sets status + findings variables. The aggregator computes worst status, writes report JSON, and creates War Room cards grouped by finding type with dedup. Future agents (Charlie, Delta) should follow this exact shape.
+
 **What to avoid:** When a feature adds a new CLI command, mandate a single implementation location from Wave 0. F35 inherited a bug where promote logic was duplicated across 3 locations (CLI, triage inline, lib), each with divergent behavior. The Architect should mandate "single source of truth" as an explicit AC for any feature that creates or modifies a CLI entrypoint.
 
 **Pattern to repeat:** When a feature is "fix + refactor + validate", structure as: Wave 0 = fix + refactor (parallel, no shared files) + test fixtures; Wave 1 = E2E test + live fire validation (depends on Wave 0); Wave 2 = docs, ADR, diagrams (depends on Wave 1 results for the live fire report content). This three-wave shape cleanly separates code change, validation, and documentation.
