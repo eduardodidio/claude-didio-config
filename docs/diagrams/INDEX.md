@@ -240,3 +240,10 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 |---|---|---|
 | [F24-architecture.mmd](F24-architecture.mmd) | F24-T01 | Component / data-flow: `$DIDIO_SECOND_BRAIN_HOME` + `second_brain.home` + heuristic dirs → `didio_second_brain_home/installed()` helper lib → consumers (`install.sh`, smoke, install skill, helper script) → `{{DIDIO_SECOND_BRAIN_HOME}}` placeholder in `templates/.claude/settings.json` → materialized `.claude/settings.json` (resolved or stripped) |
 | [F24-journey.mmd](F24-journey.mmd) | F24-T02 | BPMN-style 3 swimlanes (User / install.sh / install skill); 4 paths: virgin install (offer + clone), opt-out (`DIDIO_INSTALL_SB=no` or `n`), opt-in skill answer (substitute placeholder), opt-out skill answer (strip 3 hook entries); all converge on a verified materialized project |
+
+## F54 — Board Impediment Notifications
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F54-architecture.mmd](F54-architecture.mmd) | F54-T03 | Data flow: refresh cycle -> delta detection (lastKnownAlertIds) -> three notification channels (browser, toast, audio) |
+| [F54-journey.mmd](F54-journey.mmd) | F54-T03 | User journey: alert created -> auto-refresh detects delta -> toast/browser/audio notification -> user clicks View -> Command Center -> approve/reject |

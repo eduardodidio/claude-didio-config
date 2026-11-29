@@ -1,0 +1,56 @@
+%% F54 — User Journey: Board Impediment Notification
+%% BPMN-style user flow from alert creation to resolution
+
+flowchart LR
+    subgraph Producer ["Alert Producer"]
+        A1["Pipeline fails /<br/>Black Hawk creates alert"]
+        A2["JSON file written to<br/>logs/warroom/alerts/"]
+    end
+
+    subgraph Board ["Board Auto-Refresh Cycle"]
+        B1["fetchAlerts() fires<br/>(every 10s)"]
+        B2["detectNewAlerts()<br/>Compare IDs"]
+        B3{New alerts<br/>found?}
+        B4["Update lastKnownAlertIds"]
+        B5{First load?}
+    end
+
+    subgraph Notify ["Notification Dispatch"]
+        C1["Show Impediment Toast<br/>(severity color coded)"]
+        C2["Fire Browser Notification<br/>(if permission granted)"]
+        C3{High severity?}
+        C4{Muted?}
+        C5["Play 440Hz beep<br/>(Web Audio API)"]
+        C6["Skip audio"]
+    end
+
+    subgraph User ["User Action"]
+        D1["Sees toast / notification"]
+        D2["Clicks 'View' button"]
+        D3["Command Center expands"]
+        D4["Reviews impediment details"]
+        D5["Approves / Rejects alert"]
+        D6["Resolution complete"]
+    end
+
+    A1 --> A2
+    A2 --> B1
+    B1 --> B2
+    B2 --> B3
+    B3 -->|No| B4
+    B3 -->|Yes| B5
+    B5 -->|Yes: suppress| B4
+    B5 -->|No| C1
+    C1 --> C2
+    C2 --> C3
+    C3 -->|No| D1
+    C3 -->|Yes| C4
+    C4 -->|Yes| C6
+    C4 -->|No| C5
+    C5 --> D1
+    C6 --> D1
+    D1 --> D2
+    D2 --> D3
+    D3 --> D4
+    D4 --> D5
+    D5 --> D6

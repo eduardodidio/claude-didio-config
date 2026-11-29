@@ -1,0 +1,55 @@
+%% F54 — Board Impediment Notification Architecture
+%% Data flow: refresh cycle -> delta detection -> notification dispatch
+
+flowchart TB
+    subgraph Server ["Board Server (Python)"]
+        API["/api/alerts endpoint"]
+        FS["Filesystem<br/>logs/warroom/alerts/*.json"]
+        FS -->|read JSON| API
+    end
+
+    subgraph Client ["Board SPA (browser)"]
+        REFRESH["setInterval fetchData<br/>(10s cycle)"]
+        FETCH["fetchAlerts()"]
+        RENDER["renderAlerts()<br/>Update Command Center"]
+        DELTA["detectNewAlerts()<br/>Compare with lastKnownAlertIds"]
+        PROCESS["processAlertNotifications()"]
+
+        REFRESH --> FETCH
+        FETCH -->|GET /api/alerts| API
+        API -->|{alerts, pending_count}| FETCH
+        FETCH --> RENDER
+        FETCH --> DELTA
+
+        DELTA -->|newAlerts[]| PROCESS
+
+        subgraph Channels ["Notification Channels"]
+            BROWSER["Browser Notification API<br/>Notification.requestPermission()"]
+            TOAST["Impediment Toast<br/>showImpedimentToast()<br/>10s auto-dismiss"]
+            AUDIO["Web Audio API Beep<br/>playAlertBeep()<br/>440Hz, 300ms"]
+        end
+
+        PROCESS --> BROWSER
+        PROCESS --> TOAST
+        PROCESS --> AUDIO
+
+        subgraph State ["Client State"]
+            IDS["lastKnownAlertIds<br/>(Set of alert_id)"]
+            FIRST["isFirstAlertLoad<br/>(suppress on first load)"]
+            MUTE["isMuted<br/>(localStorage: didio-board-mute)"]
+        end
+
+        DELTA --- IDS
+        DELTA --- FIRST
+        AUDIO -.->|check| MUTE
+    end
+
+    subgraph External ["Alert Producers"]
+        AE["alert-engine.sh<br/>(Black Hawk auto loop)"]
+        PIPE["Pipeline failures"]
+        OP["Operator actions"]
+    end
+
+    AE -->|write JSON| FS
+    PIPE -->|write JSON| FS
+    OP -->|POST /api/warroom/add| FS
