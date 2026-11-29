@@ -424,6 +424,14 @@ Alert schema (`schemas/alert.schema.json`) validates alert format. Server endpoi
 enable operator actions from the HTML board. 10 E2E tests covering alert CRUD,
 confidence gating, and server endpoints.
 
+**F49 (Config Validation at Startup)** ✅ `didio.config.json` is now validated
+on every command invocation before subcommand dispatch. Missing required keys
+(`models`, `models.architect`, `providers`) produce errors and exit 1; type
+mismatches (boolean/number/string/array) and unknown top-level keys produce
+warnings. Single `jq` invocation for performance. Bypass with
+`--skip-validation` flag or `DIDIO_SKIP_VALIDATION=1` env var. `help` and
+`version` are always exempt. 14 E2E tests.
+
 **F42 (Squad Dashboard)** ✅ Visual health panel in Black Hawk Desktop app.
 5th tab "Squad" shows per-scanner status (Bravo/Charlie/Delta) with color-coded
 indicators, correlation alerts, and scan trigger button. React hook

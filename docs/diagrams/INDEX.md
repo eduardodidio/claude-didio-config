@@ -213,6 +213,13 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 | [F47-architecture.mmd](F47-architecture.mmd) | F47-T02 | Validation layer: 3 entry points (CLI warroom, alert-engine, board-server) -> shared didio_schema.py -> filesystem storage or error response |
 | [F47-journey.mmd](F47-journey.mmd) | F47-T02 | User journey: create card/alert -> parse input -> schema validation gate -> success (write JSON) or failure (400/exit 1 with error details) |
 
+## F49 — Config Validation at Startup
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F49-architecture.mmd](F49-architecture.mmd) | F49-T01 | Data flow: bin/didio -> validate-config.sh (single jq invocation) -> required keys, type checks, unknown keys -> ERROR/WARN/dispatch |
+| [F49-journey.mmd](F49-journey.mmd) | F49-T04 | User journey: run command -> config exists? -> skip-validation? -> validate -> errors (exit 1) / warnings (continue) / clean (continue) |
+
 ## F24 — auto-install second-brain
 
 | File | Owner task | What it shows |

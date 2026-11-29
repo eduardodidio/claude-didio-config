@@ -4,8 +4,39 @@
 set -euo pipefail
 
 DIDIO_HOME="${DIDIO_HOME:-$HOME/.claude-didio-config}"
+
+# --- Config validation (F49) ---
+SKIP_VALIDATION="${DIDIO_SKIP_VALIDATION:-0}"
+# Check for --skip-validation anywhere in args
+for _arg in "$@"; do
+  [[ "$_arg" == "--skip-validation" ]] && SKIP_VALIDATION=1
+done
+# Strip --skip-validation from args before dispatch
+_cleaned_args=()
+for _arg in "$@"; do
+  [[ "$_arg" != "--skip-validation" ]] && _cleaned_args+=("$_arg")
+done
+set -- "${_cleaned_args[@]+${_cleaned_args[@]}}"
 SUBCMD="${1:-}"
 shift || true
+
+# Skip validation for help/version (no config needed)
+case "$SUBCMD" in
+  help|--help|-h|version) ;;
+  *)
+    if [[ "$SKIP_VALIDATION" != "1" ]]; then
+      _config="./didio.config.json"
+      if [[ -f "$_config" ]]; then
+        source "$DIDIO_HOME/lib/validate-config.sh"
+        validate_config "$_config" || exit 1
+      else
+        if [[ -n "$SUBCMD" ]]; then
+          echo "WARN: didio.config.json not found in current directory" >&2
+        fi
+      fi
+    fi
+    ;;
+esac
 
 case "$SUBCMD" in
   spawn-agent)   exec "$DIDIO_HOME/bin/didio-spawn-agent.sh" "$@" ;;
@@ -40,6 +71,7 @@ case "$SUBCMD" in
   pipeline-status)   exec "$DIDIO_HOME/bin/didio-pipeline-status.sh" "$@" ;;
   pipeline-pause)    exec "$DIDIO_HOME/bin/didio-pipeline-pause.sh" "$@" ;;
   pipeline-resume)   exec "$DIDIO_HOME/bin/didio-pipeline-resume.sh" "$@" ;;
+  pipeline-cleanup)  exec "$DIDIO_HOME/bin/didio-pipeline-cleanup.sh" "$@" ;;
   run-pipeline)      exec "$DIDIO_HOME/bin/didio-run-pipeline.sh" "$@" ;;
   learnings-export)  exec "$DIDIO_HOME/bin/didio-learnings-export.sh" "$@" ;;
   learnings-import)  exec "$DIDIO_HOME/bin/didio-learnings-import.sh" "$@" ;;
@@ -366,8 +398,12 @@ Rate-limit handling (F22):
   DIDIO_CI=1               Force fail-fast in non-interactive runs.
   For the full reference:  didio spawn-agent --help
 
+Global flags:
+  --skip-validation    Skip didio.config.json validation (also: DIDIO_SKIP_VALIDATION=1)
+
 Environment:
-  DIDIO_HOME   Framework install directory (default: ~/.claude-didio-config)
+  DIDIO_HOME               Framework install directory (default: ~/.claude-didio-config)
+  DIDIO_SKIP_VALIDATION    When =1, skip config validation at startup
 EOF
     ;;
   *)

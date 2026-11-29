@@ -1,35 +1,23 @@
-%% F49 — Config Validation Architecture
-%% Owner: F49-T04
-%% Status: stub (to be finalized by Developer)
-
 flowchart TB
     subgraph CLI["bin/didio"]
-        A[Parse args<br/>extract SUBCMD] --> B{"--skip-validation<br/>or DIDIO_SKIP_VALIDATION?"}
+        A[Parse args] --> B{--skip-validation?}
         B -->|yes| D[Dispatch subcommand]
-        B -->|no| C{"help / version?"}
+        B -->|no| C{help/version?}
         C -->|yes| D
-        C -->|no| CF{"didio.config.json<br/>exists?"}
-        CF -->|no| W1["WARN: no config file"]
-        W1 --> D
-        CF -->|yes| V["source lib/validate-config.sh<br/>validate_config()"]
+        C -->|no| V[source validate-config.sh]
     end
 
     subgraph Validator["lib/validate-config.sh"]
-        V --> J["Single jq invocation<br/>(all checks in one pass)"]
-        J --> CFG[("didio.config.json")]
-        J --> CHK1["Required keys<br/>(models, providers,<br/>models.architect)"]
-        J --> CHK2["Type checks<br/>(booleans, numbers,<br/>strings, arrays)"]
-        J --> CHK3["Unknown keys<br/>(top-level only)"]
+        V --> J[Single jq invocation]
+        J --> CFG[(didio.config.json)]
+        J --> CHK1[Required keys check]
+        J --> CHK2[Type checks]
+        J --> CHK3[Unknown keys check]
     end
 
-    subgraph Output["Diagnostic Output"]
-        CHK1 -->|missing| E["ERROR: missing required key<br/>→ exit 1"]
-        CHK2 -->|mismatch| W2["WARN: type mismatch<br/>(auto-coercion note)"]
-        CHK3 -->|unknown| W3["WARN: unknown key<br/>(forward compat)"]
-        CHK1 -->|present| OK["All checks pass"]
-        CHK2 -->|ok| OK
-        CHK3 -->|ok| OK
-        OK --> D
-        W2 --> D
-        W3 --> D
-    end
+    CHK1 -->|ERROR| E[Exit 1]
+    CHK2 -->|WARN| W[Print warning, continue]
+    CHK3 -->|WARN| W
+    CHK1 -->|OK| OK[All clear]
+    OK --> D
+    W --> D
