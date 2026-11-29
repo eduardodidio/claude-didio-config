@@ -118,6 +118,47 @@ mkdir -p "$LOG_DIR" "$SIGNAL_DIR"
 # All pipeline stages in order
 ALL_STAGES=("handler_gate" "architect" "readiness" "tea" "waves" "techlead" "qa" "post_review")
 
+# ── Heartbeat ────────────────────────────────────────────────────────
+
+HEARTBEAT_PID=""
+
+# Start a background heartbeat that updates updated_at every 60s.
+heartbeat_start() {
+  heartbeat_stop  # kill any existing heartbeat
+  (
+    while true; do
+      sleep 60
+      if [[ -f "$STATE_FILE" ]]; then
+        python3 -c "
+import json, datetime, os, re
+fpath = '$STATE_FILE'
+if not os.path.exists(fpath) and fpath.startswith('/'):
+    m = re.match(r'^/([a-zA-Z])/(.*)', fpath)
+    if m: fpath = m.group(1).upper() + ':/' + m.group(2)
+try:
+    with open(fpath) as f:
+        d = json.load(f)
+    d['updated_at'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    with open(fpath, 'w') as f:
+        json.dump(d, f, indent=2)
+except Exception:
+    pass
+" 2>/dev/null || true
+      fi
+    done
+  ) &
+  HEARTBEAT_PID=$!
+}
+
+# Stop the heartbeat background process.
+heartbeat_stop() {
+  if [[ -n "${HEARTBEAT_PID:-}" ]] && kill -0 "$HEARTBEAT_PID" 2>/dev/null; then
+    kill "$HEARTBEAT_PID" 2>/dev/null || true
+    wait "$HEARTBEAT_PID" 2>/dev/null || true
+  fi
+  HEARTBEAT_PID=""
+}
+
 # ── State management ─────────────────────────────────────────────────
 
 # Write or update the state JSON file.
@@ -325,6 +366,8 @@ else
 fi
 
 update_state "running"
+heartbeat_start
+trap 'heartbeat_stop' EXIT
 echo "[didio-run-pipeline] Starting pipeline for $FEATURE" >&2
 
 # ── Resolve feature directory helper ─────────────────────────────────
@@ -778,6 +821,8 @@ for stage in "${ALL_STAGES[@]}"; do
 done
 
 # ── Finalize ─────────────────────────────────────────────────────────
+
+heartbeat_stop
 
 if [[ $PIPELINE_EXIT -eq 0 ]]; then
   # Mark last stage as completed

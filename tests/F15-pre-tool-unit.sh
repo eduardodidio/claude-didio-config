@@ -19,6 +19,13 @@ SPAWN="$REPO_ROOT/bin/didio-spawn-agent.sh"
 PASS=0
 FAIL=0
 
+# ── cleanup trap ─────────────────────────────────────────────────────────────
+
+CLEANUP_FILES=()
+cleanup() { for f in "${CLEANUP_FILES[@]+"${CLEANUP_FILES[@]}"}"; do rm -rf "$f" 2>/dev/null; done; }
+trap cleanup EXIT
+CLEANUP_FILES+=("/tmp/f15-hook-err.tmp")
+
 # ── helpers ──────────────────────────────────────────────────────────────────
 
 pass() { echo "  PASS: $1"; (( PASS++ )) || true; }
@@ -87,6 +94,7 @@ echo "=== spawn-agent DRY_RUN: --allowedTools and DIDIO_AGENT=1 ==="
 
 # We need a minimal valid task file for spawn-agent to accept.
 TMP_TASK="$(mktemp /tmp/f15-task-XXXXXX.md)"
+CLEANUP_FILES+=("$TMP_TASK")
 echo "# F15-unit-test-task" > "$TMP_TASK"
 
 # Dummy role prompt so spawn-agent finds agents/prompts/<role>.md.
@@ -95,8 +103,6 @@ DRY_OUT="$(
   cd "$REPO_ROOT"
   DIDIO_DRY_RUN=1 bash "$SPAWN" developer F15 "$TMP_TASK" 2>&1 || true
 )"
-rm -f "$TMP_TASK"
-
 assert_contains \
   "DRY_RUN shows --allowedTools flag" \
   "--allowedTools" \
@@ -216,6 +222,7 @@ lock_case() {
   local label="$1" want="$2" json="$3"; shift 3
   local err rc errf
   errf="$(mktemp)"
+  CLEANUP_FILES+=("$errf")
   # `&& rc=0 || rc=$?` keeps a non-zero hook exit (deny=2) from tripping set -e.
   printf '%s' "$json" | env "$@" bash "$HOOK" >/dev/null 2>"$errf" && rc=0 || rc=$?
   err="$(cat "$errf")"; rm -f "$errf"

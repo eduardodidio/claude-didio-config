@@ -12,10 +12,64 @@ source "$DIDIO_HOME/bin/didio-config-lib.sh"
 
 PROJECT_ROOT="${PROJECT_ROOT:-$(pwd)}"
 STATE_DIR="$PROJECT_ROOT/logs/agents"
+STALE_TIMEOUT="$(didio_read_config_path 'pipeline.stale_timeout_minutes' '30')"
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+# Check if a pipeline state file represents a stale pipeline.
+# Returns 0 (true) if stale, 1 (false) otherwise.
+is_stale() {
+  local state_file="$1"
+  python3 - "$state_file" "$STALE_TIMEOUT" <<'PY'
+import datetime, json, sys, os, re
+fpath = sys.argv[1]
+threshold = int(sys.argv[2])
+if not os.path.exists(fpath) and fpath.startswith('/'):
+    m = re.match(r'^/([a-zA-Z])/(.*)', fpath)
+    if m: fpath = m.group(1).upper() + ':/' + m.group(2)
+try:
+    with open(fpath) as f:
+        state = json.load(f)
+except Exception:
+    sys.exit(1)
+if state.get('status') != 'running':
+    sys.exit(1)
+updated = state.get('updated_at', '')
+if not updated:
+    sys.exit(1)
+now = datetime.datetime.now(datetime.timezone.utc)
+upd = datetime.datetime.fromisoformat(updated.replace('Z', '+00:00'))
+age_minutes = (now - upd).total_seconds() / 60
+sys.exit(0 if age_minutes > threshold else 1)
+PY
+}
+
+# Get age of updated_at in minutes.
+get_age_minutes() {
+  local state_file="$1"
+  python3 - "$state_file" <<'PY' 2>/dev/null || echo "?"
+import datetime, json, sys, os, re
+fpath = sys.argv[1]
+if not os.path.exists(fpath) and fpath.startswith('/'):
+    m = re.match(r'^/([a-zA-Z])/(.*)', fpath)
+    if m: fpath = m.group(1).upper() + ':/' + m.group(2)
+try:
+    with open(fpath) as f:
+        state = json.load(f)
+    updated = state.get('updated_at', '')
+    if not updated:
+        print('?')
+        sys.exit(0)
+    now = datetime.datetime.now(datetime.timezone.utc)
+    upd = datetime.datetime.fromisoformat(updated.replace('Z', '+00:00'))
+    age = int((now - upd).total_seconds() / 60)
+    print(age)
+except Exception:
+    print('?')
+PY
+}
 
 # Portable elapsed-time calculation.
 elapsed_human() {
@@ -129,9 +183,20 @@ show_detail() {
     elapsed="$(elapsed_human "$started")"
   fi
 
+  # Stale detection
+  if is_stale "$state_file"; then
+    local age_min
+    age_min="$(get_age_minutes "$state_file")"
+    status="STALE"
+  fi
+
   # Header
   echo "Pipeline: $feature"
-  echo "Status: $status"
+  if [[ "$status" == "STALE" ]]; then
+    echo "Status: STALE (running for ${age_min:-?}m, threshold ${STALE_TIMEOUT}m)"
+  else
+    echo "Status: $status"
+  fi
   if [[ -n "$stage" && "$stage" != "null" ]]; then
     if [[ -n "$stage_detail" && "$stage_detail" != "null" ]]; then
       echo "Stage: $stage ($stage_detail)"
@@ -240,6 +305,11 @@ show_list() {
     stage="$(json_get "$state_file" stage "?")"
     stage_detail="$(json_get "$state_file" stage_detail "")"
     started="$(json_get "$state_file" started_at "")"
+
+    # Stale detection
+    if is_stale "$state_file"; then
+      status="STALE"
+    fi
 
     # Build stage display
     local stage_display="$stage"

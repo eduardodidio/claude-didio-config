@@ -24,6 +24,12 @@ if [[ "${DIDIO_E2E:-}" == "skip" ]]; then
   exit 0
 fi
 
+# ─── Cleanup trap ──────────────────────────────────────────────────────────────
+
+CLEANUP_DIRS=()
+cleanup() { for d in "${CLEANUP_DIRS[@]+"${CLEANUP_DIRS[@]}"}"; do rm -rf "$d" 2>/dev/null; done; }
+trap cleanup EXIT
+
 # ─── Paths ────────────────────────────────────────────────────────────────────
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -58,6 +64,7 @@ PY
 # ─── Cenário A: audio-game, tea.enabled=true ─────────────────────────────────
 
 WS_A="$(mktemp -d)"
+CLEANUP_DIRS+=("$WS_A")
 echo "==> Cenário A: workspace $WS_A"
 
 mkdir -p "$WS_A/tasks/features/FX1-audio" "$WS_A/agents" "$WS_A/logs/agents"
@@ -94,6 +101,7 @@ echo "OK: cenário A (audio-game)"
 # ─── Cenário B: trivial-text, tea.enabled=true ───────────────────────────────
 
 WS_B="$(mktemp -d)"
+CLEANUP_DIRS+=("$WS_B")
 echo "==> Cenário B: workspace $WS_B"
 
 mkdir -p "$WS_B/tasks/features/FX3-trivial" "$WS_B/agents" "$WS_B/logs/agents"
@@ -125,6 +133,7 @@ echo "OK: cenário B (trivial-text)"
 # ─── Cenário C: tea.enabled=false → gate retorna false, sem spawn ────────────
 
 WS_C="$(mktemp -d)"
+CLEANUP_DIRS+=("$WS_C")
 echo "==> Cenário C: workspace $WS_C"
 
 # repo config already has tea.enabled=false — copy as-is
@@ -145,6 +154,7 @@ echo "OK: cenário C (gate respeitou tea.enabled=false)"
 # ─── Cenário C2: DIDIO_SKIP_TEA=1 bypasses gate even when tea.enabled=true ───
 
 WS_C2="$(mktemp -d)"
+CLEANUP_DIRS+=("$WS_C2")
 echo "==> Cenário C2: workspace $WS_C2"
 
 cp "$REPO/didio.config.json" "$WS_C2/didio.config.json"

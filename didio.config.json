@@ -228,7 +228,8 @@
     "autonomous": true,
     "monitor_poll_interval_secs": 5,
     "signal_dir": "logs/agents/signals",
-    "state_dir": "logs/agents"
+    "state_dir": "logs/agents",
+    "stale_timeout_minutes": 30
   },
   "token_monitor": {
     "enabled": true,
