@@ -315,6 +315,21 @@
       "block_on_regression": true
     }
   },
+  "vm": {
+    "enabled": false,
+    "default_user": "didio",
+    "sync_excludes": [".git", "node_modules", "Python/", "logs/"],
+    "pool": [
+      {
+        "name": "localhost-loopback",
+        "host": "127.0.0.1",
+        "user": "didio",
+        "port": 22,
+        "capabilities": ["loopback"],
+        "max_agents": 4
+      }
+    ]
+  },
   "integrations": {
     "jira": {
       "enabled": false,

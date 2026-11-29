@@ -1,0 +1,61 @@
+flowchart TB
+    subgraph CLI["CLI Layer"]
+        VM_CMD["didio vm &lt;subcommand&gt;"]
+        VM_LIST["vm list"]
+        VM_CHECK["vm check"]
+        VM_EXEC["vm exec"]
+        VM_SYNC["vm sync"]
+        VM_STATUS["vm status"]
+    end
+
+    subgraph EXECUTOR["Executor Layer (lib/vm-executor.sh)"]
+        RUN_AGENT["vm_run_agent()"]
+        SYNC_PROJECT["vm_sync_project()"]
+        COLLECT["vm_collect_results()"]
+        RUN_WAVE["vm_run_wave()"]
+    end
+
+    subgraph MANAGER["Manager Layer (lib/vm-manager.sh)"]
+        ENABLED["vm_enabled()"]
+        LIST_FN["vm_list()"]
+        CHECK_FN["vm_check()"]
+        EXEC_FN["vm_exec()"]
+        COPY_TO["vm_copy_to()"]
+        COPY_FROM["vm_copy_from()"]
+        ALLOCATE["vm_allocate()"]
+    end
+
+    subgraph TRANSPORT["Transport Layer"]
+        LOOPBACK["Loopback\n(localhost/127.0.0.1)\nLocal execution"]
+        SSH["SSH Transport\nssh/scp/rsync"]
+    end
+
+    subgraph CONFIG["Configuration"]
+        CONFIG_JSON["didio.config.json\nvm.enabled\nvm.pool[]"]
+    end
+
+    VM_CMD --> VM_LIST & VM_CHECK & VM_EXEC & VM_SYNC & VM_STATUS
+
+    VM_LIST --> LIST_FN
+    VM_CHECK --> CHECK_FN
+    VM_EXEC --> EXEC_FN
+    VM_SYNC --> SYNC_PROJECT
+    VM_STATUS --> CONFIG_JSON
+
+    RUN_AGENT --> SYNC_PROJECT & EXEC_FN & COLLECT
+    RUN_WAVE --> SYNC_PROJECT & EXEC_FN & COLLECT
+    SYNC_PROJECT --> COPY_TO
+    COLLECT --> COPY_FROM
+
+    EXEC_FN --> LOOPBACK
+    EXEC_FN --> SSH
+    COPY_TO --> LOOPBACK
+    COPY_TO --> SSH
+    COPY_FROM --> LOOPBACK
+    COPY_FROM --> SSH
+    CHECK_FN --> LOOPBACK
+    CHECK_FN --> SSH
+
+    ENABLED --> CONFIG_JSON
+    LIST_FN --> CONFIG_JSON
+    ALLOCATE --> CONFIG_JSON

@@ -1,0 +1,44 @@
+flowchart LR
+    subgraph Operator["Operator"]
+        START(["didio vm ..."])
+    end
+
+    subgraph CheckEnabled["Guard"]
+        ENABLED{"vm.enabled?"}
+        DISABLED_MSG["Show 'disabled' message"]
+    end
+
+    subgraph Commands["Command Routing"]
+        LIST["list\nShow all VMs"]
+        CHECK["check\nTest connectivity"]
+        EXEC["exec\nRun command"]
+        SYNC["sync\nSync project"]
+        STATUS["status\nPool summary"]
+    end
+
+    subgraph Transport["Transport Decision"]
+        IS_LOOPBACK{"host is\nlocalhost?"}
+        LOCAL["Local Execution\neval / cp"]
+        REMOTE["SSH/SCP/rsync\nRemote execution"]
+    end
+
+    subgraph Results["Output"]
+        OUTPUT["Display results\nto terminal"]
+        ERROR["Error message\n+ exit 1"]
+    end
+
+    START --> ENABLED
+    ENABLED -- "false" --> DISABLED_MSG --> OUTPUT
+    ENABLED -- "true" --> LIST & CHECK & EXEC & SYNC & STATUS
+
+    LIST --> OUTPUT
+    STATUS --> OUTPUT
+
+    CHECK --> IS_LOOPBACK
+    EXEC --> IS_LOOPBACK
+    SYNC --> IS_LOOPBACK
+
+    IS_LOOPBACK -- "yes" --> LOCAL --> OUTPUT
+    IS_LOOPBACK -- "no" --> REMOTE
+    REMOTE -- "success" --> OUTPUT
+    REMOTE -- "fail" --> ERROR
