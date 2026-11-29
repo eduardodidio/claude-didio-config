@@ -127,6 +127,9 @@ case "$SUBCMD" in
         ;;
     esac
     ;;
+  demo)
+    exec "$DIDIO_HOME/bin/didio-demo.sh" "$@"
+    ;;
   board)
     python3 "$DIDIO_HOME/bin/didio-board-server.py" "$@"
     ;;
@@ -431,6 +434,16 @@ Usage:
       Test checks a specific provider's readiness. Validate confirms all
       model->provider mappings resolve correctly.
       Supported providers: claude (default), codex, openai, gemini.
+
+  didio demo setup|start|teardown|reset|status
+      Demo environment manager for presentations. Seeds realistic sample
+      data (War Room cards, pipeline states, alerts, agent reports) with
+      DEMO- prefix. Teardown removes only demo data.
+      setup      Create all demo data
+      start      Setup + launch board server on port 8844
+      teardown   Remove all DEMO-* data, restore config
+      reset      Teardown + setup (quick restart)
+      status     Show demo environment status
 
   didio version
       Print framework version.

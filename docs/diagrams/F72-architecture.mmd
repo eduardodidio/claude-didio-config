@@ -1,0 +1,55 @@
+flowchart TB
+    subgraph CLI["didio CLI"]
+        DIDIO["bin/didio"]
+        DEMO["bin/didio-demo.sh"]
+        DIDIO -->|"demo"| DEMO
+    end
+
+    subgraph DemoManager["Demo Manager"]
+        SETUP["setup"]
+        START["start"]
+        TEARDOWN["teardown"]
+        RESET["reset"]
+        STATUS["status"]
+        DEMO --> SETUP
+        DEMO --> START
+        DEMO --> TEARDOWN
+        DEMO --> RESET
+        DEMO --> STATUS
+    end
+
+    subgraph SeedLib["lib/demo-seed.sh"]
+        CARDS_FN["demo_seed_cards()"]
+        PIPES_FN["demo_seed_pipelines()"]
+        ALERTS_FN["demo_seed_alerts()"]
+        REPORTS_FN["demo_seed_reports()"]
+    end
+
+    subgraph DataLayer["Demo Data (DEMO- prefix)"]
+        WR_CARDS["logs/warroom/cards/DEMO-WR-*.json\n8 cards, 5 statuses"]
+        PIPELINES["logs/agents/pipeline-DEMO-*.state.json\n3 pipelines"]
+        ALERTS["logs/warroom/alerts/DEMO-ALT-*.json\n3 alerts"]
+        REPORTS["logs/agents/DEMO-*-report-*.json\n4 reports"]
+        CONFIG_BK["didio.config.json.demo-backup"]
+    end
+
+    subgraph BoardServer["Board Server"]
+        BOARD["bin/didio-board-server.py\nport 8844"]
+        HTML["board.html SPA"]
+    end
+
+    SETUP -->|"source"| SeedLib
+    CARDS_FN --> WR_CARDS
+    PIPES_FN --> PIPELINES
+    ALERTS_FN --> ALERTS
+    REPORTS_FN --> REPORTS
+    SETUP -->|"backup"| CONFIG_BK
+
+    START -->|"setup + launch"| BOARD
+    BOARD --> HTML
+
+    TEARDOWN -->|"rm DEMO-*"| DataLayer
+    TEARDOWN -->|"restore"| CONFIG_BK
+    TEARDOWN -->|"kill PID"| BOARD
+
+    RESET -->|"teardown + setup"| SETUP

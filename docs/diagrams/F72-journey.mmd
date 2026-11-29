@@ -1,0 +1,64 @@
+flowchart LR
+    subgraph Presenter["Presenter"]
+        P_START(["Prepare Demo"])
+        P_PRESENT(["Run Presentation"])
+        P_CLEANUP(["Cleanup"])
+    end
+
+    subgraph SetupFlow["Setup Flow"]
+        S1["didio demo setup"]
+        S2{"Real data\nexists?"}
+        S3["Warn: coexistence"]
+        S4["Backup config"]
+        S5["Seed 8 cards"]
+        S6["Seed 3 pipelines"]
+        S7["Seed 3 alerts"]
+        S8["Seed 4 reports"]
+        S9["Demo Ready"]
+    end
+
+    subgraph StartFlow["Start Flow"]
+        ST1["didio demo start"]
+        ST2{"Demo data\nexists?"}
+        ST3["Run setup"]
+        ST4["Launch board\nserver :8844"]
+        ST5["Wait for ready"]
+        ST6["Board live"]
+    end
+
+    subgraph DemoSteps["12-Step Demo Script"]
+        D1["1. Framework structure"]
+        D2["2. War Room card add"]
+        D3["3. Autonomous triage"]
+        D4["4. Live board in browser"]
+        D5["5-12. Squad, DOB, etc."]
+    end
+
+    subgraph TeardownFlow["Teardown Flow"]
+        T1["didio demo teardown"]
+        T2["Remove DEMO-* cards"]
+        T3["Remove DEMO-* alerts"]
+        T4["Remove DEMO-* pipelines"]
+        T5["Remove DEMO-* reports"]
+        T6["Stop board server"]
+        T7["Restore config"]
+        T8["Clean"]
+    end
+
+    P_START --> S1
+    S1 --> S2
+    S2 -->|"yes"| S3
+    S3 --> S4
+    S2 -->|"no"| S4
+    S4 --> S5 --> S6 --> S7 --> S8 --> S9
+
+    P_PRESENT --> ST1
+    ST1 --> ST2
+    ST2 -->|"no"| ST3 --> ST4
+    ST2 -->|"yes"| ST4
+    ST4 --> ST5 --> ST6
+
+    ST6 --> D1 --> D2 --> D3 --> D4 --> D5
+
+    P_CLEANUP --> T1
+    T1 --> T2 --> T3 --> T4 --> T5 --> T6 --> T7 --> T8

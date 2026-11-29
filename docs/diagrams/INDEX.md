@@ -289,3 +289,10 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 |---|---|---|
 | [F60-architecture.mmd](F60-architecture.mmd) | F60-T04 | Validation pipeline, build script layers, and desktop component architecture with fixes applied |
 | [F60-journey.mmd](F60-journey.mmd) | F60-T04 | Developer build journey: validation -> build -> artifact; smoke test flow with 15 TAP assertions |
+
+## F72 -- Demo Environment
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F72-architecture.mmd](F72-architecture.mmd) | F72-T05 | Demo manager components: CLI dispatch -> seed library -> DEMO-prefixed data files -> board server |
+| [F72-journey.mmd](F72-journey.mmd) | F72-T05 | Presenter journey: setup -> start -> 12-step demo -> teardown; decision points for existing data |
