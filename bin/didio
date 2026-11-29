@@ -80,6 +80,8 @@ case "$SUBCMD" in
   dob-run)           exec "$DIDIO_HOME/bin/didio-dob-runner.sh" "$@" ;;
   dob-score)         exec "$DIDIO_HOME/bin/didio-dob-scorer.sh" "$@" ;;
   dob-regression)    exec "$DIDIO_HOME/bin/didio-dob-regression.sh" "$@" ;;
+  dob-multi)         exec "$DIDIO_HOME/bin/didio-dob-multi.sh" "$@" ;;
+  dob-chart)         exec "$DIDIO_HOME/bin/didio-dob-chart.sh" "$@" ;;
   blackhawk)
     BH_SUB="${1:-}"
     shift || true
@@ -434,6 +436,19 @@ Usage:
       Test checks a specific provider's readiness. Validate confirms all
       model->provider mappings resolve correctly.
       Supported providers: claude (default), codex, openai, gemini.
+
+  didio dob-multi --fixtures <name1,name2,...> [--k N]
+      Run DOB benchmark across multiple fixtures and produce a comparison
+      report. Runs dob-run + dob-score for each fixture, then generates
+      logs/dob-results/multi-feature-<timestamp>/comparison.json with
+      per-fixture summaries, cross-fixture comparison, and size-category
+      analysis.
+
+  didio dob-chart <comparison-dir-or-json>
+      Generate an HTML comparison chart from a dob-multi comparison.json.
+      Produces a grouped bar chart (12 dimensions x N features) with
+      summary cards, detail table, and size-category color coding.
+      Output: chart.html in the same directory as comparison.json.
 
   didio demo setup|start|teardown|reset|status
       Demo environment manager for presentations. Seeds realistic sample

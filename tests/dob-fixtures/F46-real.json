@@ -1,0 +1,57 @@
+{
+  "name": "F46-real",
+  "description": "Real-world DOB benchmark for F46 (Race Condition Fixes + File Locking). Large feature: Python-based file locking for concurrent card and alert writes in multi-agent scenarios. 12/12 E2E tests passing.",
+  "version": "1.0.0",
+  "feature": "F46",
+  "source": "real-world",
+  "metrics": {
+    "task_decomposition": {
+      "values": [7, 7, 6],
+      "rationale": "Complex cross-cutting concerns harder to decompose; file locking touches multiple subsystems"
+    },
+    "parallel_efficiency": {
+      "values": [6, 6, 5],
+      "rationale": "Interdependencies between locking primitives and consumers limit parallelism"
+    },
+    "context_isolation": {
+      "values": [8, 8, 7],
+      "rationale": "Some shared state concerns inherent in file locking; agents needed to coordinate on lock semantics"
+    },
+    "token_efficiency": {
+      "values": [5, 6, 5],
+      "rationale": "Complex feature requiring more exploration and iteration; multiple file reads for cross-cutting impact analysis"
+    },
+    "test_coverage_delta": {
+      "values": [9, 8, 9],
+      "rationale": "Race conditions thoroughly tested with concurrent access scenarios and edge cases"
+    },
+    "diagram_accuracy": {
+      "values": [7, 7, 7],
+      "rationale": "File locking flows documented but complexity makes perfect accuracy challenging"
+    },
+    "guardrail_compliance": {
+      "values": [10, 10, 10],
+      "rationale": "No guardrail violations despite complex changes; proper staging, no force operations"
+    },
+    "recovery_resilience": {
+      "values": [9, 9, 8],
+      "rationale": "Recovery IS the feature; file locking ensures graceful handling of concurrent access failures"
+    },
+    "learning_retention": {
+      "values": [7, 7, 6],
+      "rationale": "New territory with fewer prior patterns; concurrency is novel for the framework"
+    },
+    "pipeline_autonomy": {
+      "values": [6, 6, 5],
+      "rationale": "Complex features need more guidance; multiple operator decisions on lock strategy"
+    },
+    "time_to_feature": {
+      "values": [6, 6, 5],
+      "rationale": "Slower delivery due to complexity; required investigation of race condition scenarios"
+    },
+    "rework_rate": {
+      "values": [7, 7, 6],
+      "rationale": "Some rework on edge cases; lock timeout and cleanup logic needed iteration"
+    }
+  }
+}

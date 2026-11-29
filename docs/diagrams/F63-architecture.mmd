@@ -1,0 +1,62 @@
+%% F63 — DOB Multi-Feature Benchmark Architecture
+%% Data flow: fixtures -> runner -> scorer -> multi-runner -> chart
+
+flowchart TB
+    subgraph Fixtures["DOB Fixtures (tests/dob-fixtures/)"]
+        direction LR
+        F47["F47-real.json\nSmall\nSchema Validation"]
+        F55["F55-real.json\nMedium\nEcho Agent"]
+        F46["F46-real.json\nLarge\nRace Conditions"]
+    end
+
+    subgraph Runner["DOB Runner (didio dob-run)"]
+        direction TB
+        R1["Load fixture"]
+        R2["Validate dimensions [0,10]"]
+        R3["Execute K=3 runs"]
+        R4["Write run-N/metrics.json"]
+        R1 --> R2 --> R3 --> R4
+    end
+
+    subgraph Scorer["DOB Scorer (didio dob-score)"]
+        direction TB
+        S1["Read all run-*/metrics.json"]
+        S2["Compute mean, stddev, min, max"]
+        S3["Apply dimension weights"]
+        S4["Write summary.json"]
+        S1 --> S2 --> S3 --> S4
+    end
+
+    subgraph Multi["Multi-Feature Runner (didio dob-multi)"]
+        direction TB
+        M1["Iterate fixture list"]
+        M2["Run dob-run per fixture"]
+        M3["Run dob-score per fixture"]
+        M4["Collect summaries"]
+        M5["Generate comparison.json"]
+        M1 --> M2 --> M3 --> M4 --> M5
+    end
+
+    subgraph Chart["Chart Generator (didio dob-chart)"]
+        direction TB
+        C1["Read comparison.json"]
+        C2["Build grouped bar chart"]
+        C3["Add summary cards + detail table"]
+        C4["Write chart.html"]
+        C1 --> C2 --> C3 --> C4
+    end
+
+    subgraph Output["Output (logs/dob-results/multi-feature-*/"]
+        direction LR
+        O1["comparison.json\nper-fixture summaries\ncross-fixture comparison\nsize-category analysis"]
+        O2["chart.html\ngrouped bar chart\n12 dimensions x 3 features"]
+    end
+
+    F47 --> Runner
+    F55 --> Runner
+    F46 --> Runner
+    Runner --> Scorer
+    Scorer --> Multi
+    Multi --> Chart
+    Multi --> O1
+    Chart --> O2

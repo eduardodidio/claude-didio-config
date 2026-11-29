@@ -1,0 +1,57 @@
+{
+  "name": "F55-real",
+  "description": "Real-world DOB benchmark for F55 (Black Hawk Echo -- Communications Agent). Medium feature: fifth NATO phonetic squad agent with 4 scanners (delivery report, sprint summary, learnings digest, stale cards). 8/8 E2E tests passing.",
+  "version": "1.0.0",
+  "feature": "F55",
+  "source": "real-world",
+  "metrics": {
+    "task_decomposition": {
+      "values": [7, 8, 7],
+      "rationale": "Moderate complexity with good breakdown into scanner modules, CLI wiring, and test suite"
+    },
+    "parallel_efficiency": {
+      "values": [7, 7, 8],
+      "rationale": "Decent wave utilization; scanner implementations could run in parallel"
+    },
+    "context_isolation": {
+      "values": [8, 9, 8],
+      "rationale": "Good isolation with minor agent coupling due to shared squad patterns"
+    },
+    "token_efficiency": {
+      "values": [7, 7, 6],
+      "rationale": "Moderate token usage for new agent; needed to read existing squad patterns (Bravo/Charlie/Delta)"
+    },
+    "test_coverage_delta": {
+      "values": [8, 8, 8],
+      "rationale": "Comprehensive E2E covering all 4 scanners and CLI subcommands"
+    },
+    "diagram_accuracy": {
+      "values": [8, 7, 8],
+      "rationale": "Agent integration diagrams showing Echo's place in the squad hierarchy"
+    },
+    "guardrail_compliance": {
+      "values": [10, 10, 10],
+      "rationale": "No guardrail violations; followed all CLAUDE.md rules"
+    },
+    "recovery_resilience": {
+      "values": [7, 7, 7],
+      "rationale": "Standard agent recovery patterns; graceful fallback when scan targets are missing"
+    },
+    "learning_retention": {
+      "values": [8, 8, 7],
+      "rationale": "Applied squad patterns from Bravo/Charlie/Delta implementations successfully"
+    },
+    "pipeline_autonomy": {
+      "values": [7, 7, 7],
+      "rationale": "Some intervention needed for agent integration points and squad wiring"
+    },
+    "time_to_feature": {
+      "values": [7, 8, 7],
+      "rationale": "Reasonable delivery time for medium-complexity agent feature"
+    },
+    "rework_rate": {
+      "values": [8, 8, 7],
+      "rationale": "Minor TechLead feedback on integration points with existing squad"
+    }
+  }
+}

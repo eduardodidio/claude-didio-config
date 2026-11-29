@@ -1,0 +1,127 @@
+%%{ init: { 'theme': 'dark' } }%%
+graph TB
+    subgraph CLI["CLI Layer"]
+        DIDIO["didio (bin/didio)"]
+        MENU["didio menu"]
+        HELP["didio help"]
+    end
+
+    subgraph CONFIG["Configuration"]
+        CFG["didio.config.json"]
+        CLAUDE_MD["CLAUDE.md"]
+        SETTINGS[".claude/settings.json"]
+    end
+
+    subgraph META["Meta-Agent Layer"]
+        HANDLER["Handler<br/>(Strategic Decisions)"]
+        GATEKEEPER["GateKeeper<br/>(Governance Review)"]
+        BLACKHAWK["Black Hawk Alpha<br/>(Strategic Triage)"]
+    end
+
+    subgraph PIPELINE["Pipeline Agents"]
+        ARCHITECT["Architect"]
+        READINESS["Readiness"]
+        TEA["TEA"]
+        DEV["Developer x N"]
+        TECHLEAD["TechLead"]
+        QA["QA"]
+    end
+
+    subgraph SQUAD["Squad Agents"]
+        BRAVO["Bravo<br/>(CI/CD)"]
+        CHARLIE["Charlie<br/>(Monitoring)"]
+        DELTA["Delta<br/>(Security)"]
+        ECHO["Echo<br/>(Communications)"]
+    end
+
+    subgraph BOARD["Board System"]
+        WARROOM["War Room Board<br/>(Tactical)"]
+        STANDARD["Standard Board<br/>(Strategic)"]
+        CMDCENTER["Command Center<br/>(Alerts + Actions)"]
+        SERVER["Python HTTP Server<br/>(port 8844)"]
+    end
+
+    subgraph STORAGE["File-Based Storage"]
+        LOGS["logs/agents/*.jsonl"]
+        STATES["logs/agents/pipeline-*.state.json"]
+        CARDS["logs/warroom/cards/*.json"]
+        ALERTS["logs/warroom/alerts/*.json"]
+        DECISIONS["logs/decisions/*.json"]
+        GOVERNANCE["logs/governance/*.json"]
+        FLAGS["logs/agents/flags/*.json"]
+        LEARNINGS["memory/agent-learnings/*.md"]
+    end
+
+    subgraph TASKS["Task Manifests"]
+        FEATURES["tasks/features/FXX-*/"]
+        README_F["FXX-README.md<br/>(Wave manifest)"]
+        TASK_FILES["FXX-T01.md ... FXX-TNN.md"]
+    end
+
+    %% CLI to Config
+    DIDIO -->|reads| CFG
+    DIDIO -->|validates| CFG
+
+    %% CLI to Meta-Agents
+    DIDIO -->|"didio handler"| HANDLER
+    DIDIO -->|"didio gatekeeper"| GATEKEEPER
+    DIDIO -->|"didio blackhawk"| BLACKHAWK
+
+    %% Meta-Agent negotiation
+    HANDLER -->|decision record| GATEKEEPER
+    GATEKEEPER -->|verdict| HANDLER
+    BLACKHAWK -->|observes| HANDLER
+    BLACKHAWK -->|observes| GATEKEEPER
+
+    %% Pipeline flow
+    HANDLER -->|approved| ARCHITECT
+    ARCHITECT -->|Wave manifest| READINESS
+    READINESS -->|validated| TEA
+    TEA -->|reviewed| DEV
+    DEV -->|completed| TECHLEAD
+    TECHLEAD -->|approved| QA
+
+    %% Squad monitoring
+    BRAVO -->|scans| STATES
+    CHARLIE -->|scans| LOGS
+    DELTA -->|scans| SETTINGS
+    ECHO -->|scans| CARDS
+
+    %% Board connections
+    SERVER -->|serves| WARROOM
+    SERVER -->|serves| STANDARD
+    SERVER -->|serves| CMDCENTER
+    WARROOM -->|reads| CARDS
+    STANDARD -->|reads| STATES
+    CMDCENTER -->|reads| ALERTS
+
+    %% Storage connections
+    HANDLER -->|writes| DECISIONS
+    GATEKEEPER -->|writes| GOVERNANCE
+    BLACKHAWK -->|reads/writes| CARDS
+    DEV -->|writes| LOGS
+    QA -->|writes| LEARNINGS
+    ARCHITECT -->|creates| FEATURES
+
+    %% Tasks
+    FEATURES --> README_F
+    README_F --> TASK_FILES
+
+    %% Styling
+    classDef cli fill:#1a73e8,color:#fff,stroke:#1565c0
+    classDef config fill:#e65100,color:#fff,stroke:#bf360c
+    classDef meta fill:#6a1b9a,color:#fff,stroke:#4a148c
+    classDef pipeline fill:#2e7d32,color:#fff,stroke:#1b5e20
+    classDef squad fill:#00695c,color:#fff,stroke:#004d40
+    classDef board fill:#c62828,color:#fff,stroke:#b71c1c
+    classDef storage fill:#37474f,color:#fff,stroke:#263238
+    classDef tasks fill:#4e342e,color:#fff,stroke:#3e2723
+
+    class DIDIO,MENU,HELP cli
+    class CFG,CLAUDE_MD,SETTINGS config
+    class HANDLER,GATEKEEPER,BLACKHAWK meta
+    class ARCHITECT,READINESS,TEA,DEV,TECHLEAD,QA pipeline
+    class BRAVO,CHARLIE,DELTA,ECHO squad
+    class WARROOM,STANDARD,CMDCENTER,SERVER board
+    class LOGS,STATES,CARDS,ALERTS,DECISIONS,GOVERNANCE,FLAGS,LEARNINGS storage
+    class FEATURES,README_F,TASK_FILES tasks

@@ -1,0 +1,46 @@
+%% F63 — DOB Multi-Feature Benchmark User Journey
+%% BPMN-style flow: operator runs benchmark, reviews results
+
+flowchart LR
+    subgraph Operator["Operator"]
+        A["Select features\nfor benchmark"]
+        B["Run multi-benchmark\ndidio dob-multi"]
+        C["Review results"]
+        D["Generate chart\ndidio dob-chart"]
+        E["Present findings"]
+    end
+
+    subgraph Pipeline["Benchmark Pipeline"]
+        P1["Load fixtures\nF46, F47, F55"]
+        P2{"All fixtures\nvalid?"}
+        P3["Run K=3 per fixture"]
+        P4["Score each fixture"]
+        P5["Generate comparison"]
+        PF["ERROR\nFix fixtures"]
+    end
+
+    subgraph Analysis["Analysis"]
+        A1["comparison.json\ncreated"]
+        A2["Per-fixture scores\nSmall > Medium > Large"]
+        A3["Dimension breakdown\n12 dimensions x 3 features"]
+        A4["chart.html\nvisual comparison"]
+    end
+
+    subgraph Presentation["Leadership Forum"]
+        L1["Show overall scores\nby size category"]
+        L2["Highlight strengths\nguardrails, test coverage"]
+        L3["Identify areas\nfor improvement"]
+        L4["Framework maturity\nevidence"]
+    end
+
+    A --> B --> P1
+    P1 --> P2
+    P2 -->|no| PF --> A
+    P2 -->|yes| P3 --> P4 --> P5
+    P5 --> A1
+    A1 --> C
+    C --> A2
+    C --> A3
+    C --> D --> A4
+    A4 --> E
+    E --> L1 --> L2 --> L3 --> L4

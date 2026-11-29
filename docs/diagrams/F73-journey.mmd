@@ -1,0 +1,99 @@
+%%{ init: { 'theme': 'dark' } }%%
+graph TD
+    START(["New Team Starts Here"])
+
+    subgraph INSTALL["Phase 1: Installation (5 min)"]
+        CLONE["Clone framework repo<br/>or run install.sh"]
+        EXPORT["Set DIDIO_HOME<br/>in shell profile"]
+        CONFIG["Create didio.config.json<br/>(copy example)"]
+        BOARD_CHECK["Run 'didio board'<br/>verify Live Board works"]
+    end
+
+    subgraph LEARN["Phase 2: Explore (10 min)"]
+        READ_HELP["Run 'didio help'<br/>browse all subcommands"]
+        READ_DOCS["Read onboarding guide<br/>+ quick reference"]
+        BOARD_EXPLORE["Explore War Room<br/>+ Standard Board"]
+        SCAN["Run 'didio machine-scan'<br/>set parallelism"]
+    end
+
+    subgraph FIRST_FEATURE["Phase 3: First Feature (30 min)"]
+        CREATE["Create feature:<br/>/create-feature F01 'description'"]
+        HANDLER_GATE{"Handler Gate:<br/>approve?"}
+        ARCHITECT_RUN["Architect decomposes<br/>into Wave tasks"]
+        READINESS_CHECK["Readiness validates<br/>plan completeness"]
+        DEV_WAVES["Developer Waves<br/>execute in parallel"]
+        REVIEW["TechLead reviews<br/>code + architecture"]
+        QA_VAL["QA validates<br/>end-to-end"]
+        POST_REVIEW{"Post-review:<br/>approve?"}
+        SHIPPED["Feature shipped!<br/>README updated"]
+    end
+
+    subgraph CUSTOMIZE["Phase 4: Customize"]
+        ENABLE_BH["Enable Black Hawk<br/>auto_advance: true"]
+        ENABLE_SQUAD["Run squad scan:<br/>didio squad scan"]
+        ADD_LEARN["Add manual learnings<br/>to agent-learnings/"]
+        CREATE_CMDS["Create custom<br/>slash commands"]
+        MESH["Set up Knowledge Mesh<br/>for cross-project learning"]
+    end
+
+    subgraph ADVANCED["Phase 5: Advanced"]
+        DOB["Run DOB benchmark<br/>didio dob-run"]
+        MULTI_LLM["Configure multi-LLM<br/>providers"]
+        DEMO["Demo environment<br/>didio demo setup"]
+        DESKTOP["Install Desktop app<br/>(Tauri)"]
+    end
+
+    DONE(["Team is autonomous!"])
+
+    %% Flow
+    START --> CLONE
+    CLONE --> EXPORT
+    EXPORT --> CONFIG
+    CONFIG --> BOARD_CHECK
+
+    BOARD_CHECK --> READ_HELP
+    READ_HELP --> READ_DOCS
+    READ_DOCS --> BOARD_EXPLORE
+    BOARD_EXPLORE --> SCAN
+
+    SCAN --> CREATE
+    CREATE --> HANDLER_GATE
+    HANDLER_GATE -->|approved| ARCHITECT_RUN
+    HANDLER_GATE -->|escalated| CREATE
+    ARCHITECT_RUN --> READINESS_CHECK
+    READINESS_CHECK --> DEV_WAVES
+    DEV_WAVES --> REVIEW
+    REVIEW --> QA_VAL
+    QA_VAL --> POST_REVIEW
+    POST_REVIEW -->|approved| SHIPPED
+    POST_REVIEW -->|challenged| QA_VAL
+
+    SHIPPED --> ENABLE_BH
+    ENABLE_BH --> ENABLE_SQUAD
+    ENABLE_SQUAD --> ADD_LEARN
+    ADD_LEARN --> CREATE_CMDS
+    CREATE_CMDS --> MESH
+
+    MESH --> DOB
+    DOB --> MULTI_LLM
+    MULTI_LLM --> DEMO
+    DEMO --> DESKTOP
+
+    DESKTOP --> DONE
+
+    %% Styling
+    classDef startEnd fill:#1a73e8,color:#fff,stroke:#1565c0,stroke-width:2px
+    classDef install fill:#2e7d32,color:#fff,stroke:#1b5e20
+    classDef learn fill:#e65100,color:#fff,stroke:#bf360c
+    classDef feature fill:#6a1b9a,color:#fff,stroke:#4a148c
+    classDef customize fill:#00695c,color:#fff,stroke:#004d40
+    classDef advanced fill:#37474f,color:#fff,stroke:#263238
+    classDef decision fill:#c62828,color:#fff,stroke:#b71c1c
+
+    class START,DONE startEnd
+    class CLONE,EXPORT,CONFIG,BOARD_CHECK install
+    class READ_HELP,READ_DOCS,BOARD_EXPLORE,SCAN learn
+    class CREATE,ARCHITECT_RUN,READINESS_CHECK,DEV_WAVES,REVIEW,QA_VAL,SHIPPED feature
+    class HANDLER_GATE,POST_REVIEW decision
+    class ENABLE_BH,ENABLE_SQUAD,ADD_LEARN,CREATE_CMDS,MESH customize
+    class DOB,MULTI_LLM,DEMO,DESKTOP advanced

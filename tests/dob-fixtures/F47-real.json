@@ -1,0 +1,57 @@
+{
+  "name": "F47-real",
+  "description": "Real-world DOB benchmark for F47 (Schema Validation on Card/Alert Creation). Small feature: JSON schema enforcement on card and alert creation with actionable error messages. 9/9 E2E tests passing.",
+  "version": "1.0.0",
+  "feature": "F47",
+  "source": "real-world",
+  "metrics": {
+    "task_decomposition": {
+      "values": [8, 9, 8],
+      "rationale": "Simple feature with clean decomposition into schema definition, validation logic, and error messages"
+    },
+    "parallel_efficiency": {
+      "values": [6, 7, 6],
+      "rationale": "Few tasks with limited parallelism opportunity; most work is sequential schema definition then validation"
+    },
+    "context_isolation": {
+      "values": [9, 9, 10],
+      "rationale": "Perfect isolation for a simple, self-contained feature with no cross-agent dependencies"
+    },
+    "token_efficiency": {
+      "values": [8, 9, 8],
+      "rationale": "Small feature scope leads to low token usage; minimal file reads needed"
+    },
+    "test_coverage_delta": {
+      "values": [8, 8, 9],
+      "rationale": "Schema validation thoroughly tested with valid/invalid payloads and edge cases"
+    },
+    "diagram_accuracy": {
+      "values": [7, 7, 8],
+      "rationale": "Straightforward diagrams accurately reflecting simple validation flow"
+    },
+    "guardrail_compliance": {
+      "values": [10, 10, 10],
+      "rationale": "No guardrail issues; simple feature with no dangerous operations"
+    },
+    "recovery_resilience": {
+      "values": [7, 7, 8],
+      "rationale": "Validation has clear error paths; schema errors produce actionable messages"
+    },
+    "learning_retention": {
+      "values": [7, 8, 7],
+      "rationale": "Applied JSON handling patterns from prior features (F45, F46)"
+    },
+    "pipeline_autonomy": {
+      "values": [8, 9, 8],
+      "rationale": "Simple features run more autonomously with fewer intervention points"
+    },
+    "time_to_feature": {
+      "values": [9, 9, 8],
+      "rationale": "Fast delivery for small scope; completed in a single wave session"
+    },
+    "rework_rate": {
+      "values": [9, 9, 8],
+      "rationale": "Minimal rework needed; schema validation is well-understood territory"
+    }
+  }
+}

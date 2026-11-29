@@ -566,6 +566,26 @@ TAP smoke test (`tests/F60-desktop-e2e.sh`) validates config schemas, source
 integrity, dependency completeness, TS-to-Rust command parity, version
 consistency, and icon assets.
 
+**F63 (DOB Multi-Feature Benchmark K=3)** ✅ Multi-feature DOB benchmark
+comparing 3 real delivered features across size categories: F47 (small -- Schema
+Validation), F55 (medium -- Echo Agent), F46 (large -- Race Conditions). K=3
+runs per fixture with statistical variance analysis. New CLI commands:
+`didio dob-multi --fixtures F47-real,F55-real,F46-real --k 3` runs all fixtures
+and produces `comparison.json` with per-fixture summaries, cross-fixture
+dimension comparison, and size-category analysis. `didio dob-chart` generates an
+HTML grouped bar chart (12 dimensions x 3 features) with summary cards, detail
+table, and color-coded scores. Results confirm expected size ordering: small
+features score higher than medium, medium higher than large. 18 E2E tests.
+
+**F73 (Onboarding Guide)** Comprehensive step-by-step onboarding guide for new
+teams adopting the framework. Main guide (`docs/onboarding/README.md`) covers 8
+sections: prerequisites, quick start (5 min), configuration guide, first feature
+pipeline walkthrough, board system, agent hierarchy, customization, and
+troubleshooting. Quick reference card (`docs/onboarding/quick-reference.md`) with
+all `didio` subcommands in tables. Annotated example config
+(`docs/onboarding/example-didio-config.json`) with recommended defaults for new
+teams. Architecture and onboarding journey Mermaid diagrams. 12 E2E tests.
+
 ---
 
 ## Rate-limit recovery

@@ -1,0 +1,149 @@
+{
+  "_comment_top": "claude-didio-config -- Example configuration for new teams. Copy this file to your project root as didio.config.json.",
+
+  "_comment_turbo": "turbo=true skips some quality gates for speed. Recommended: false for new teams.",
+  "turbo": false,
+
+  "_comment_economy": "economy=true uses cheaper model tiers (Haiku) for most roles. Good for token-conscious teams.",
+  "economy": false,
+
+  "_comment_max_parallel": "0 means auto-detect (uses CPU count). Run 'didio machine-scan --write' to set an optimal value.",
+  "max_parallel": 0,
+
+  "_comment_providers": "LLM providers. Claude is the default. Add codex/openai/gemini as needed.",
+  "providers": {
+    "claude": {
+      "bin": "claude",
+      "default": true,
+      "enabled": true,
+      "api_key_env": "ANTHROPIC_API_KEY"
+    }
+  },
+
+  "_comment_models": "Model assignment per agent role. opus=highest quality, sonnet=balanced, haiku=fastest/cheapest.",
+  "models": {
+    "architect": { "model": "opus", "fallback": "sonnet" },
+    "developer": { "model": "sonnet", "fallback": "haiku", "effort": "medium" },
+    "techlead":  { "model": "sonnet", "fallback": "haiku", "effort": "medium" },
+    "qa":        { "model": "sonnet", "fallback": "haiku", "effort": "medium" },
+    "readiness": { "model": "sonnet", "fallback": "haiku", "effort": "medium" },
+    "tea":       { "model": "sonnet", "fallback": "haiku", "effort": "medium" },
+    "handler":   { "model": "opus", "fallback": "sonnet" },
+    "gatekeeper": { "model": "opus", "fallback": "sonnet" }
+  },
+
+  "_comment_models_economy": "Used when economy=true. Defaults to haiku for most roles.",
+  "models_economy": {
+    "architect":  { "model": "sonnet", "fallback": "haiku" },
+    "developer":  { "model": "haiku", "fallback": "haiku" },
+    "techlead":   { "model": "haiku", "fallback": "haiku" },
+    "qa":         { "model": "haiku", "fallback": "haiku" },
+    "readiness":  { "model": "haiku", "fallback": "haiku" },
+    "tea":        { "model": "haiku", "fallback": "haiku" },
+    "handler":    { "model": "sonnet", "fallback": "haiku" },
+    "gatekeeper": { "model": "sonnet", "fallback": "haiku" }
+  },
+
+  "_comment_meta_agents": "Handler makes decisions, GateKeeper reviews them. Both recommended for new teams.",
+  "meta_agents": {
+    "handler": {
+      "enabled": true,
+      "_comment": "auto_governance=true spawns GateKeeper automatically after every Handler decision.",
+      "auto_governance": true
+    },
+    "gatekeeper": {
+      "enabled": true,
+      "review_mode": "post-decision",
+      "_comment": "escalation_blocks_pipeline=true means unresolved challenges stop the pipeline.",
+      "escalation_blocks_pipeline": true
+    }
+  },
+
+  "_comment_negotiation": "Controls Handler/GateKeeper negotiation rounds.",
+  "negotiation": {
+    "_comment_max_rounds": "How many challenge rounds before escalating to human. 3 is a good default.",
+    "max_rounds": 3,
+    "_comment_post_work_review": "After QA passes, Handler+GateKeeper review before shipping.",
+    "post_work_review": true,
+    "escalation_summary": true
+  },
+
+  "_comment_pipeline": "Pipeline execution settings.",
+  "pipeline": {
+    "autonomous": true,
+    "monitor_poll_interval_secs": 5,
+    "signal_dir": "logs/agents/signals",
+    "state_dir": "logs/agents",
+    "_comment": "Pipelines idle longer than stale_timeout_minutes are marked stale.",
+    "stale_timeout_minutes": 30
+  },
+
+  "_comment_tea": "TEA = Test Elicitation Agent. Reviews test architecture before coding.",
+  "tea": {
+    "enabled": true
+  },
+
+  "_comment_blackhawk": "Black Hawk Alpha strategic triage. Start with auto_advance=false and use manual triage.",
+  "blackhawk": {
+    "enabled": true,
+    "_comment_auto_advance": "Set to true once comfortable with the triage system.",
+    "auto_advance": false,
+    "auto_confidence_threshold": 0.8,
+    "auto_interval_minutes": 5,
+    "auto_max_promotions_per_cycle": 3
+  },
+
+  "_comment_session_guard": "Token budget monitoring. Pauses pipelines before budget exhaustion.",
+  "session_guard": {
+    "enabled": true,
+    "source": "ccusage",
+    "soft_pct": 0.9,
+    "hard_pct": 0.9
+  },
+
+  "_comment_token_monitor": "Pipeline-level token budget checks.",
+  "token_monitor": {
+    "enabled": true,
+    "check_interval_minutes": 10,
+    "suggest_scheduling": true,
+    "schedule_method": "at"
+  },
+
+  "_comment_retrospective": "Enable retrospective ceremonies per workflow type.",
+  "retrospective": {
+    "feature": true,
+    "bugfix": true,
+    "review": true
+  },
+
+  "_comment_persona": "Optional thematic names. Change theme for easter egg flavor.",
+  "persona": {
+    "theme": "default",
+    "handler_name": "Handler",
+    "gatekeeper_name": "GateKeeper"
+  },
+
+  "_comment_second_brain": "Cross-project memory via MCP. Optional, leave disabled for simple setups.",
+  "second_brain": {
+    "enabled": false,
+    "fallback_to_local": true
+  },
+
+  "_comment_dob": "DOB benchmark. Enable when ready to measure orchestrator quality.",
+  "dob": {
+    "enabled": false,
+    "k": 3,
+    "fixtures_dir": "tests/dob-fixtures",
+    "results_dir": "logs/dob-results"
+  },
+
+  "_comment_graphify": "Knowledge graph integration. Optional external tool.",
+  "graphify": {
+    "enabled": false
+  },
+
+  "_comment_rtk": "Context compression proxy. Optional external tool.",
+  "rtk": {
+    "enabled": false
+  }
+}
