@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# squad-orchestrator.sh -- Coordinated Bravo+Charlie+Delta scanning.
+# squad-orchestrator.sh -- Coordinated Bravo+Charlie+Delta+Echo scanning.
 #
 # Source this file (do NOT execute directly):
 #   source "$DIDIO_HOME/lib/squad-orchestrator.sh"
@@ -44,7 +44,7 @@ _squad_correlate() {
   local root_py; root_py="$(_squad_native_path "$root")"
 
   # Combine all findings per squad member
-  local all_bravo="[]" all_charlie="[]" all_delta="[]"
+  local all_bravo="[]" all_charlie="[]" all_delta="[]" all_echo="[]"
   if type _bravo_scan_pipelines &>/dev/null 2>&1; then
     all_bravo="$(python3 -c "
 import json,sys
@@ -65,6 +65,14 @@ import json,sys
 a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
 print(json.dumps(a))
 " "${_DELTA_SECRETS_FINDINGS:-[]}" "${_DELTA_SHELL_FINDINGS:-[]}" "${_DELTA_GUARDRAILS_FINDINGS:-[]}" "${_DELTA_PERMS_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
+  fi
+
+  if type _echo_scan_delivery &>/dev/null 2>&1; then
+    all_echo="$(python3 -c "
+import json,sys
+a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
+print(json.dumps(a))
+" "${_ECHO_DELIVERY_FINDINGS:-[]}" "${_ECHO_SPRINT_FINDINGS:-[]}" "${_ECHO_LEARNINGS_FINDINGS:-[]}" "${_ECHO_STALE_CARDS_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
   fi
 
   python3 -c "
@@ -147,6 +155,7 @@ _squad_write_report() {
   local bravo_status="$3"
   local charlie_status="$4"
   local delta_status="$5"
+  local echo_status="${6:-disabled}"
 
   mkdir -p "$report_dir"
 
@@ -157,6 +166,7 @@ from datetime import datetime, timezone
 report_file = sys.argv[1]; report_dir = sys.argv[2]
 overall = sys.argv[3]; correlations = json.loads(sys.argv[4])
 bravo_s = sys.argv[5]; charlie_s = sys.argv[6]; delta_s = sys.argv[7]
+echo_s = sys.argv[8]
 
 now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
@@ -166,7 +176,8 @@ report = {
     'squad_status': {
         'bravo': bravo_s,
         'charlie': charlie_s,
-        'delta': delta_s
+        'delta': delta_s,
+        'echo': echo_s
     },
     'correlations': correlations,
     'overall_status': overall,
@@ -181,7 +192,7 @@ while len(reports) > 50: os.remove(reports.pop(0))
 
 print(report_file)
 " "$report_file_py" "$report_dir_py" "$overall" "$correlations" \
-  "$bravo_status" "$charlie_status" "$delta_status"
+  "$bravo_status" "$charlie_status" "$delta_status" "$echo_status"
 }
 
 # ---------------------------------------------------------------------------
@@ -254,7 +265,7 @@ squad_scan_all() {
   local config_file="$root/didio.config.json"
 
   # Check which scanners are enabled
-  local bravo_enabled charlie_enabled delta_enabled
+  local bravo_enabled charlie_enabled delta_enabled echo_enabled
   bravo_enabled="$(python3 -c "
 import json,sys
 try:
@@ -279,7 +290,15 @@ try:
 except: print('false')
 " "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
 
-  local bravo_status="disabled" charlie_status="disabled" delta_status="disabled"
+  echo_enabled="$(python3 -c "
+import json,sys
+try:
+    with open(sys.argv[1],'r') as f: d=json.load(f)
+    print(str(d.get('meta_agents',{}).get('blackhawk_echo',{}).get('enabled',False)).lower())
+except: print('false')
+" "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
+
+  local bravo_status="disabled" charlie_status="disabled" delta_status="disabled" echo_status="disabled"
 
   # Run enabled scanners
   if [[ "$bravo_enabled" == "true" ]] && type _bravo_scan_pipelines &>/dev/null; then
@@ -315,9 +334,20 @@ except: print('false')
     echo "[squad] Delta: disabled/unavailable"
   fi
 
+  if [[ "$echo_enabled" == "true" ]] && type _echo_scan_delivery &>/dev/null; then
+    _echo_scan_delivery
+    _echo_scan_sprint
+    _echo_scan_learnings
+    _echo_scan_stale_cards
+    echo_status="$(_squad_worst_status "$_ECHO_DELIVERY_STATUS" "$_ECHO_SPRINT_STATUS" "$_ECHO_LEARNINGS_STATUS" "$_ECHO_STALE_CARDS_STATUS")"
+    echo "[squad] Echo: $echo_status"
+  else
+    echo "[squad] Echo: disabled/unavailable"
+  fi
+
   # Correlate across scanners
   local correlations="[]"
-  if [[ "$bravo_status" != "disabled" || "$charlie_status" != "disabled" || "$delta_status" != "disabled" ]]; then
+  if [[ "$bravo_status" != "disabled" || "$charlie_status" != "disabled" || "$delta_status" != "disabled" || "$echo_status" != "disabled" ]]; then
     correlations="$(_squad_correlate)"
   fi
 
@@ -330,11 +360,11 @@ except: print('false')
 
   # Overall = worst of all statuses + correlations
   local overall
-  overall="$(_squad_worst_status "$bravo_status" "$charlie_status" "$delta_status" "$correlation_status")"
+  overall="$(_squad_worst_status "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$correlation_status")"
 
   # Write report
   local report_file
-  report_file="$(_squad_write_report "$overall" "$correlations" "$bravo_status" "$charlie_status" "$delta_status")"
+  report_file="$(_squad_write_report "$overall" "$correlations" "$bravo_status" "$charlie_status" "$delta_status" "$echo_status")"
 
   # Create correlation cards (unless dry-run)
   local correlation_count
@@ -346,7 +376,7 @@ except: print('false')
 
   local mode="Scan"
   [[ $dry_run -eq 1 ]] && mode="DRY RUN"
-  echo "[squad] ${mode} complete: bravo=${bravo_status} charlie=${charlie_status} delta=${delta_status} correlations=${correlation_count} overall=${overall}"
+  echo "[squad] ${mode} complete: bravo=${bravo_status} charlie=${charlie_status} delta=${delta_status} echo=${echo_status} correlations=${correlation_count} overall=${overall}"
   if [[ -n "${report_file:-}" ]]; then
     echo "[squad] Report: ${report_file}"
   fi

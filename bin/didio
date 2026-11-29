@@ -190,6 +190,27 @@ case "$SUBCMD" in
         ;;
     esac
     ;;
+  echo)
+    EC_SUB="${1:-scan}"
+    shift || true
+    case "$EC_SUB" in
+      scan|report|digest)  exec "$DIDIO_HOME/bin/didio-echo-comms.sh" "$EC_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio echo <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan     Run Echo communications scanner (default)"
+        echo "  report   Generate human-readable delivery report"
+        echo "  digest   Generate learnings digest"
+        echo ""
+        echo "Run 'didio echo scan --help' for details."
+        ;;
+      *)
+        echo "didio echo: unknown subcommand '$EC_SUB'. Try 'didio echo help'." >&2
+        exit 1
+        ;;
+    esac
+    ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"
@@ -354,6 +375,14 @@ Usage:
       logs for repeated challenges, blocked pipelines, low confidence,
       escalation frequency, stale flags, and token budget pressure.
       Creates strategic War Room cards when patterns are detected.
+
+  didio echo scan [OPTIONS]
+  didio echo report
+  didio echo digest
+      Black Hawk Echo communications agent. Scan runs all 4 scanners (delivery
+      report, sprint summary, learnings digest, stale cards). Report generates
+      a human-readable delivery report. Digest generates a learnings digest.
+      Options: --dry-run, --continuous, --once (default).
 
   didio blackhawk triage [args...]
       Run Black Hawk Alpha triage on War Room cards.

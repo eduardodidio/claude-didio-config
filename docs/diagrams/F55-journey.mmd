@@ -1,0 +1,71 @@
+%% F55 — Echo Communications Agent User Journey
+%% BPMN-style flow showing how operators interact with Echo
+
+flowchart LR
+    subgraph Operator["Operator"]
+        A1["Run didio echo scan"]
+        A2["Run didio echo report"]
+        A3["Run didio echo digest"]
+        A4["Run didio squad scan"]
+    end
+
+    subgraph Echo["Echo Agent"]
+        B1["Load config"]
+        B2{"Echo enabled?"}
+        B3["Run 4 scanners"]
+        B4["Write JSON report"]
+        B5{"Actionable findings?"}
+        B6["Create War Room cards"]
+        B7["Print summary"]
+        B8["Generate delivery report"]
+        B9["Generate learnings digest"]
+    end
+
+    subgraph Squad["Squad Orchestrator"]
+        C1["Check enabled agents"]
+        C2["Run Bravo scan"]
+        C3["Run Charlie scan"]
+        C4["Run Delta scan"]
+        C5["Run Echo scan"]
+        C6["Correlate findings"]
+        C7["Write squad report"]
+    end
+
+    subgraph Output["Output"]
+        D1["echo-report-*.json"]
+        D2["War Room cards"]
+        D3["Human-readable text"]
+        D4["squad-report-*.json"]
+    end
+
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    B1 --> B2
+    B2 -->|No| END1["Exit: Echo disabled"]
+    B2 -->|Yes, scan| B3
+    B2 -->|Yes, report| B8
+    B2 -->|Yes, digest| B9
+    B3 --> B4
+    B4 --> D1
+    B4 --> B5
+    B5 -->|Yes| B6
+    B5 -->|No| B7
+    B6 --> D2
+    B6 --> B7
+    B7 --> D3
+    B8 --> D3
+    B9 --> D3
+
+    A4 --> C1
+    C1 --> C2
+    C1 --> C3
+    C1 --> C4
+    C1 --> C5
+    C5 -->|delegates| B3
+    C2 --> C6
+    C3 --> C6
+    C4 --> C6
+    C5 --> C6
+    C6 --> C7
+    C7 --> D4

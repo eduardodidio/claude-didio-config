@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# didio-squad-scan.sh -- Squad Orchestrator: coordinated Bravo+Charlie+Delta scanning.
+# didio-squad-scan.sh -- Squad Orchestrator: coordinated Bravo+Charlie+Delta+Echo scanning.
 set -euo pipefail
 
 DIDIO_HOME="${DIDIO_HOME:-$HOME/.claude-didio-config}"
@@ -15,6 +15,7 @@ CONFIG_LIB="$(_resolve_lib bin/didio-config-lib.sh)"
 BRAVO_LIB="$(_resolve_lib lib/bravo-intelligence.sh)"
 CHARLIE_LIB="$(_resolve_lib lib/charlie-monitoring.sh)"
 DELTA_LIB="$(_resolve_lib lib/delta-security.sh)"
+ECHO_LIB="$(_resolve_lib lib/echo-communications.sh)"
 SQUAD_LIB="$(_resolve_lib lib/squad-orchestrator.sh)"
 
 if [[ -z "$CONFIG_LIB" ]]; then echo "[squad] config library not found" >&2; exit 2; fi
@@ -25,6 +26,7 @@ source "$CONFIG_LIB"
 [[ -n "$BRAVO_LIB" ]] && source "$BRAVO_LIB"
 [[ -n "$CHARLIE_LIB" ]] && source "$CHARLIE_LIB"
 [[ -n "$DELTA_LIB" ]] && source "$DELTA_LIB"
+[[ -n "$ECHO_LIB" ]] && source "$ECHO_LIB"
 source "$SQUAD_LIB"
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
@@ -37,13 +39,14 @@ OPTIONS:
   --continuous   Loop every N minutes
   --dry-run      Scan and report but do NOT create War Room cards
 
-Runs all enabled squad scanners (Bravo, Charlie, Delta) in a coordinated pass.
+Runs all enabled squad scanners (Bravo, Charlie, Delta, Echo) in a coordinated pass.
 Produces a combined report with cross-scanner correlation analysis.
 
 Enable/disable per scanner in didio.config.json:
   meta_agents.blackhawk_bravo.enabled
   meta_agents.blackhawk_charlie.enabled
   meta_agents.blackhawk_delta.enabled
+  meta_agents.blackhawk_echo.enabled
 EOF
   exit 0
 fi

@@ -1,0 +1,65 @@
+%% F55 — Echo Communications Agent Architecture
+%% Shows Echo's scanner library, CLI, squad integration, and data flow
+
+flowchart TB
+    subgraph CLI["CLI Layer"]
+        DIDIO["bin/didio"]
+        ECHO_CLI["bin/didio-echo-comms.sh"]
+        SQUAD_CLI["bin/didio-squad-scan.sh"]
+    end
+
+    subgraph Libraries["Scanner Libraries"]
+        ECHO_LIB["lib/echo-communications.sh"]
+        SQUAD_LIB["lib/squad-orchestrator.sh"]
+        BRAVO["lib/bravo-intelligence.sh"]
+        CHARLIE["lib/charlie-monitoring.sh"]
+        DELTA["lib/delta-security.sh"]
+    end
+
+    subgraph Scanners["Echo Scanners"]
+        S1["_echo_scan_delivery"]
+        S2["_echo_scan_sprint"]
+        S3["_echo_scan_learnings"]
+        S4["_echo_scan_stale_cards"]
+    end
+
+    subgraph DataSources["Data Sources"]
+        PIPE["logs/agents/pipeline-*.state.json"]
+        LEARN["memory/agent-learnings/*.md"]
+        CARDS["logs/warroom/cards/*.json"]
+        CONFIG["didio.config.json"]
+    end
+
+    subgraph Output["Output"]
+        REPORT["logs/agents/echo-report-*.json"]
+        WR_CARD["logs/warroom/cards/ (new cards)"]
+        STDOUT["Human-readable report/digest"]
+    end
+
+    DIDIO -->|"echo scan"| ECHO_CLI
+    DIDIO -->|"squad scan"| SQUAD_CLI
+    ECHO_CLI --> ECHO_LIB
+    SQUAD_CLI --> SQUAD_LIB
+    SQUAD_LIB -->|"coordinated scan"| ECHO_LIB
+    SQUAD_LIB --> BRAVO
+    SQUAD_LIB --> CHARLIE
+    SQUAD_LIB --> DELTA
+
+    ECHO_LIB --> S1
+    ECHO_LIB --> S2
+    ECHO_LIB --> S3
+    ECHO_LIB --> S4
+
+    S1 --> PIPE
+    S2 --> PIPE
+    S3 --> LEARN
+    S4 --> CARDS
+    S4 --> CONFIG
+
+    S1 --> REPORT
+    S2 --> REPORT
+    S3 --> REPORT
+    S4 --> REPORT
+
+    ECHO_LIB -->|"actionable findings"| WR_CARD
+    ECHO_CLI -->|"report/digest"| STDOUT
