@@ -1,0 +1,51 @@
+flowchart TB
+    subgraph WarRoom["War Room (Local)"]
+        Cards["Card JSON Files<br/>logs/warroom/cards/WR-*.json"]
+        Schema["didio_schema.py<br/>Validation"]
+        FileLock["didio_filelock.py<br/>Atomic R/W"]
+    end
+
+    subgraph Connector["Jira Connector Layer"]
+        JC["lib/jira-connector.sh<br/>REST API Client"]
+        JS["lib/jira-sync.sh<br/>Sync Logic"]
+        CLI["bin/didio-jira.sh<br/>CLI Commands"]
+    end
+
+    subgraph Config["Configuration"]
+        CFG["didio.config.json<br/>integrations.jira"]
+        ENV["Environment Variables<br/>JIRA_USER_EMAIL<br/>JIRA_API_TOKEN"]
+    end
+
+    subgraph Jira["Jira Cloud / Server"]
+        API["REST API v2<br/>/rest/api/2/issue<br/>/rest/api/2/search"]
+        Issues["Jira Issues"]
+    end
+
+    subgraph Board["Board Server"]
+        BS["bin/didio-board-server.py<br/>/api/jira/status"]
+    end
+
+    CLI -->|"status/push/pull/link/sync"| JS
+    JS -->|"create/get/update/search/transition"| JC
+    JC -->|"curl + JSON"| API
+    API --> Issues
+
+    JS -->|"read/write cards"| Cards
+    Cards -->|"validated by"| Schema
+    Cards -->|"locked by"| FileLock
+
+    JC -->|"reads config"| CFG
+    JC -->|"reads auth"| ENV
+    JS -->|"reads status mapping"| CFG
+
+    BS -->|"reads linked count"| Cards
+    BS -->|"reads enabled state"| CFG
+
+    CLI -.->|"push"| Cards
+    CLI -.->|"pull"| Issues
+
+    style WarRoom fill:#1a1a2e,stroke:#e94560,color:#eee
+    style Connector fill:#16213e,stroke:#0f3460,color:#eee
+    style Config fill:#0f3460,stroke:#533483,color:#eee
+    style Jira fill:#533483,stroke:#e94560,color:#eee
+    style Board fill:#1a1a2e,stroke:#0f3460,color:#eee

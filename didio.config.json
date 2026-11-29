@@ -5,10 +5,26 @@
   "providers": {
     "claude": {
       "bin": "claude",
-      "default": true
+      "default": true,
+      "enabled": true,
+      "api_key_env": "ANTHROPIC_API_KEY"
     },
     "codex": {
-      "bin": "codex"
+      "bin": "codex",
+      "enabled": false,
+      "api_key_env": "OPENAI_API_KEY"
+    },
+    "openai": {
+      "bin": "curl",
+      "enabled": false,
+      "api_key_env": "OPENAI_API_KEY",
+      "base_url": "https://api.openai.com/v1"
+    },
+    "gemini": {
+      "bin": "curl",
+      "enabled": false,
+      "api_key_env": "GEMINI_API_KEY",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta"
     }
   },
   "models": {
@@ -67,6 +83,11 @@
       "model": "sonnet",
       "fallback": "haiku",
       "effort": "medium"
+    },
+    "echo": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
     }
   },
   "models_economy": {
@@ -115,6 +136,10 @@
       "fallback": "haiku"
     },
     "delta": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "echo": {
       "model": "haiku",
       "fallback": "haiku"
     }
@@ -193,6 +218,16 @@
       ],
       "can_raise_cards": true,
       "scan_interval_minutes": 30
+    },
+    "blackhawk_echo": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 15,
+      "stale_card_days": 7
     }
   },
   "research": {
@@ -278,6 +313,31 @@
     "regression": {
       "threshold_pct": 10,
       "block_on_regression": true
+    }
+  },
+  "integrations": {
+    "jira": {
+      "enabled": false,
+      "base_url": "",
+      "project_key": "",
+      "auth_method": "token",
+      "issue_type": "Task",
+      "status_mapping": {
+        "incoming": "To Do",
+        "triaging": "In Analysis",
+        "promoted": "Ready",
+        "deferred": "Backlog",
+        "archived": "Done"
+      },
+      "reverse_status_mapping": {
+        "To Do": "incoming",
+        "In Analysis": "triaging",
+        "Ready": "promoted",
+        "Backlog": "deferred",
+        "Done": "archived"
+      },
+      "sync_interval_minutes": 15,
+      "custom_field_warroom_id": "customfield_10100"
     }
   }
 }

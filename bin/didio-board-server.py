@@ -204,6 +204,29 @@ class BoardHandler(BaseHTTPRequestHandler):
             qs = parse_qs(parsed.query)
             include_all = qs.get("all", [""])[0].lower() in ("true", "1", "yes")
             self.send_json(get_alerts(include_all=include_all))
+        elif path == "/api/jira/status":
+            config_path = PROJECT_ROOT / "didio.config.json"
+            jira_status = {"enabled": False, "linked_count": 0, "total_cards": 0}
+            if config_path.is_file():
+                try:
+                    with open(config_path, "r", encoding="utf-8") as f:
+                        cfg = json.load(f)
+                    jira_cfg = cfg.get("integrations", {}).get("jira", {})
+                    jira_status["enabled"] = jira_cfg.get("enabled", False)
+                    jira_status["base_url"] = jira_cfg.get("base_url", "")
+                    jira_status["project_key"] = jira_cfg.get("project_key", "")
+                except (json.JSONDecodeError, OSError):
+                    pass
+            # Count linked cards
+            cards_dir = PROJECT_ROOT / "logs" / "warroom" / "cards"
+            if cards_dir.is_dir():
+                cards = read_json_files(cards_dir / "*.json")
+                jira_status["total_cards"] = len(cards)
+                jira_status["linked_count"] = sum(
+                    1 for c in cards
+                    if c.get("jira_key") and c["jira_key"] != "null"
+                )
+            self.send_json(jira_status)
         elif path == "/api/squad":
             agents_dir = PROJECT_ROOT / "logs" / "agents"
             reports = read_json_files(agents_dir / "squad-report-*.json")

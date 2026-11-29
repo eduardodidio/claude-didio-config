@@ -1,0 +1,82 @@
+flowchart LR
+    subgraph Operator["Operator"]
+        A1["didio jira status"]
+        A2["didio jira push card_id"]
+        A3["didio jira pull jira_key"]
+        A4["didio jira link card_id key"]
+        A5["didio jira sync"]
+    end
+
+    subgraph CheckEnabled["Gate: Enabled?"]
+        G1{"integrations.jira<br/>enabled?"}
+    end
+
+    subgraph DisabledPath["Disabled Path"]
+        D1["Show 'disabled' message<br/>+ config instructions"]
+    end
+
+    subgraph StatusFlow["Status Flow"]
+        S1["Read config summary"]
+        S2["Count linked/unlinked cards"]
+        S3["Display report"]
+    end
+
+    subgraph PushFlow["Push Flow"]
+        P1{"Card has<br/>jira_key?"}
+        P2["Create new Jira issue"]
+        P3["Update existing issue"]
+        P4["Store jira_key in card"]
+    end
+
+    subgraph PullFlow["Pull Flow"]
+        R1{"Card already<br/>linked?"}
+        R2["Fetch issue from Jira"]
+        R3["Create new War Room card"]
+        R4["Update existing card"]
+    end
+
+    subgraph LinkFlow["Link Flow"]
+        L1["Validate card exists"]
+        L2["Write jira_key to card JSON"]
+        L3["Confirm link"]
+    end
+
+    subgraph SyncFlow["Sync Flow"]
+        Y1["Phase 1: Push all linked cards"]
+        Y2["Phase 2: Pull new Jira issues"]
+        Y3["Report: N synced, M errors"]
+    end
+
+    A1 --> G1
+    A2 --> G1
+    A3 --> G1
+    A5 --> G1
+    A4 --> L1
+
+    G1 -->|"false"| D1
+    G1 -->|"true (status)"| S1
+    G1 -->|"true (push)"| P1
+    G1 -->|"true (pull)"| R2
+    G1 -->|"true (sync)"| Y1
+
+    S1 --> S2 --> S3
+
+    P1 -->|"no"| P2 --> P4
+    P1 -->|"yes"| P3
+
+    R2 --> R1
+    R1 -->|"no"| R3
+    R1 -->|"yes"| R4
+
+    L1 --> L2 --> L3
+
+    Y1 --> Y2 --> Y3
+
+    style Operator fill:#1a1a2e,stroke:#e94560,color:#eee
+    style CheckEnabled fill:#16213e,stroke:#0f3460,color:#eee
+    style DisabledPath fill:#533483,stroke:#e94560,color:#eee
+    style StatusFlow fill:#0f3460,stroke:#533483,color:#eee
+    style PushFlow fill:#0f3460,stroke:#533483,color:#eee
+    style PullFlow fill:#0f3460,stroke:#533483,color:#eee
+    style LinkFlow fill:#0f3460,stroke:#533483,color:#eee
+    style SyncFlow fill:#0f3460,stroke:#533483,color:#eee
