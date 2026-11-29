@@ -1,0 +1,52 @@
+graph TB
+    subgraph Config["Configuration"]
+        CFG["didio.config.json<br/>blackhawk.proactive.*"]
+        SCHEMA["scheduler-state.schema.json"]
+    end
+
+    subgraph Scheduler["Proactive Scheduler Loop"]
+        SCAN["1. SCAN<br/>Read backlog, pipelines, approvals"]
+        CLASSIFY["2. CLASSIFY<br/>Group items by state"]
+        PLAN["3. PLAN BATCH<br/>Spawn architect<br/>(up to max_parallel_plans)"]
+        APPROVE["4. CHECK APPROVALS<br/>Auto-approve if threshold met"]
+        CREATE["5. CREATE BATCH<br/>Spawn pipeline<br/>(up to max_parallel_pipelines)"]
+        ADVANCE["6. ADVANCE<br/>Check in-progress items"]
+        RETRY["7. RETRY<br/>Re-attempt failed items<br/>(retries < max_retries)"]
+        REPORT["8. REPORT<br/>Update scheduler-state.json"]
+        SLEEP["9. SLEEP<br/>Backoff when idle"]
+
+        SCAN --> CLASSIFY --> PLAN --> APPROVE --> CREATE --> ADVANCE --> RETRY --> REPORT --> SLEEP
+        SLEEP -->|next cycle| SCAN
+    end
+
+    subgraph DataSources["Data Sources"]
+        WR["War Room Cards<br/>logs/warroom/cards/"]
+        PS["Pipeline States<br/>logs/agents/pipeline-*.state.json"]
+        FD["Feature Directories<br/>tasks/features/F*-*/"]
+    end
+
+    subgraph StateManagement["State Management"]
+        SF["scheduler-state.json<br/>Queue + Stats + Status"]
+        SIG["Signal Files<br/>scheduler.stop<br/>scheduler.pause<br/>scheduler.resume"]
+    end
+
+    subgraph Integrations["Integrations"]
+        BOARD["Board Server<br/>/api/scheduler/*"]
+        ALERT["Alert Engine<br/>lib/alert-engine.sh"]
+        CLI["CLI<br/>didio approve<br/>didio blackhawk status/queue"]
+    end
+
+    CFG -->|config values| Scheduler
+    SCHEMA -->|validates| SF
+
+    WR -->|scan| SCAN
+    PS -->|scan| SCAN
+    FD -->|scan| SCAN
+
+    REPORT -->|write| SF
+    SIG -->|control| SLEEP
+
+    BOARD -->|read| SF
+    BOARD -->|write| SIG
+    CLI -->|read/write| SF
+    ALERT -->|notifications| RETRY

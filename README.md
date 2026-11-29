@@ -577,6 +577,18 @@ HTML grouped bar chart (12 dimensions x 3 features) with summary cards, detail
 table, and color-coded scores. Results confirm expected size ordering: small
 features score higher than medium, medium higher than large. 18 E2E tests.
 
+**F75 (Proactive Scheduler)** Black Hawk work-stealing loop that transforms the
+agent from reactive to proactive. Cron-like scheduler continuously scans backlog,
+plans everything it can, skips blocked items, advances in-progress work, retries
+failures with exponential backoff, and never idles when there is actionable work.
+Item state machine: backlog -> planning -> plan-ready -> [approval gate] ->
+approved -> creating -> in-progress -> done/failed. Approval CLI
+(`didio approve <FXX> | --all-plans | --all`), board API endpoints
+(`/api/scheduler/status`, `/api/scheduler/approve`, `/api/scheduler/pause`,
+`/api/scheduler/resume`), signal control (pause/resume/stop), daemon mode,
+configurable parallelism limits and backoff. Disabled by default
+(`blackhawk.proactive.enabled: false`). 20 E2E tests.
+
 **F73 (Onboarding Guide)** Comprehensive step-by-step onboarding guide for new
 teams adopting the framework. Main guide (`docs/onboarding/README.md`) covers 8
 sections: prerequisites, quick start (5 min), configuration guide, first feature

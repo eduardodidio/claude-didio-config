@@ -239,6 +239,16 @@ class BoardHandler(BaseHTTPRequestHandler):
                 "charlie": charlie[-1] if charlie else None,
                 "delta": delta[-1] if delta else None,
             })
+        elif path == "/api/scheduler/status":
+            sched_path = PROJECT_ROOT / "logs" / "agents" / "scheduler-state.json"
+            if sched_path.is_file():
+                try:
+                    with open(sched_path, "r", encoding="utf-8") as f:
+                        self.send_json(json.load(f))
+                except (json.JSONDecodeError, OSError):
+                    self.send_json({"error": "scheduler state unreadable"}, 500)
+            else:
+                self.send_json({"status": "not_initialized", "queue": []})
         else:
             self.send_error(404, f"Not found: {path}")
 
@@ -356,6 +366,73 @@ class BoardHandler(BaseHTTPRequestHandler):
             # Execute a didio command suggestion
             action = payload.get("action")
             self.send_json({"ok": True, "action": action, "note": "queued for review"})
+
+        elif path.startswith("/api/scheduler/approve"):
+            # POST /api/scheduler/approve/<FXX> or /api/scheduler/approve-all
+            parts = path.split("/")
+            signals_dir = PROJECT_ROOT / "logs" / "agents" / "signals"
+            sched_path = PROJECT_ROOT / "logs" / "agents" / "scheduler-state.json"
+
+            if len(parts) == 5 and parts[4] not in ("", "all"):
+                # /api/scheduler/approve/<FXX>
+                item_id = parts[4]
+                if sched_path.is_file():
+                    try:
+                        fl = _get_filelock()
+                        now = _now_iso()
+                        def approve_item(data):
+                            for item in data.get("queue", []):
+                                if item.get("item_id") == item_id:
+                                    if item.get("state") in ("pending-approval", "plan-ready"):
+                                        item["state"] = "approved"
+                                        item["approved_at"] = now
+                                        item["updated_at"] = now
+                                    break
+                            pa = data.get("pending_approvals", [])
+                            data["pending_approvals"] = [p for p in pa if p != item_id]
+                        fl.locked_json_update(str(sched_path), approve_item)
+                        self.send_json({"ok": True, "item_id": item_id})
+                    except (json.JSONDecodeError, OSError) as e:
+                        self.send_json({"error": str(e)}, 500)
+                else:
+                    self.send_json({"error": "scheduler not initialized"}, 404)
+            else:
+                # /api/scheduler/approve-all or /api/scheduler/approve (body has no item_id)
+                if sched_path.is_file():
+                    try:
+                        fl = _get_filelock()
+                        now = _now_iso()
+                        count_holder = [0]
+                        def approve_all(data):
+                            for item in data.get("queue", []):
+                                if item.get("state") in ("pending-approval", "plan-ready"):
+                                    item["state"] = "approved"
+                                    item["approved_at"] = now
+                                    item["updated_at"] = now
+                                    count_holder[0] += 1
+                            data["pending_approvals"] = []
+                        fl.locked_json_update(str(sched_path), approve_all)
+                        self.send_json({"ok": True, "approved_count": count_holder[0]})
+                    except (json.JSONDecodeError, OSError) as e:
+                        self.send_json({"error": str(e)}, 500)
+                else:
+                    self.send_json({"error": "scheduler not initialized"}, 404)
+
+        elif path == "/api/scheduler/pause":
+            signals_dir = PROJECT_ROOT / "logs" / "agents" / "signals"
+            signals_dir.mkdir(parents=True, exist_ok=True)
+            (signals_dir / "scheduler.pause").touch()
+            self.send_json({"ok": True, "signal": "scheduler.pause"})
+
+        elif path == "/api/scheduler/resume":
+            signals_dir = PROJECT_ROOT / "logs" / "agents" / "signals"
+            signals_dir.mkdir(parents=True, exist_ok=True)
+            (signals_dir / "scheduler.resume").touch()
+            # Remove pause signal if present
+            pause_file = signals_dir / "scheduler.pause"
+            if pause_file.is_file():
+                pause_file.unlink()
+            self.send_json({"ok": True, "signal": "scheduler.resume"})
 
         else:
             self.send_json({"error": f"unknown POST route: {path}"}, 404)

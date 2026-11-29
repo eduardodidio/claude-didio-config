@@ -1,6 +1,6 @@
 # F75 — Black Hawk Proactive Scheduler (Work-Stealing Loop)
 
-**Status:** planned
+**Status:** done
 **PRD:** [`docs/prd/F75-proactive-scheduler.md`](../../../docs/prd/F75-proactive-scheduler.md)
 
 ## Goal

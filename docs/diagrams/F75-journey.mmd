@@ -1,0 +1,45 @@
+graph LR
+    subgraph Operator["Operator"]
+        SEED["Seeds backlog<br/>(War Room cards)"]
+        REVIEW["Reviews plans"]
+        APPROVE_OP["Approves items<br/>didio approve"]
+        MONITOR["Monitors progress<br/>didio blackhawk status"]
+    end
+
+    subgraph Scheduler["Proactive Scheduler"]
+        SCAN_B["Scan backlog"]
+        PLAN_B["Plan batch<br/>(spawn architect)"]
+        GATE{{"APPROVAL GATE<br/>auto_approve=false:<br/>wait for operator<br/>auto_approve=true:<br/>auto-advance"}}
+        CREATE_B["Create pipelines<br/>(spawn run-pipeline)"]
+        ADVANCE_B["Advance in-progress"]
+        CHECK_DONE{"Done?"}
+        CHECK_FAIL{"Failed?"}
+        RETRY_B["Retry<br/>(retries < max)"]
+        MAX_RETRY["Max retries<br/>exceeded"]
+        BACKOFF["Backoff<br/>(idle cycle)"]
+        COMPLETE["Feature complete"]
+    end
+
+    SEED --> SCAN_B
+    SCAN_B --> PLAN_B
+    PLAN_B --> GATE
+    GATE -->|auto=true| CREATE_B
+    GATE -->|auto=false| REVIEW
+    REVIEW --> APPROVE_OP
+    APPROVE_OP --> CREATE_B
+    CREATE_B --> ADVANCE_B
+    ADVANCE_B --> CHECK_DONE
+    CHECK_DONE -->|yes| COMPLETE
+    CHECK_DONE -->|no| CHECK_FAIL
+    CHECK_FAIL -->|yes| RETRY_B
+    CHECK_FAIL -->|no| ADVANCE_B
+    RETRY_B -->|retries < max| CREATE_B
+    RETRY_B -->|retries >= max| MAX_RETRY
+    SCAN_B -->|nothing actionable| BACKOFF
+    BACKOFF -->|next cycle| SCAN_B
+    MONITOR --> SCAN_B
+
+    style GATE fill:#ff9,stroke:#333,stroke-width:2px
+    style COMPLETE fill:#9f9,stroke:#333,stroke-width:2px
+    style MAX_RETRY fill:#f99,stroke:#333,stroke-width:2px
+    style BACKOFF fill:#99f,stroke:#333,stroke-width:2px

@@ -94,15 +94,75 @@ case "$SUBCMD" in
         source "$DIDIO_HOME/bin/didio-blackhawk-auto.sh"
         blackhawk_auto_main "$@"
         ;;
+      proactive)
+        source "$DIDIO_HOME/bin/didio-blackhawk-proactive.sh"
+        blackhawk_proactive_main "$@"
+        ;;
+      status)
+        # Read scheduler state file and display
+        _sched_state="$PROJECT_ROOT/logs/agents/scheduler-state.json"
+        if [[ -f "${_sched_state:-./logs/agents/scheduler-state.json}" ]]; then
+          python3 -c "
+import json, sys
+with open(sys.argv[1]) as f:
+    s = json.load(f)
+print('Scheduler Status:', s.get('status', 'unknown'))
+print('PID:', s.get('pid', 'none'))
+print('Started:', s.get('started_at', 'never'))
+print('Last scan:', s.get('last_scan', 'never'))
+print('Interval:', s.get('current_interval', '?'), 'seconds')
+print('Cycles:', s.get('cycle_count', 0))
+q = s.get('queue', [])
+print('Queue:', len(q), 'items')
+for item in q:
+    print(f\"  {item.get('item_id','?'):8} {item.get('state','?'):20} retries={item.get('retries',0)}\")
+pa = s.get('pending_approvals', [])
+if pa:
+    print('Pending approvals:', ', '.join(pa))
+stats = s.get('stats', {})
+if stats:
+    print('Stats: planned=%d created=%d completed=%d failed=%d retried=%d' % (
+        stats.get('total_planned',0), stats.get('total_created',0),
+        stats.get('total_completed',0), stats.get('total_failed',0),
+        stats.get('total_retried',0)))
+" "${_sched_state:-./logs/agents/scheduler-state.json}"
+        else
+          echo "No scheduler state found. Run 'didio blackhawk proactive' first."
+        fi
+        ;;
+      queue)
+        # Show queue from scheduler state
+        _sched_state="$PROJECT_ROOT/logs/agents/scheduler-state.json"
+        if [[ -f "${_sched_state:-./logs/agents/scheduler-state.json}" ]]; then
+          python3 -c "
+import json, sys
+with open(sys.argv[1]) as f:
+    s = json.load(f)
+q = s.get('queue', [])
+if not q:
+    print('Queue is empty.')
+else:
+    print(f\"{'ID':10} {'STATE':20} {'RETRIES':8} {'TITLE'}\")
+    print('-' * 60)
+    for item in q:
+        print(f\"{item.get('item_id','?'):10} {item.get('state','?'):20} {item.get('retries',0):<8} {item.get('title','')[:30]}\")
+" "${_sched_state:-./logs/agents/scheduler-state.json}"
+        else
+          echo "No scheduler state found. Run 'didio blackhawk proactive' first."
+        fi
+        ;;
       help|--help|-h|"")
         echo "Usage: didio blackhawk <subcommand> [args...]"
         echo ""
         echo "Subcommands:"
-        echo "  monitor   Run governance pattern detection + strategic cards"
-        echo "  triage    Run Black Hawk Alpha triage on War Room cards"
-        echo "  promote   Promote a triaged card to a Standard Board feature"
-        echo "  defer     Defer a card with rationale"
-        echo "  auto      Start autonomous card advancement loop"
+        echo "  monitor    Run governance pattern detection + strategic cards"
+        echo "  triage     Run Black Hawk Alpha triage on War Room cards"
+        echo "  promote    Promote a triaged card to a Standard Board feature"
+        echo "  defer      Defer a card with rationale"
+        echo "  auto       Start autonomous card advancement loop"
+        echo "  proactive  Start the proactive scheduler (work-stealing loop)"
+        echo "  status     Show proactive scheduler status"
+        echo "  queue      Show proactive scheduler queue"
         echo ""
         echo "Run 'didio blackhawk <subcommand> --help' for details."
         ;;
@@ -128,6 +188,9 @@ case "$SUBCMD" in
         exit 1
         ;;
     esac
+    ;;
+  approve)
+    exec "$DIDIO_HOME/bin/didio-approve.sh" "$@"
     ;;
   demo)
     exec "$DIDIO_HOME/bin/didio-demo.sh" "$@"
@@ -345,11 +408,24 @@ Usage:
   didio blackhawk defer <card-id>
   didio blackhawk monitor
   didio blackhawk auto [--once] [--dry-run]
+  didio blackhawk proactive [--once] [--dry-run] [--daemon] [--interval N]
+  didio blackhawk status
+  didio blackhawk queue
       Black Hawk Alpha strategic command. Triage incoming War Room cards,
       promote cards to features, defer cards with rationale,
       monitor governance patterns, or run the autonomous advancement loop.
+      Proactive scheduler: work-stealing loop that continuously scans backlog,
+      plans everything it can, skips blocked items, advances in-progress work,
+      retries failures, and never idles when there's actionable work.
       --once runs a single cycle and exits. --dry-run previews without executing.
+      --daemon detaches to background. --interval overrides cycle interval.
       (Alias: didio overlord ... still works for backward compatibility.)
+
+  didio approve <FXX> | --all-plans | --all
+      Approve pending scheduler items. Used with the proactive scheduler to
+      advance items past the approval gate.
+      --all-plans approves all plan-ready items.
+      --all approves all approvable items.
 
   didio action-listener [--interval SECS] [--once]
       Poll logs/agents/actions/ for operator action JSON files and
