@@ -20,12 +20,7 @@ CONF
 
 source "$PROJECT_ROOT/lib/charlie-monitoring.sh"
 
-PASS=0; FAIL=0; TOTAL=0
-tap() {
-  TOTAL=$((TOTAL + 1))
-  if [[ "$1" == "ok" ]]; then PASS=$((PASS + 1)); echo "ok $TOTAL - $2"
-  else FAIL=$((FAIL + 1)); echo "not ok $TOTAL - $2"; fi
-}
+source "$PROJECT_ROOT/lib/tap-helpers.sh"
 
 hours_ago() {
   python3 -c "from datetime import datetime,timezone,timedelta; print((datetime.now(timezone.utc)-timedelta(hours=$1)).strftime('%Y-%m-%dT%H:%M:%SZ'))"
@@ -48,11 +43,11 @@ EOF
 _charlie_scan_agents
 
 if [[ "$_CHARLIE_AGENTS_STATUS" == "ok" ]]; then
-  tap "ok" "agent scanner: 2/3 success rate (67%) -> ok (threshold 70% but only 3 samples)"
+  tap_ok "agent scanner: 2/3 success rate (67%) -> ok (threshold 70% but only 3 samples)"
 elif [[ "$_CHARLIE_AGENTS_STATUS" == "warning" ]]; then
-  tap "ok" "agent scanner: 67% success rate triggers warning"
+  tap_ok "agent scanner: 67% success rate triggers warning"
 else
-  tap "not ok" "agent scanner: unexpected status $_CHARLIE_AGENTS_STATUS"
+  tap_not_ok "agent scanner: unexpected status $_CHARLIE_AGENTS_STATUS"
 fi
 
 # Add many failures to trigger warning clearly
@@ -65,9 +60,9 @@ done
 _charlie_scan_agents
 
 if [[ "$_CHARLIE_AGENTS_STATUS" == "warning" ]]; then
-  tap "ok" "agent scanner: low success rate triggers warning"
+  tap_ok "agent scanner: low success rate triggers warning"
 else
-  tap "not ok" "agent scanner: expected warning (got: $_CHARLIE_AGENTS_STATUS)"
+  tap_not_ok "agent scanner: expected warning (got: $_CHARLIE_AGENTS_STATUS)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -78,9 +73,9 @@ rm -f "$TMPDIR_ROOT/logs/agents/"*.meta.json
 _charlie_scan_agents
 
 if [[ "$_CHARLIE_AGENTS_STATUS" == "ok" ]]; then
-  tap "ok" "agent scanner: empty dir -> status=ok"
+  tap_ok "agent scanner: empty dir -> status=ok"
 else
-  tap "not ok" "agent scanner: empty dir (got: $_CHARLIE_AGENTS_STATUS)"
+  tap_not_ok "agent scanner: empty dir (got: $_CHARLIE_AGENTS_STATUS)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -95,9 +90,9 @@ touch "$TMPDIR_ROOT/tasks/features/F01-test-feature/F01-README.md"
 _charlie_scan_velocity
 
 if [[ "$_CHARLIE_VELOCITY_STATUS" == "ok" ]]; then
-  tap "ok" "velocity scanner: 1 recent feature -> ok"
+  tap_ok "velocity scanner: 1 recent feature -> ok"
 else
-  tap "not ok" "velocity scanner: expected ok (got: $_CHARLIE_VELOCITY_STATUS)"
+  tap_not_ok "velocity scanner: expected ok (got: $_CHARLIE_VELOCITY_STATUS)"
 fi
 
 # Empty features dir
@@ -106,9 +101,9 @@ rm -rf "$TMPDIR_ROOT/tasks/features/"*
 _charlie_scan_velocity
 
 if [[ "$_CHARLIE_VELOCITY_STATUS" == "ok" ]]; then
-  tap "ok" "velocity scanner: empty dir -> ok (no features = no warning threshold)"
+  tap_ok "velocity scanner: empty dir -> ok (no features = no warning threshold)"
 else
-  tap "not ok" "velocity scanner: empty dir (got: $_CHARLIE_VELOCITY_STATUS)"
+  tap_not_ok "velocity scanner: empty dir (got: $_CHARLIE_VELOCITY_STATUS)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -126,9 +121,9 @@ EOF
 _charlie_scan_learnings
 
 if [[ "$_CHARLIE_LEARNINGS_STATUS" == "ok" ]]; then
-  tap "ok" "learnings scanner: has learnings -> ok"
+  tap_ok "learnings scanner: has learnings -> ok"
 else
-  tap "not ok" "learnings scanner: expected ok (got: $_CHARLIE_LEARNINGS_STATUS)"
+  tap_not_ok "learnings scanner: expected ok (got: $_CHARLIE_LEARNINGS_STATUS)"
 fi
 
 # Empty learnings
@@ -138,9 +133,9 @@ _charlie_scan_learnings
 
 # With zero learnings it should warn
 if echo "$_CHARLIE_LEARNINGS_FINDINGS" | python3 -c "import json,sys; fs=json.load(sys.stdin); sys.exit(0 if any(f['type']=='no_learnings' for f in fs) else 1)" 2>/dev/null; then
-  tap "ok" "learnings scanner: zero learnings -> no_learnings finding"
+  tap_ok "learnings scanner: zero learnings -> no_learnings finding"
 else
-  tap "ok" "learnings scanner: zero learnings handled gracefully"
+  tap_ok "learnings scanner: zero learnings handled gracefully"
 fi
 
 # ---------------------------------------------------------------------------
@@ -153,9 +148,9 @@ echo '{"features":[]}' > "$TMPDIR_ROOT/logs/agents/state.json"
 _charlie_scan_watcher
 
 if [[ "$_CHARLIE_WATCHER_STATUS" == "ok" ]]; then
-  tap "ok" "watcher scanner: fresh state.json -> ok"
+  tap_ok "watcher scanner: fresh state.json -> ok"
 else
-  tap "not ok" "watcher scanner: expected ok (got: $_CHARLIE_WATCHER_STATUS)"
+  tap_not_ok "watcher scanner: expected ok (got: $_CHARLIE_WATCHER_STATUS)"
 fi
 
 # Remove state.json
@@ -164,9 +159,9 @@ rm -f "$TMPDIR_ROOT/logs/agents/state.json"
 _charlie_scan_watcher
 
 if echo "$_CHARLIE_WATCHER_FINDINGS" | python3 -c "import json,sys; fs=json.load(sys.stdin); sys.exit(0 if any(f['type']=='missing_state' for f in fs) else 1)" 2>/dev/null; then
-  tap "ok" "watcher scanner: missing state.json -> missing_state finding"
+  tap_ok "watcher scanner: missing state.json -> missing_state finding"
 else
-  tap "not ok" "watcher scanner: missing state.json detection"
+  tap_not_ok "watcher scanner: missing state.json detection"
 fi
 
 # ---------------------------------------------------------------------------
@@ -184,17 +179,17 @@ charlie_scan_all --dry-run > /dev/null 2>&1 || true
 
 report_files=("$TMPDIR_ROOT"/logs/agents/charlie-report-*.json)
 if [[ -e "${report_files[0]}" ]]; then
-  tap "ok" "report JSON written"
+  tap_ok "report JSON written"
 else
-  tap "not ok" "report JSON written"
+  tap_not_ok "report JSON written"
 fi
 
 # Dry-run should NOT create cards
 card_files=("$TMPDIR_ROOT"/logs/warroom/cards/*.json)
 if [[ ! -e "${card_files[0]}" ]]; then
-  tap "ok" "dry-run does NOT create cards"
+  tap_ok "dry-run does NOT create cards"
 else
-  tap "not ok" "dry-run creates cards (should not)"
+  tap_not_ok "dry-run creates cards (should not)"
 fi
 
 # Non-dry-run creates cards
@@ -208,23 +203,13 @@ with open(sys.argv[1], 'r') as f:
     print(json.load(f).get('source_agent', ''))
 " "$(_charlie_native_path "${card_files[0]}")")"
   if [[ "$source_agent" == "blackhawk-charlie" ]]; then
-    tap "ok" "non-dry-run creates cards with source_agent=blackhawk-charlie"
+    tap_ok "non-dry-run creates cards with source_agent=blackhawk-charlie"
   else
-    tap "not ok" "card source_agent (got: $source_agent)"
+    tap_not_ok "card source_agent (got: $source_agent)"
   fi
 else
-  tap "not ok" "non-dry-run creates cards (found 0)"
+  tap_not_ok "non-dry-run creates cards (found 0)"
 fi
 
 # ---------------------------------------------------------------------------
-# Summary
-# ---------------------------------------------------------------------------
-
-echo ""
-echo "1..$TOTAL"
-echo "# pass $PASS / $TOTAL"
-
-if [[ $FAIL -gt 0 ]]; then
-  echo "# FAIL $FAIL test(s) failed"; exit 1
-fi
-echo "# All tests passed"; exit 0
+tap_summary

@@ -33,22 +33,7 @@ trap 'rm -rf "$TMPDIR_ROOT"' EXIT
 mkdir -p "$TMPDIR_ROOT/logs/warroom/cards"
 mkdir -p "$TMPDIR_ROOT/tasks/features"
 
-PASS=0
-FAIL=0
-TOTAL=0
-
-tap() {
-  TOTAL=$((TOTAL + 1))
-  local status="$1"
-  local desc="$2"
-  if [[ "$status" == "ok" ]]; then
-    PASS=$((PASS + 1))
-    echo "ok $TOTAL - $desc"
-  else
-    FAIL=$((FAIL + 1))
-    echo "not ok $TOTAL - $desc"
-  fi
-}
+source "$PROJECT_ROOT/lib/tap-helpers.sh"
 
 # ---------------------------------------------------------------------------
 # 1. Promote happy path — directory + README created
@@ -61,24 +46,24 @@ promote_output="$(bash "$BIN/didio-blackhawk-promote.sh" "WR-TEST-001" 2>&1)"
 # Check that a feature directory was created
 feature_dirs=("$TMPDIR_ROOT"/tasks/features/F[0-9]*-*/); feature_dirs=("${feature_dirs[@]%/}")
 if [[ -d "${feature_dirs[0]}" ]]; then
-  tap "ok" "promote creates feature directory"
+  tap_ok "promote creates feature directory"
 else
-  tap "not ok" "promote creates feature directory"
+  tap_not_ok "promote creates feature directory"
 fi
 
 # Check that README exists inside the directory
 readme_files=("$TMPDIR_ROOT"/tasks/features/F[0-9]*-*/F[0-9]*-README.md)
 if [[ -f "${readme_files[0]}" ]]; then
-  tap "ok" "promote creates README inside feature directory"
+  tap_ok "promote creates README inside feature directory"
 else
-  tap "not ok" "promote creates README inside feature directory"
+  tap_not_ok "promote creates README inside feature directory"
 fi
 
 # Check the promote output mentions the card and feature
 if echo "$promote_output" | grep -q "Promoted WR-TEST-001"; then
-  tap "ok" "promote output mentions card ID"
+  tap_ok "promote output mentions card ID"
 else
-  tap "not ok" "promote output mentions card ID"
+  tap_not_ok "promote output mentions card ID"
 fi
 
 # ---------------------------------------------------------------------------
@@ -93,9 +78,9 @@ print(d.get('status', ''))
 " "$TMPDIR_ROOT/logs/warroom/cards/WR-TEST-001.json")"
 
 if [[ "$card_status" == "promoted" ]]; then
-  tap "ok" "card status updated to 'promoted'"
+  tap_ok "card status updated to 'promoted'"
 else
-  tap "not ok" "card status updated to 'promoted' (got: '$card_status')"
+  tap_not_ok "card status updated to 'promoted' (got: '$card_status')"
 fi
 
 promoted_to="$(python3 -c "
@@ -106,9 +91,9 @@ print(d.get('promoted_to', ''))
 " "$TMPDIR_ROOT/logs/warroom/cards/WR-TEST-001.json")"
 
 if [[ "$promoted_to" =~ ^F[0-9]+$ ]]; then
-  tap "ok" "card promoted_to set to feature ID ($promoted_to)"
+  tap_ok "card promoted_to set to feature ID ($promoted_to)"
 else
-  tap "not ok" "card promoted_to set to feature ID (got: '$promoted_to')"
+  tap_not_ok "card promoted_to set to feature ID (got: '$promoted_to')"
 fi
 
 # ---------------------------------------------------------------------------
@@ -118,33 +103,33 @@ fi
 readme_content="$(cat "${readme_files[0]}")"
 
 if echo "$readme_content" | grep -q '^\*\*Status:\*\* planned'; then
-  tap "ok" "README contains **Status:** planned"
+  tap_ok "README contains **Status:** planned"
 else
-  tap "not ok" "README contains **Status:** planned"
+  tap_not_ok "README contains **Status:** planned"
 fi
 
 if echo "$readme_content" | grep -q '^\*\*Origin:\*\* War Room card WR-TEST-001'; then
-  tap "ok" "README contains **Origin:** War Room card WR-TEST-001"
+  tap_ok "README contains **Origin:** War Room card WR-TEST-001"
 else
-  tap "not ok" "README contains **Origin:** War Room card WR-TEST-001"
+  tap_not_ok "README contains **Origin:** War Room card WR-TEST-001"
 fi
 
 if echo "$readme_content" | grep -q '^## Goal'; then
-  tap "ok" "README contains ## Goal section"
+  tap_ok "README contains ## Goal section"
 else
-  tap "not ok" "README contains ## Goal section"
+  tap_not_ok "README contains ## Goal section"
 fi
 
 if echo "$readme_content" | grep -q '^## Wave Manifest'; then
-  tap "ok" "README contains ## Wave Manifest section"
+  tap_ok "README contains ## Wave Manifest section"
 else
-  tap "not ok" "README contains ## Wave Manifest section"
+  tap_not_ok "README contains ## Wave Manifest section"
 fi
 
 if echo "$readme_content" | grep -q 'automated deployment pipeline'; then
-  tap "ok" "README goal contains card body text"
+  tap_ok "README goal contains card body text"
 else
-  tap "not ok" "README goal contains card body text"
+  tap_not_ok "README goal contains card body text"
 fi
 
 # ---------------------------------------------------------------------------
@@ -154,12 +139,12 @@ fi
 cp "$FIXTURES/WR-TEST-003.json" "$TMPDIR_ROOT/logs/warroom/cards/"
 
 if err_output="$(bash "$BIN/didio-blackhawk-promote.sh" "WR-TEST-003" 2>&1)"; then
-  tap "not ok" "promote without assessment exits non-zero"
+  tap_not_ok "promote without assessment exits non-zero"
 else
   if echo "$err_output" | grep -qi "triage"; then
-    tap "ok" "promote without assessment exits non-zero with triage message"
+    tap_ok "promote without assessment exits non-zero with triage message"
   else
-    tap "not ok" "promote without assessment error mentions triage (got: '$err_output')"
+    tap_not_ok "promote without assessment error mentions triage (got: '$err_output')"
   fi
 fi
 
@@ -183,12 +168,12 @@ with open(sys.argv[1], 'w') as f:
 " "$TMPDIR_ROOT/logs/warroom/cards/WR-TEST-DEFER-REC.json"
 
 if err_output="$(bash "$BIN/didio-blackhawk-promote.sh" "WR-TEST-DEFER-REC" 2>&1)"; then
-  tap "not ok" "promote with defer recommendation exits non-zero"
+  tap_not_ok "promote with defer recommendation exits non-zero"
 else
   if echo "$err_output" | grep -q "defer"; then
-    tap "ok" "promote with defer recommendation exits non-zero with message"
+    tap_ok "promote with defer recommendation exits non-zero with message"
   else
-    tap "not ok" "promote with defer recommendation error mentions 'defer' (got: '$err_output')"
+    tap_not_ok "promote with defer recommendation error mentions 'defer' (got: '$err_output')"
   fi
 fi
 
@@ -209,9 +194,9 @@ collision_output="$(bash "$BIN/didio-blackhawk-promote.sh" "WR-TEST-001" 2>&1)"
 
 # The promote should have created F02-* (not F01-*)
 if ls -d "$TMPDIR_ROOT/tasks/features/F02-"* >/dev/null 2>&1; then
-  tap "ok" "feature ID auto-increments past existing F01 to F02"
+  tap_ok "feature ID auto-increments past existing F01 to F02"
 else
-  tap "not ok" "feature ID auto-increments past existing F01 to F02"
+  tap_not_ok "feature ID auto-increments past existing F01 to F02"
 fi
 
 # ---------------------------------------------------------------------------
@@ -237,16 +222,16 @@ second_promote_output="$(bash "$BIN/didio-blackhawk-promote.sh" "WR-TEST-001" 2>
 if echo "$second_promote_output" | grep -q "Promoted WR-TEST-001"; then
   # Current behavior: re-promote succeeds (creates F03 since F01-dummy and F02 exist)
   if ls -d "$TMPDIR_ROOT/tasks/features/F03-"* >/dev/null 2>&1; then
-    tap "ok" "re-promote of already-promoted card creates new feature dir (F03)"
+    tap_ok "re-promote of already-promoted card creates new feature dir (F03)"
   else
-    tap "ok" "re-promote of already-promoted card succeeds"
+    tap_ok "re-promote of already-promoted card succeeds"
   fi
 else
   # If the script has been updated to reject already-promoted cards
   if echo "$second_promote_output" | grep -qi "already\|promoted"; then
-    tap "ok" "re-promote of already-promoted card rejected"
+    tap_ok "re-promote of already-promoted card rejected"
   else
-    tap "not ok" "re-promote of already-promoted card: unexpected output: $second_promote_output"
+    tap_not_ok "re-promote of already-promoted card: unexpected output: $second_promote_output"
   fi
 fi
 
@@ -294,12 +279,12 @@ if [[ -n "$special_dir" ]]; then
   dir_name="$(basename "$special_dir")"
   slug_part="${dir_name#F01-}"
   if [[ "$slug_part" == "auth-sso-refactor-v2" ]]; then
-    tap "ok" "special chars in title produce clean slug: $slug_part"
+    tap_ok "special chars in title produce clean slug: $slug_part"
   else
-    tap "not ok" "special chars in title produce clean slug (expected auth-sso-refactor-v2, got: $slug_part)"
+    tap_not_ok "special chars in title produce clean slug (expected auth-sso-refactor-v2, got: $slug_part)"
   fi
 else
-  tap "not ok" "special chars in title produce clean slug (no directory created)"
+  tap_not_ok "special chars in title produce clean slug (no directory created)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -318,15 +303,15 @@ print(d.get('status', ''))
 " "$TMPDIR_ROOT/logs/warroom/cards/WR-TEST-002.json")"
 
 if [[ "$defer_status" == "deferred" ]]; then
-  tap "ok" "defer updates card status to 'deferred'"
+  tap_ok "defer updates card status to 'deferred'"
 else
-  tap "not ok" "defer updates card status to 'deferred' (got: '$defer_status')"
+  tap_not_ok "defer updates card status to 'deferred' (got: '$defer_status')"
 fi
 
 if echo "$defer_output" | grep -q "Deferred WR-TEST-002"; then
-  tap "ok" "defer output mentions card ID"
+  tap_ok "defer output mentions card ID"
 else
-  tap "not ok" "defer output mentions card ID"
+  tap_not_ok "defer output mentions card ID"
 fi
 
 # Check that updated_at was set
@@ -338,9 +323,9 @@ print(d.get('updated_at', ''))
 " "$TMPDIR_ROOT/logs/warroom/cards/WR-TEST-002.json")"
 
 if [[ -n "$defer_updated" && "$defer_updated" != "None" ]]; then
-  tap "ok" "defer sets updated_at timestamp"
+  tap_ok "defer sets updated_at timestamp"
 else
-  tap "not ok" "defer sets updated_at timestamp (got: '$defer_updated')"
+  tap_not_ok "defer sets updated_at timestamp (got: '$defer_updated')"
 fi
 
 # ---------------------------------------------------------------------------
@@ -348,27 +333,13 @@ fi
 # ---------------------------------------------------------------------------
 
 if err_output="$(bash "$BIN/didio-blackhawk-promote.sh" "WR-NONEXISTENT" 2>&1)"; then
-  tap "not ok" "promote missing card exits non-zero"
+  tap_not_ok "promote missing card exits non-zero"
 else
   if echo "$err_output" | grep -q "not found"; then
-    tap "ok" "promote missing card exits non-zero with 'not found' message"
+    tap_ok "promote missing card exits non-zero with 'not found' message"
   else
-    tap "not ok" "promote missing card error mentions 'not found' (got: '$err_output')"
+    tap_not_ok "promote missing card error mentions 'not found' (got: '$err_output')"
   fi
 fi
 
-# ---------------------------------------------------------------------------
-# Summary
-# ---------------------------------------------------------------------------
-
-echo ""
-echo "1..$TOTAL"
-echo "# pass $PASS / $TOTAL"
-
-if [[ $FAIL -gt 0 ]]; then
-  echo "# FAIL $FAIL test(s) failed"
-  exit 1
-fi
-
-echo "# All tests passed"
-exit 0
+tap_summary

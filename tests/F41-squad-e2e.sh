@@ -44,12 +44,7 @@ source "$PROJECT_ROOT/lib/charlie-monitoring.sh"
 source "$PROJECT_ROOT/lib/delta-security.sh"
 source "$PROJECT_ROOT/lib/squad-orchestrator.sh"
 
-PASS=0; FAIL=0; TOTAL=0
-tap() {
-  TOTAL=$((TOTAL + 1))
-  if [[ "$1" == "ok" ]]; then PASS=$((PASS + 1)); echo "ok $TOTAL - $2"
-  else FAIL=$((FAIL + 1)); echo "not ok $TOTAL - $2"; fi
-}
+source "$PROJECT_ROOT/lib/tap-helpers.sh"
 
 hours_ago() {
   python3 -c "from datetime import datetime,timezone,timedelta; print((datetime.now(timezone.utc)-timedelta(hours=$1)).strftime('%Y-%m-%dT%H:%M:%SZ'))"
@@ -63,9 +58,9 @@ squad_scan_all --dry-run > /dev/null 2>&1 || true
 
 report_files=("$TMPDIR_ROOT"/logs/agents/squad-report-*.json)
 if [[ -e "${report_files[0]}" ]]; then
-  tap "ok" "squad scan produces combined report"
+  tap_ok "squad scan produces combined report"
 else
-  tap "not ok" "squad scan produces combined report"
+  tap_not_ok "squad scan produces combined report"
 fi
 
 # ---------------------------------------------------------------------------
@@ -82,12 +77,12 @@ ss = d.get('squad_status', {})
 print('yes' if 'bravo' in ss and 'charlie' in ss and 'delta' in ss else 'no')
 " "$native_report")"
   if [[ "$has_all" == "yes" ]]; then
-    tap "ok" "report contains bravo+charlie+delta statuses"
+    tap_ok "report contains bravo+charlie+delta statuses"
   else
-    tap "not ok" "report missing scanner statuses"
+    tap_not_ok "report missing scanner statuses"
   fi
 else
-  tap "not ok" "report contains statuses (no report file)"
+  tap_not_ok "report contains statuses (no report file)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -96,9 +91,9 @@ fi
 
 card_files=("$TMPDIR_ROOT"/logs/warroom/cards/*.json)
 if [[ ! -e "${card_files[0]}" ]]; then
-  tap "ok" "dry-run does NOT create cards"
+  tap_ok "dry-run does NOT create cards"
 else
-  tap "not ok" "dry-run creates cards (should not)"
+  tap_not_ok "dry-run creates cards (should not)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -124,16 +119,16 @@ correlations="$(_squad_correlate)"
 corr_count="$(echo "$correlations" | python3 -c "import json,sys; print(len(json.load(sys.stdin)))")"
 
 if [[ "$corr_count" -gt 0 ]]; then
-  tap "ok" "correlation: pipeline_security_compound detected ($corr_count)"
+  tap_ok "correlation: pipeline_security_compound detected ($corr_count)"
 else
-  tap "not ok" "correlation: pipeline_security_compound not detected"
+  tap_not_ok "correlation: pipeline_security_compound not detected"
 fi
 
 # Check correlation type
 if echo "$correlations" | python3 -c "import json,sys; c=json.load(sys.stdin); sys.exit(0 if any(x['type']=='pipeline_security_compound' for x in c) else 1)" 2>/dev/null; then
-  tap "ok" "correlation type is pipeline_security_compound"
+  tap_ok "correlation type is pipeline_security_compound"
 else
-  tap "not ok" "correlation type check"
+  tap_not_ok "correlation type check"
 fi
 
 # ---------------------------------------------------------------------------
@@ -153,12 +148,12 @@ with open(sys.argv[1], 'r') as f:
     print(json.load(f).get('source_agent', ''))
 " "$(_squad_native_path "${card_files[0]}")")"
   if [[ "$source_agent" == "blackhawk-squad" ]]; then
-    tap "ok" "correlation card created with source_agent=blackhawk-squad"
+    tap_ok "correlation card created with source_agent=blackhawk-squad"
   else
-    tap "not ok" "card source_agent (got: $source_agent)"
+    tap_not_ok "card source_agent (got: $source_agent)"
   fi
 else
-  tap "not ok" "correlation card created (found 0)"
+  tap_not_ok "correlation card created (found 0)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -182,14 +177,9 @@ rm -f "$TMPDIR_ROOT/logs/warroom/cards/"*.json
 squad_output="$(squad_scan_all --dry-run 2>&1 || true)"
 
 if echo "$squad_output" | grep -q "Bravo: disabled"; then
-  tap "ok" "disabled scanner shows as disabled/unavailable"
+  tap_ok "disabled scanner shows as disabled/unavailable"
 else
-  tap "not ok" "disabled scanner detection (output: $squad_output)"
+  tap_not_ok "disabled scanner detection (output: $squad_output)"
 fi
 
-# ---------------------------------------------------------------------------
-echo ""
-echo "1..$TOTAL"
-echo "# pass $PASS / $TOTAL"
-if [[ $FAIL -gt 0 ]]; then echo "# FAIL $FAIL test(s) failed"; exit 1; fi
-echo "# All tests passed"; exit 0
+tap_summary

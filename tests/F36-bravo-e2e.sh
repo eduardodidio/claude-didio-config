@@ -32,22 +32,7 @@ CONF
 # Source the library
 source "$PROJECT_ROOT/lib/bravo-intelligence.sh"
 
-PASS=0
-FAIL=0
-TOTAL=0
-
-tap() {
-  TOTAL=$((TOTAL + 1))
-  local status="$1"
-  local desc="$2"
-  if [[ "$status" == "ok" ]]; then
-    PASS=$((PASS + 1))
-    echo "ok $TOTAL - $desc"
-  else
-    FAIL=$((FAIL + 1))
-    echo "not ok $TOTAL - $desc"
-  fi
-}
+source "$PROJECT_ROOT/lib/tap-helpers.sh"
 
 # Helper: generate ISO timestamp N hours ago
 hours_ago() {
@@ -109,23 +94,23 @@ EOF
 _bravo_scan_pipelines
 
 if [[ "$_BRAVO_PIPELINE_STATUS" == "critical" ]]; then
-  tap "ok" "pipeline scanner: status=critical when failed pipeline exists"
+  tap_ok "pipeline scanner: status=critical when failed pipeline exists"
 else
-  tap "not ok" "pipeline scanner: status=critical (got: $_BRAVO_PIPELINE_STATUS)"
+  tap_not_ok "pipeline scanner: status=critical (got: $_BRAVO_PIPELINE_STATUS)"
 fi
 
 # Check stuck pipeline detected
 if echo "$_BRAVO_PIPELINE_FINDINGS" | python3 -c "import json,sys; fs=json.load(sys.stdin); sys.exit(0 if any(f['type']=='stuck_pipeline' for f in fs) else 1)"; then
-  tap "ok" "pipeline scanner: stuck pipeline detected"
+  tap_ok "pipeline scanner: stuck pipeline detected"
 else
-  tap "not ok" "pipeline scanner: stuck pipeline detected"
+  tap_not_ok "pipeline scanner: stuck pipeline detected"
 fi
 
 # Check failed pipeline detected
 if echo "$_BRAVO_PIPELINE_FINDINGS" | python3 -c "import json,sys; fs=json.load(sys.stdin); sys.exit(0 if any(f['type']=='failed_pipeline' for f in fs) else 1)"; then
-  tap "ok" "pipeline scanner: failed pipeline detected"
+  tap_ok "pipeline scanner: failed pipeline detected"
 else
-  tap "not ok" "pipeline scanner: failed pipeline detected"
+  tap_not_ok "pipeline scanner: failed pipeline detected"
 fi
 
 # ---------------------------------------------------------------------------
@@ -136,9 +121,9 @@ rm "$TMPDIR_ROOT/logs/agents/pipeline-"*.state.json
 _bravo_scan_pipelines
 
 if [[ "$_BRAVO_PIPELINE_STATUS" == "ok" ]]; then
-  tap "ok" "pipeline scanner: empty directory -> status=ok"
+  tap_ok "pipeline scanner: empty directory -> status=ok"
 else
-  tap "not ok" "pipeline scanner: empty directory -> status=ok (got: $_BRAVO_PIPELINE_STATUS)"
+  tap_not_ok "pipeline scanner: empty directory -> status=ok (got: $_BRAVO_PIPELINE_STATUS)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -187,23 +172,23 @@ EOF
 _bravo_scan_flags
 
 if echo "$_BRAVO_FLAGS_FINDINGS" | python3 -c "import json,sys; fs=json.load(sys.stdin); sys.exit(0 if any(f['type']=='blocked_feature' for f in fs) else 1)"; then
-  tap "ok" "flag scanner: blocked feature detected"
+  tap_ok "flag scanner: blocked feature detected"
 else
-  tap "not ok" "flag scanner: blocked feature detected"
+  tap_not_ok "flag scanner: blocked feature detected"
 fi
 
 if echo "$_BRAVO_FLAGS_FINDINGS" | python3 -c "import json,sys; fs=json.load(sys.stdin); sys.exit(0 if any(f['type']=='stale_flag' for f in fs) else 1)"; then
-  tap "ok" "flag scanner: stale flag detected"
+  tap_ok "flag scanner: stale flag detected"
 else
-  tap "not ok" "flag scanner: stale flag detected"
+  tap_not_ok "flag scanner: stale flag detected"
 fi
 
 # Resolved flag should NOT appear
 resolved_count="$(echo "$_BRAVO_FLAGS_FINDINGS" | python3 -c "import json,sys; fs=json.load(sys.stdin); print(sum(1 for f in fs if f.get('feature')=='F98'))")"
 if [[ "$resolved_count" == "0" ]]; then
-  tap "ok" "flag scanner: resolved flag ignored"
+  tap_ok "flag scanner: resolved flag ignored"
 else
-  tap "not ok" "flag scanner: resolved flag ignored (found $resolved_count findings for F98)"
+  tap_not_ok "flag scanner: resolved flag ignored (found $resolved_count findings for F98)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -214,9 +199,9 @@ rm "$TMPDIR_ROOT/logs/agents/flags/"*.json
 _bravo_scan_flags
 
 if [[ "$_BRAVO_FLAGS_STATUS" == "ok" ]]; then
-  tap "ok" "flag scanner: empty directory -> status=ok"
+  tap_ok "flag scanner: empty directory -> status=ok"
 else
-  tap "not ok" "flag scanner: empty directory -> status=ok (got: $_BRAVO_FLAGS_STATUS)"
+  tap_not_ok "flag scanner: empty directory -> status=ok (got: $_BRAVO_FLAGS_STATUS)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -236,9 +221,9 @@ EOF
 _bravo_scan_token
 
 if [[ "$_BRAVO_TOKEN_STATUS" == "critical" ]]; then
-  tap "ok" "token scanner: critical status detected"
+  tap_ok "token scanner: critical status detected"
 else
-  tap "not ok" "token scanner: critical status detected (got: $_BRAVO_TOKEN_STATUS)"
+  tap_not_ok "token scanner: critical status detected (got: $_BRAVO_TOKEN_STATUS)"
 fi
 
 # Replace with OK token schedule
@@ -255,9 +240,9 @@ rm -f "$TMPDIR_ROOT/logs/session-budget.json"
 _bravo_scan_token
 
 if [[ "$_BRAVO_TOKEN_STATUS" == "ok" ]]; then
-  tap "ok" "token scanner: OK status -> no findings"
+  tap_ok "token scanner: OK status -> no findings"
 else
-  tap "not ok" "token scanner: OK status -> no findings (got: $_BRAVO_TOKEN_STATUS)"
+  tap_not_ok "token scanner: OK status -> no findings (got: $_BRAVO_TOKEN_STATUS)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -269,9 +254,9 @@ rm -f "$TMPDIR_ROOT/logs/session-budget.json"
 _bravo_scan_token
 
 if [[ "$_BRAVO_TOKEN_STATUS" == "ok" ]]; then
-  tap "ok" "token scanner: missing files -> status=ok"
+  tap_ok "token scanner: missing files -> status=ok"
 else
-  tap "not ok" "token scanner: missing files -> status=ok (got: $_BRAVO_TOKEN_STATUS)"
+  tap_not_ok "token scanner: missing files -> status=ok (got: $_BRAVO_TOKEN_STATUS)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -292,9 +277,9 @@ done
 _bravo_scan_decisions
 
 if echo "$_BRAVO_DECISIONS_FINDINGS" | python3 -c "import json,sys; fs=json.load(sys.stdin); sys.exit(0 if any(f['type']=='low_confidence' for f in fs) else 1)"; then
-  tap "ok" "decision scanner: low confidence detected"
+  tap_ok "decision scanner: low confidence detected"
 else
-  tap "not ok" "decision scanner: low confidence detected"
+  tap_not_ok "decision scanner: low confidence detected"
 fi
 
 # ---------------------------------------------------------------------------
@@ -306,9 +291,9 @@ rm -f "$TMPDIR_ROOT/logs/decisions/"*.json
 _bravo_scan_decisions
 
 if [[ "$_BRAVO_DECISIONS_STATUS" == "ok" ]]; then
-  tap "ok" "decision scanner: empty directories -> status=ok"
+  tap_ok "decision scanner: empty directories -> status=ok"
 else
-  tap "not ok" "decision scanner: empty directories -> status=ok (got: $_BRAVO_DECISIONS_STATUS)"
+  tap_not_ok "decision scanner: empty directories -> status=ok (got: $_BRAVO_DECISIONS_STATUS)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -341,17 +326,17 @@ _bravo_scan_decisions
 overall="$(_bravo_worst_status "$_BRAVO_PIPELINE_STATUS" "$_BRAVO_FLAGS_STATUS" "$_BRAVO_TOKEN_STATUS" "$_BRAVO_DECISIONS_STATUS")"
 
 if [[ "$overall" == "warning" ]]; then
-  tap "ok" "report: overall status is worst of all scanners (warning)"
+  tap_ok "report: overall status is worst of all scanners (warning)"
 else
-  tap "not ok" "report: overall status is worst of all scanners (expected warning, got: $overall)"
+  tap_not_ok "report: overall status is worst of all scanners (expected warning, got: $overall)"
 fi
 
 report_file="$(_bravo_write_report "$overall")"
 
 if [[ -f "$report_file" ]]; then
-  tap "ok" "report: JSON file written to expected path"
+  tap_ok "report: JSON file written to expected path"
 else
-  tap "not ok" "report: JSON file written to expected path (file not found)"
+  tap_not_ok "report: JSON file written to expected path (file not found)"
 fi
 
 # ---------------------------------------------------------------------------
@@ -361,9 +346,9 @@ bravo_scan_all --dry-run > /dev/null 2>&1 || true
 
 card_files=("$TMPDIR_ROOT"/logs/warroom/cards/*.json)
 if [[ ! -e "${card_files[0]}" ]]; then
-  tap "ok" "dry-run does NOT create War Room cards"
+  tap_ok "dry-run does NOT create War Room cards"
 else
-  tap "not ok" "dry-run does NOT create War Room cards (found ${#card_files[@]})"
+  tap_not_ok "dry-run does NOT create War Room cards (found ${#card_files[@]})"
 fi
 
 # ---------------------------------------------------------------------------
@@ -373,9 +358,9 @@ bravo_scan_all > /dev/null 2>&1 || true
 
 card_files=("$TMPDIR_ROOT"/logs/warroom/cards/*.json)
 if [[ -e "${card_files[0]}" ]]; then
-  tap "ok" "non-dry-run creates War Room cards (${#card_files[@]} card(s))"
+  tap_ok "non-dry-run creates War Room cards (${#card_files[@]} card(s))"
 else
-  tap "not ok" "non-dry-run creates War Room cards (found 0)"
+  tap_not_ok "non-dry-run creates War Room cards (found 0)"
 fi
 
 # Check source_agent on created card
@@ -386,26 +371,12 @@ with open(sys.argv[1], 'r') as f:
     print(json.load(f).get('source_agent', ''))
 " "${card_files[0]}")"
   if [[ "$source_agent" == "blackhawk-bravo" ]]; then
-    tap "ok" "card source_agent is blackhawk-bravo"
+    tap_ok "card source_agent is blackhawk-bravo"
   else
-    tap "not ok" "card source_agent is blackhawk-bravo (got: $source_agent)"
+    tap_not_ok "card source_agent is blackhawk-bravo (got: $source_agent)"
   fi
 else
-  tap "not ok" "card source_agent check (no card file found)"
+  tap_not_ok "card source_agent check (no card file found)"
 fi
 
-# ---------------------------------------------------------------------------
-# Summary
-# ---------------------------------------------------------------------------
-
-echo ""
-echo "1..$TOTAL"
-echo "# pass $PASS / $TOTAL"
-
-if [[ $FAIL -gt 0 ]]; then
-  echo "# FAIL $FAIL test(s) failed"
-  exit 1
-fi
-
-echo "# All tests passed"
-exit 0
+tap_summary

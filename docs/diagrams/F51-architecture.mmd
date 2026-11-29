@@ -1,0 +1,31 @@
+%% F51 — TAP Standardization Architecture
+%% Shows how test files source the shared TAP helper library
+
+graph TD
+    subgraph "Shared Library"
+        TAP["lib/tap-helpers.sh<br/>tap_plan, tap_ok, tap_not_ok<br/>tap_skip, tap_summary<br/>tap_assert_eq, tap_assert_contains"]
+    end
+
+    subgraph "Test Files (source tap-helpers.sh)"
+        F35["tests/F35-promote-e2e.sh"]
+        F36["tests/F36-bravo-e2e.sh"]
+        F37["tests/F37-mesh-e2e.sh"]
+        F39["tests/F39-charlie-e2e.sh"]
+        F40["tests/F40-delta-e2e.sh"]
+        F41["tests/F41-squad-e2e.sh"]
+        F42["tests/F42-squad-dashboard-e2e.sh"]
+    end
+
+    subgraph "TAP Output (stdout)"
+        OUT["1..N<br/>ok 1 - description<br/>not ok 2 - description<br/># pass X / Y"]
+    end
+
+    F35 -->|source| TAP
+    F36 -->|source| TAP
+    F37 -->|source| TAP
+    F39 -->|source| TAP
+    F40 -->|source| TAP
+    F41 -->|source| TAP
+    F42 -->|source| TAP
+
+    TAP --> OUT

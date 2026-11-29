@@ -1,0 +1,22 @@
+%% F51 — TAP Standardization User Journey
+%% Shows the developer workflow for writing and running TAP tests
+
+flowchart LR
+    subgraph "Test Author"
+        A["Create test script"] --> B["source lib/tap-helpers.sh"]
+        B --> C["Write test logic"]
+        C --> D["Call tap_ok / tap_not_ok"]
+        D --> E["Call tap_summary"]
+    end
+
+    subgraph "Test Runner"
+        E --> F["bash tests/FXX-*.sh"]
+        F --> G{"All pass?"}
+        G -->|Yes| H["exit 0<br/># All tests passed"]
+        G -->|No| I["exit 1<br/># FAIL N test(s) failed"]
+    end
+
+    subgraph "TAP Consumer"
+        H --> J["CI / Human reads<br/>standard TAP output"]
+        I --> J
+    end

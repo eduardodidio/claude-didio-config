@@ -248,6 +248,13 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 | [F53-architecture.mmd](F53-architecture.mmd) | F53-T03 | Data flow: browser drag events -> optimistic DOM update -> fetch POST /api/warroom/move -> board server -> filelock -> card JSON; revert on error |
 | [F53-journey.mmd](F53-journey.mmd) | F53-T03 | User journey: grab card -> drag over columns -> drop on target -> API call -> success toast or error revert; edge cases (same column no-op, standard board blocked) |
 
+## F51 — TAP Standardization
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F51-architecture.mmd](F51-architecture.mmd) | F51-T01 | Shared TAP helper library sourced by 7 test files; eliminates duplicated tap() functions |
+| [F51-journey.mmd](F51-journey.mmd) | F51-T09 | Test author workflow: source helpers -> write tests -> call tap_ok/tap_not_ok -> tap_summary -> CI/human reads TAP output |
+
 ## F54 — Board Impediment Notifications
 
 | File | Owner task | What it shows |
