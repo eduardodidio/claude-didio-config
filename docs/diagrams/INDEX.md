@@ -241,19 +241,26 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 | [F24-architecture.mmd](F24-architecture.mmd) | F24-T01 | Component / data-flow: `$DIDIO_SECOND_BRAIN_HOME` + `second_brain.home` + heuristic dirs → `didio_second_brain_home/installed()` helper lib → consumers (`install.sh`, smoke, install skill, helper script) → `{{DIDIO_SECOND_BRAIN_HOME}}` placeholder in `templates/.claude/settings.json` → materialized `.claude/settings.json` (resolved or stripped) |
 | [F24-journey.mmd](F24-journey.mmd) | F24-T02 | BPMN-style 3 swimlanes (User / install.sh / install skill); 4 paths: virgin install (offer + clone), opt-out (`DIDIO_INSTALL_SB=no` or `n`), opt-in skill answer (substitute placeholder), opt-out skill answer (strip 3 hook entries); all converge on a verified materialized project |
 
-## F53 — Board Drag-and-Drop Card Movement
-
-| File | Owner task | What it shows |
-|---|---|---|
-| [F53-architecture.mmd](F53-architecture.mmd) | F53-T03 | Data flow: browser drag events -> optimistic DOM update -> fetch POST /api/warroom/move -> board server -> filelock -> card JSON; revert on error |
-| [F53-journey.mmd](F53-journey.mmd) | F53-T03 | User journey: grab card -> drag over columns -> drop on target -> API call -> success toast or error revert; edge cases (same column no-op, standard board blocked) |
-
 ## F51 — TAP Standardization
 
 | File | Owner task | What it shows |
 |---|---|---|
 | [F51-architecture.mmd](F51-architecture.mmd) | F51-T01 | Shared TAP helper library sourced by 7 test files; eliminates duplicated tap() functions |
 | [F51-journey.mmd](F51-journey.mmd) | F51-T09 | Test author workflow: source helpers -> write tests -> call tap_ok/tap_not_ok -> tap_summary -> CI/human reads TAP output |
+
+## F52 — DOB Dimension Validation [0,10] + Real-World Run
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F52-architecture.mmd](F52-architecture.mmd) | F52-T01 | Validation gate data flow: fixture/stored values -> type check -> range check [0,10] -> clamp+WARN or ERROR; runner writes value+raw_value+clamped; scorer validates on read |
+| [F52-journey.mmd](F52-journey.mmd) | F52-T01 | User journey: create fixture -> run DOB -> validation gates (numeric check, range clamp) -> score -> compare; real-world run sub-flow (select feature, score 12 dims, store results) |
+
+## F53 — Board Drag-and-Drop Card Movement
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F53-architecture.mmd](F53-architecture.mmd) | F53-T03 | Data flow: browser drag events -> optimistic DOM update -> fetch POST /api/warroom/move -> board server -> filelock -> card JSON; revert on error |
+| [F53-journey.mmd](F53-journey.mmd) | F53-T03 | User journey: grab card -> drag over columns -> drop on target -> API call -> success toast or error revert; edge cases (same column no-op, standard board blocked) |
 
 ## F54 — Board Impediment Notifications
 

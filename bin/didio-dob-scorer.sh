@@ -64,11 +64,27 @@ if not run_files:
 k = len(run_files)
 all_metrics = []
 fixture_name = ''
+validation_warnings = []
 for rf in run_files:
     data = json.load(open(rf))
+    # Validate stored metric values on read (F52)
+    for dim_id, dim_data in data['metrics'].items():
+        v = dim_data.get('value')
+        if not isinstance(v, (int, float)):
+            print(f'[dob-scorer] ERROR: {rf}: dimension {dim_id} has non-numeric value: {v!r}', file=sys.stderr)
+            sys.exit(1)
+        if v < 0:
+            dim_data['value'] = 0
+            validation_warnings.append(f'[dob-scorer] WARN: {rf}: dimension {dim_id} value {v} clamped to 0')
+        elif v > 10:
+            dim_data['value'] = 10
+            validation_warnings.append(f'[dob-scorer] WARN: {rf}: dimension {dim_id} value {v} clamped to 10')
     all_metrics.append(data['metrics'])
     if not fixture_name:
         fixture_name = data.get('fixture', 'unknown')
+
+for w in validation_warnings:
+    print(w, file=sys.stderr)
 
 # Aggregate per dimension
 dim_ids = set()

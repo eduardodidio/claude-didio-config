@@ -99,16 +99,37 @@ if os.path.exists(schema_path):
     schema = json.load(open(schema_path))
     dim_ids = [d['id'] for d in schema.get('dimensions', [])]
 
-# Build metrics for this run
+# Build metrics for this run, with [0,10] range validation (F52)
 metrics = {}
+warnings = []
 for dim_id in (dim_ids if dim_ids else metrics_data.keys()):
     dim_data = metrics_data.get(dim_id, {})
     values = dim_data.get('values', [5])  # default to 5 if missing
-    value = values[run_index % len(values)]
+    raw_value = values[run_index % len(values)]
+
+    # Validate: must be numeric
+    if not isinstance(raw_value, (int, float)):
+        print(f'[dob-runner] ERROR: dimension {dim_id} has non-numeric value: {raw_value!r}', file=sys.stderr)
+        sys.exit(1)
+
+    # Clamp to [0, 10] with warning
+    value = raw_value
+    if raw_value < 0:
+        value = 0
+        warnings.append(f'[dob-runner] WARN: dimension {dim_id} value {raw_value} clamped to 0 (below min)')
+    elif raw_value > 10:
+        value = 10
+        warnings.append(f'[dob-runner] WARN: dimension {dim_id} value {raw_value} clamped to 10 (above max)')
+
     metrics[dim_id] = {
         'value': value,
+        'raw_value': raw_value,
+        'clamped': raw_value != value,
         'source': 'synthetic'
     }
+
+for w in warnings:
+    print(w, file=sys.stderr)
 
 result = {
     'fixture': '$FIXTURE',

@@ -482,7 +482,7 @@ fi
 # ===================================================================
 echo "# --- Out-of-Range Values ---"
 
-# T15: Values > 10 — DOB-003 says no range validation, so these pass through
+# T15: Values > 10 — F52 adds [0,10] clamping; values are clamped to 10
 WS_OOR="$WORK/oor-high"
 init_workspace "$WS_OOR"
 create_uniform_fixture "$WS_OOR" "oor-high" "15, 20, 999"
@@ -490,15 +490,15 @@ RDIR=$(run_and_score "$WS_OOR" "oor-high" 3)
 if [[ -n "$RDIR" && -f "$RDIR/summary.json" ]]; then
   RESULT=$(check_summary "$RDIR/summary.json" "
 for dim_id, dim in s['dimensions'].items():
-    assert dim['mean'] > 10, f'{dim_id} mean={dim[\"mean\"]} should be >10'
+    assert dim['mean'] == 10.0, f'{dim_id} mean={dim[\"mean\"]} should be clamped to 10'
 ")
-  [[ "$RESULT" == "OK" ]] && tap_ok "Out-of-range: values > 10 pass through (DOB-003)" \
+  [[ "$RESULT" == "OK" ]] && tap_ok "Out-of-range: values > 10 clamped to 10 (F52)" \
     || tap_fail "Out-of-range: values > 10" "$RESULT"
 else
   tap_fail "Out-of-range: runner/scorer failed on high values"
 fi
 
-# T16: Values < 0 — also pass through (DOB-003)
+# T16: Values < 0 — F52 adds [0,10] clamping; negative values clamped to 0
 WS_OOR2="$WORK/oor-low"
 init_workspace "$WS_OOR2"
 create_uniform_fixture "$WS_OOR2" "oor-low" "-5, -1, 0"
@@ -506,9 +506,9 @@ RDIR=$(run_and_score "$WS_OOR2" "oor-low" 3)
 if [[ -n "$RDIR" && -f "$RDIR/summary.json" ]]; then
   RESULT=$(check_summary "$RDIR/summary.json" "
 for dim_id, dim in s['dimensions'].items():
-    assert dim['mean'] == -2.0, f'{dim_id} mean={dim[\"mean\"]} expected=-2.0'
+    assert dim['mean'] == 0.0, f'{dim_id} mean={dim[\"mean\"]} expected=0.0 (clamped)'
 ")
-  [[ "$RESULT" == "OK" ]] && tap_ok "Out-of-range: values < 0 pass through (DOB-003)" \
+  [[ "$RESULT" == "OK" ]] && tap_ok "Out-of-range: values < 0 clamped to 0 (F52)" \
     || tap_fail "Out-of-range: negative values" "$RESULT"
 else
   tap_fail "Out-of-range: runner/scorer failed on negative values"

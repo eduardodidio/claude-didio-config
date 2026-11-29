@@ -1,0 +1,57 @@
+{
+  "name": "F45-real",
+  "description": "Real-world DOB benchmark for F45 (Black Hawk Autonomous Card Advancement). Scores based on actual delivered feature analysis: auto-triage, confidence gating, alert engine, Command Center upgrade, 10/10 E2E tests passing.",
+  "version": "1.0.0",
+  "feature": "F45",
+  "source": "real-world",
+  "metrics": {
+    "task_decomposition": {
+      "values": [8],
+      "rationale": "Clean wave structure with independent tasks; some coupling between alert engine and board UI could have been decomposed further"
+    },
+    "parallel_efficiency": {
+      "values": [7],
+      "rationale": "Good parallelism in Waves 1-2; Wave 0 setup was necessary but created a serial bottleneck"
+    },
+    "context_isolation": {
+      "values": [9],
+      "rationale": "No cross-agent contamination observed; each agent operated on its assigned context"
+    },
+    "token_efficiency": {
+      "values": [6],
+      "rationale": "Moderate token usage; some redundant file reads in developer iterations but overall reasonable for feature complexity"
+    },
+    "test_coverage_delta": {
+      "values": [9],
+      "rationale": "10/10 E2E tests covering auto-triage, confidence gating, signal control, kill switch, alert lifecycle"
+    },
+    "diagram_accuracy": {
+      "values": [7],
+      "rationale": "Architecture and journey diagrams present and accurate; minor gaps in signal flow detail"
+    },
+    "guardrail_compliance": {
+      "values": [10],
+      "rationale": "Full compliance with all CLAUDE.md guardrails; no force pushes, no secrets, proper staging"
+    },
+    "recovery_resilience": {
+      "values": [8],
+      "rationale": "Graceful degradation on missing data; signal-based pause/resume; kill switch for emergency stop"
+    },
+    "learning_retention": {
+      "values": [7],
+      "rationale": "Applied python3 JSON pattern from F35/F36 learnings; some INDEX.md update pattern still required manual correction"
+    },
+    "pipeline_autonomy": {
+      "values": [6],
+      "rationale": "Mostly autonomous but required operator confirmation for config changes and final verification"
+    },
+    "time_to_feature": {
+      "values": [7],
+      "rationale": "Delivered in a single session; reasonable pace for the feature's complexity (5 scripts + board upgrade + 10 E2E)"
+    },
+    "rework_rate": {
+      "values": [8],
+      "rationale": "Minimal rework; one TechLead feedback cycle on alert expiry edge case, resolved quickly"
+    }
+  }
+}

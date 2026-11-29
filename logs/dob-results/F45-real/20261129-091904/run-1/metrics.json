@@ -1,0 +1,80 @@
+{
+  "fixture": "F45-real",
+  "run": 1,
+  "k": 1,
+  "timestamp": "20261129-091904",
+  "metrics": {
+    "task_decomposition": {
+      "value": 8,
+      "raw_value": 8,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "parallel_efficiency": {
+      "value": 7,
+      "raw_value": 7,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "context_isolation": {
+      "value": 9,
+      "raw_value": 9,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "token_efficiency": {
+      "value": 6,
+      "raw_value": 6,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "test_coverage_delta": {
+      "value": 9,
+      "raw_value": 9,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "diagram_accuracy": {
+      "value": 7,
+      "raw_value": 7,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "guardrail_compliance": {
+      "value": 10,
+      "raw_value": 10,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "recovery_resilience": {
+      "value": 8,
+      "raw_value": 8,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "learning_retention": {
+      "value": 7,
+      "raw_value": 7,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "pipeline_autonomy": {
+      "value": 6,
+      "raw_value": 6,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "time_to_feature": {
+      "value": 7,
+      "raw_value": 7,
+      "clamped": false,
+      "source": "synthetic"
+    },
+    "rework_rate": {
+      "value": 8,
+      "raw_value": 8,
+      "clamped": false,
+      "source": "synthetic"
+    }
+  }
+}

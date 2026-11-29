@@ -1,0 +1,51 @@
+flowchart TD
+    subgraph Operator["Operator"]
+        A1["Create/select fixture"]
+        A2["Run: didio dob-run --fixture X"]
+        A3["Review results"]
+        A4["Run: didio dob-score dir"]
+        A5["Compare: didio dob-regression"]
+    end
+
+    subgraph Runner["DOB Runner"]
+        B1["Load fixture JSON"]
+        B2["For each dimension value"]
+        B3{"Is value numeric?"}
+        B4{"0 <= value <= 10?"}
+        B5["Use value as-is"]
+        B6["Clamp to [0,10]<br/>WARN on stderr"]
+        B7["ERROR on stderr<br/>exit 1"]
+        B8["Write metrics.json<br/>value + raw_value + clamped"]
+    end
+
+    subgraph Scorer["DOB Scorer"]
+        C1["Read all run-*/metrics.json"]
+        C2{"Stored values<br/>in [0,10]?"}
+        C3["Clamp stored values<br/>WARN on stderr"]
+        C4["Aggregate per dimension"]
+        C5["Write summary.json"]
+    end
+
+    subgraph RealWorld["Real-World Run"]
+        D1["Select delivered feature<br/>(e.g. F45)"]
+        D2["Score 12 dimensions<br/>based on delivery analysis"]
+        D3["Create fixture: F45-real.json"]
+        D4["Run DOB pipeline"]
+        D5["Store in logs/dob-results/"]
+    end
+
+    A1 --> A2 --> B1
+    B1 --> B2 --> B3
+    B3 -->|"No"| B7
+    B3 -->|"Yes"| B4
+    B4 -->|"Yes"| B5 --> B8
+    B4 -->|"No"| B6 --> B8
+    B8 --> A3
+
+    A3 --> A4 --> C1
+    C1 --> C2
+    C2 -->|"No"| C3 --> C4
+    C2 -->|"Yes"| C4
+    C4 --> C5 --> A5
+
+    D1 --> D2 --> D3 --> D4 --> D5

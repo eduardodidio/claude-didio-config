@@ -1,0 +1,47 @@
+flowchart LR
+    subgraph Input["Input Layer"]
+        FIX["Fixture JSON<br/>(values array)"]
+        STORED["Stored metrics.json<br/>(historical)"]
+    end
+
+    subgraph Validation["Validation Gate (F52)"]
+        direction TB
+        VTYPE{"Type check<br/>numeric?"}
+        VRANGE{"Range check<br/>[0, 10]?"}
+        CLAMP["Clamp + WARN<br/>raw_value preserved"]
+        REJECT["ERROR + exit 1"]
+    end
+
+    subgraph Runner["dob-runner.sh"]
+        RREAD["Read fixture"]
+        RVAL["Validate values"]
+        RWRITE["Write metrics.json<br/>value + raw_value + clamped"]
+    end
+
+    subgraph Scorer["dob-scorer.sh"]
+        SREAD["Read run-*/metrics.json"]
+        SVAL["Validate on read"]
+        SAGG["Aggregate: mean, stddev,<br/>min, max, weighted"]
+        SWRITE["Write summary.json"]
+    end
+
+    subgraph Output["Output"]
+        METRICS["metrics.json<br/>(per run)"]
+        SUMMARY["summary.json<br/>(aggregated)"]
+        STDERR["stderr<br/>WARN / ERROR"]
+    end
+
+    FIX --> RREAD --> RVAL
+    RVAL --> VTYPE
+    VTYPE -->|"non-numeric"| REJECT --> STDERR
+    VTYPE -->|"numeric"| VRANGE
+    VRANGE -->|"< 0 or > 10"| CLAMP
+    VRANGE -->|"[0, 10]"| RWRITE
+    CLAMP --> RWRITE
+    CLAMP --> STDERR
+    RWRITE --> METRICS
+
+    STORED --> SREAD --> SVAL
+    SVAL --> VTYPE
+    METRICS --> SREAD
+    SVAL -->|"valid"| SAGG --> SWRITE --> SUMMARY
