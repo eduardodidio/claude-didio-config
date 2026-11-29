@@ -1,0 +1,29 @@
+%% F47 — User Journey: Card/Alert Creation with Schema Validation
+%% Shows the happy path and validation-failure path for both CLI and HTTP.
+
+flowchart TD
+    subgraph UserLane["User"]
+        U_START(["Start: create card or alert"])
+        U_CLI["Run CLI command\nor POST to HTTP API"]
+        U_SEE_OK(["End: card/alert created"])
+        U_SEE_ERR(["End: sees error,\nfixes input, retries"])
+    end
+
+    subgraph SystemLane["System"]
+        S_PARSE["Parse input\n(title, priority, type, etc.)"]
+        S_VALIDATE{"Schema\nvalid?"}
+        S_GEN_ID["Generate atomic ID\n(O_EXCL via didio_filelock)"]
+        S_WRITE["Write JSON to\nlogs/warroom/"]
+        S_RESPOND_OK["Return success\n(CLI: echo + exit 0)\n(HTTP: 200 + JSON)"]
+        S_RESPOND_ERR["Return error\n(CLI: stderr + exit 1)\n(HTTP: 400 + details)"]
+    end
+
+    U_START --> U_CLI
+    U_CLI --> S_PARSE
+    S_PARSE --> S_VALIDATE
+    S_VALIDATE -->|"errors=[]"| S_GEN_ID
+    S_VALIDATE -->|"errors=[...]"| S_RESPOND_ERR
+    S_GEN_ID --> S_WRITE
+    S_WRITE --> S_RESPOND_OK
+    S_RESPOND_OK --> U_SEE_OK
+    S_RESPOND_ERR --> U_SEE_ERR

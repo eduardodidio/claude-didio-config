@@ -206,6 +206,13 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 | [F36-architecture.mmd](F36-architecture.mmd) | F36-T10 | Intelligence data flow: data sources (pipeline state, flags, token budget, decisions, governance) -> Bravo scanners (4 parallel) -> report aggregator -> JSON report + War Room cards; Alpha observes Bravo's cards |
 | [F36-journey.mmd](F36-journey.mmd) | F36-T10 | Operator journey: enable Bravo -> run monitor (once/continuous/dry-run) -> scanners detect anomalies -> report written -> cards created for findings -> Alpha triages; decision points (dry-run vs live, findings exist vs none) |
 
+## F47 — Schema Validation on Card/Alert Creation
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F47-architecture.mmd](F47-architecture.mmd) | F47-T02 | Validation layer: 3 entry points (CLI warroom, alert-engine, board-server) -> shared didio_schema.py -> filesystem storage or error response |
+| [F47-journey.mmd](F47-journey.mmd) | F47-T02 | User journey: create card/alert -> parse input -> schema validation gate -> success (write JSON) or failure (400/exit 1 with error details) |
+
 ## F24 — auto-install second-brain
 
 | File | Owner task | What it shows |

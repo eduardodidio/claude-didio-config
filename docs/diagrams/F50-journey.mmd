@@ -1,0 +1,48 @@
+%% F50 — Stale Pipeline State Detection + Cleanup — User Journey
+%% BPMN-style flow: operator detects and recovers from stale pipelines
+
+flowchart LR
+    subgraph Operator ["Operator"]
+        A["Run: didio pipeline-status"]
+        B{"Pipeline shows<br/>STALE?"}
+        C["Review stale<br/>pipeline details"]
+        D["Run: didio<br/>pipeline-cleanup"]
+        E["Review dry-run<br/>output"]
+        F{"Confirm<br/>cleanup?"}
+        G["Run: didio<br/>pipeline-cleanup --force"]
+        H["Verify: didio<br/>pipeline-status"]
+        I["Pipeline now<br/>shows 'failed'"]
+        J["All pipelines<br/>healthy"]
+    end
+
+    subgraph System ["System (Automatic)"]
+        S1["Pipeline running"]
+        S2["Heartbeat updates<br/>updated_at every 60s"]
+        S3["Pipeline crashes /<br/>machine reboots"]
+        S4["Heartbeat stops"]
+        S5["updated_at goes stale<br/>(age > 30 min)"]
+    end
+
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+
+    A --> B
+    B -->|"Yes"| C
+    B -->|"No"| J
+    C --> D
+    D --> E
+    E --> F
+    F -->|"Yes"| G
+    F -->|"No - investigate first"| C
+    G --> H
+    H --> I
+
+    S5 -.->|"detected by"| A
+
+    style B fill:#ffd,stroke:#333,stroke-width:2px
+    style F fill:#ffd,stroke:#333,stroke-width:2px
+    style I fill:#dfd,stroke:#333,stroke-width:2px
+    style J fill:#dfd,stroke:#333,stroke-width:2px
+    style S3 fill:#fdd,stroke:#333,stroke-width:2px

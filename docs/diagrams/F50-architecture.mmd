@@ -1,0 +1,50 @@
+%% F50 — Stale Pipeline State Detection + Cleanup — Architecture
+%% Data flow: pipeline execution -> state file -> heartbeat -> detection -> cleanup
+
+flowchart TB
+    subgraph Execution ["Pipeline Execution"]
+        RUN["didio-run-pipeline.sh"]
+        HB["Heartbeat (bg process)"]
+    end
+
+    subgraph StateLayer ["State Layer"]
+        SF[("pipeline-FXX.state.json<br/>status, updated_at, stage")]
+    end
+
+    subgraph Detection ["Stale Detection"]
+        PS["didio-pipeline-status.sh"]
+        IS{"updated_at age<br/>> stale_timeout?"}
+    end
+
+    subgraph Cleanup ["Cleanup Command"]
+        PC["didio-pipeline-cleanup.sh"]
+        DRY["Dry-run: list stale"]
+        FORCE["--force: transition<br/>running -> failed<br/>error: stale_timeout"]
+    end
+
+    subgraph Config ["Configuration"]
+        CFG["didio.config.json<br/>pipeline.stale_timeout_minutes: 30"]
+    end
+
+    RUN -->|"update_state()"| SF
+    HB -->|"updated_at every 60s"| SF
+    RUN -->|"spawns on start"| HB
+    RUN -->|"kills on exit/trap"| HB
+
+    PS -->|"reads"| SF
+    PS --> IS
+    IS -->|"Yes: status=running<br/>+ age > threshold"| PS
+    IS -->|"No"| PS
+
+    CFG -->|"stale_timeout_minutes"| PS
+    CFG -->|"stale_timeout_minutes"| PC
+
+    PC -->|"reads"| SF
+    PC --> DRY
+    PC --> FORCE
+    FORCE -->|"writes status=failed"| SF
+
+    style SF fill:#f9f,stroke:#333,stroke-width:2px
+    style IS fill:#ffd,stroke:#333,stroke-width:2px
+    style CFG fill:#dfd,stroke:#333,stroke-width:1px
+    style HB fill:#fdb,stroke:#333,stroke-width:1px

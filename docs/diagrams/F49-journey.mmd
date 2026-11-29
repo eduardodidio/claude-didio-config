@@ -1,0 +1,37 @@
+%% F49 — Config Validation User Journey
+%% Owner: F49-T04
+%% Status: stub (to be finalized by Developer)
+
+flowchart LR
+    subgraph Operator["Operator"]
+        A["Run: didio &lt;command&gt;"]
+    end
+
+    subgraph Validation["Validation Gate"]
+        A --> B{"Config file<br/>exists?"}
+        B -->|no| C["WARN: no config"]
+        C --> RUN
+        B -->|yes| D{"Skip validation?<br/>(flag or env var)"}
+        D -->|yes| RUN
+        D -->|no| E{"help or version?"}
+        E -->|yes| RUN
+        E -->|no| F["Run validate_config()"]
+        F --> G{"Errors found?"}
+        G -->|yes| H["Print ERROR lines<br/>to stderr"]
+        H --> I["Exit 1"]
+        G -->|no| J{"Warnings found?"}
+        J -->|yes| K["Print WARN lines<br/>to stderr"]
+        K --> RUN
+        J -->|no| RUN
+    end
+
+    subgraph Execution["Execution"]
+        RUN["Dispatch to<br/>subcommand"]
+        RUN --> L["Command runs<br/>normally"]
+    end
+
+    subgraph Recovery["Recovery"]
+        I --> M["Operator reads<br/>error messages"]
+        M --> N["Fix didio.config.json"]
+        N --> A
+    end

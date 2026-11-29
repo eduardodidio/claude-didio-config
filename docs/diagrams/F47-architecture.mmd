@@ -1,0 +1,43 @@
+%% F47 — Schema Validation Architecture
+%% Shows the shared validation layer between entry points and storage.
+
+flowchart LR
+    subgraph EntryPoints["Entry Points"]
+        CLI_ADD["didio warroom add"]
+        CLI_MOVE["didio warroom move"]
+        AE["alert-engine.sh\nalert_create()"]
+        HTTP_ADD["POST /api/warroom/add"]
+        HTTP_MOVE["POST /api/warroom/move"]
+    end
+
+    subgraph Validation["Validation Layer (lib/didio_schema.py)"]
+        V_CARD["validate_card_create_input()"]
+        V_MOVE["validate_card_move()"]
+        V_ALERT["validate_alert_create_input()"]
+    end
+
+    subgraph Storage["Filesystem Storage"]
+        CARDS[("logs/warroom/cards/\nWR-*.json")]
+        ALERTS[("logs/warroom/alerts/\nALT-*.json")]
+    end
+
+    subgraph Errors["Error Response"]
+        ERR_CLI["stderr + exit 1"]
+        ERR_HTTP["400 + JSON error details"]
+    end
+
+    CLI_ADD --> V_CARD
+    HTTP_ADD --> V_CARD
+    CLI_MOVE --> V_MOVE
+    HTTP_MOVE --> V_MOVE
+    AE --> V_ALERT
+
+    V_CARD -->|valid| CARDS
+    V_MOVE -->|valid| CARDS
+    V_ALERT -->|valid| ALERTS
+
+    V_CARD -->|invalid| ERR_CLI
+    V_CARD -->|invalid| ERR_HTTP
+    V_MOVE -->|invalid| ERR_CLI
+    V_MOVE -->|invalid| ERR_HTTP
+    V_ALERT -->|invalid| ERR_CLI
