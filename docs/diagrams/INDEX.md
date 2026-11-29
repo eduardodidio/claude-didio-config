@@ -241,6 +241,13 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 | [F24-architecture.mmd](F24-architecture.mmd) | F24-T01 | Component / data-flow: `$DIDIO_SECOND_BRAIN_HOME` + `second_brain.home` + heuristic dirs → `didio_second_brain_home/installed()` helper lib → consumers (`install.sh`, smoke, install skill, helper script) → `{{DIDIO_SECOND_BRAIN_HOME}}` placeholder in `templates/.claude/settings.json` → materialized `.claude/settings.json` (resolved or stripped) |
 | [F24-journey.mmd](F24-journey.mmd) | F24-T02 | BPMN-style 3 swimlanes (User / install.sh / install skill); 4 paths: virgin install (offer + clone), opt-out (`DIDIO_INSTALL_SB=no` or `n`), opt-in skill answer (substitute placeholder), opt-out skill answer (strip 3 hook entries); all converge on a verified materialized project |
 
+## F53 — Board Drag-and-Drop Card Movement
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F53-architecture.mmd](F53-architecture.mmd) | F53-T03 | Data flow: browser drag events -> optimistic DOM update -> fetch POST /api/warroom/move -> board server -> filelock -> card JSON; revert on error |
+| [F53-journey.mmd](F53-journey.mmd) | F53-T03 | User journey: grab card -> drag over columns -> drop on target -> API call -> success toast or error revert; edge cases (same column no-op, standard board blocked) |
+
 ## F54 — Board Impediment Notifications
 
 | File | Owner task | What it shows |

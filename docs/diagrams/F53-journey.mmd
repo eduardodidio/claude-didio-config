@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph User["User Actions"]
+        A["Grab card<br/>(mousedown / touchstart)"]
+        B["Drag over columns<br/>(mousemove / touchmove)"]
+        C["Drop on target column<br/>(mouseup / touchend)"]
+    end
+
+    subgraph UI["Board UI Feedback"]
+        D["Card opacity: 0.4<br/>+ dashed border"]
+        E["Target column:<br/>blue dashed highlight"]
+        F["Card moved in DOM<br/>(optimistic)"]
+        G["Column counts updated"]
+    end
+
+    subgraph API["Server Interaction"]
+        H{"POST /api/warroom/move"}
+        I["Success: toast + sync<br/>local data"]
+        J["Failure: revert card<br/>to original column<br/>+ error toast"]
+    end
+
+    subgraph Guard["Edge Cases"]
+        K{"Same column?"}
+        L["No-op: card stays"]
+        M{"Standard board?"}
+        N["Revert + warning toast"]
+    end
+
+    A --> D
+    B --> E
+    C --> K
+    K -->|"Yes"| L
+    K -->|"No"| M
+    M -->|"Yes"| N
+    M -->|"No (War Room)"| F
+    F --> G
+    G --> H
+    H -->|"200 OK"| I
+    H -->|"Error"| J

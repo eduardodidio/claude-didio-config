@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph Browser["Browser (board.html)"]
+        DragStart["dragstart / touchstart<br/>Set dataTransfer + dragState"]
+        DragOver["dragover / touchmove<br/>Highlight drop target"]
+        Drop["drop / touchend<br/>Optimistic DOM move"]
+        Revert["revertCardDrag()<br/>Undo DOM on error"]
+    end
+
+    subgraph Server["Board Server (port 8844)"]
+        MoveAPI["POST /api/warroom/move<br/>{card_id, status}"]
+        Schema["didio_schema.py<br/>validate_card_move()"]
+        FileLock["didio_filelock.py<br/>locked_json_update()"]
+    end
+
+    subgraph Disk["Filesystem"]
+        CardJSON["logs/warroom/cards/<br/>WR-*.json"]
+    end
+
+    DragStart --> DragOver
+    DragOver --> Drop
+    Drop -->|"fetch POST"| MoveAPI
+    MoveAPI --> Schema
+    Schema -->|"valid"| FileLock
+    FileLock --> CardJSON
+    CardJSON -->|"updated"| FileLock
+    FileLock -->|"200 {ok:true}"| Drop
+    MoveAPI -->|"400/404/500"| Revert
+    Drop -->|"success toast"| Browser
+    Revert -->|"error toast"| Browser
