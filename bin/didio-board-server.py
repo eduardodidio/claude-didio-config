@@ -109,19 +109,30 @@ def _now_iso():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _get_filelock():
+    """Lazy import of filelock module from lib/."""
+    import importlib.util
+    fl_path = PROJECT_ROOT / "lib" / "didio_filelock.py"
+    spec = importlib.util.spec_from_file_location("didio_filelock", fl_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _update_alert(alert_id, updates):
-    """Read an alert file, apply updates dict, write back. Returns (alert, error)."""
+    """Read an alert file, apply updates dict, write back under lock. Returns (alert, error)."""
     alerts_dir = get_alerts_dir()
     alert_file = alerts_dir / f"{alert_id}.json"
     if not alert_file.is_file():
         return None, f"alert {alert_id} not found"
     try:
-        with open(alert_file, "r", encoding="utf-8") as f:
-            alert = json.load(f)
-        alert.update(updates)
-        with open(alert_file, "w", encoding="utf-8") as f:
-            json.dump(alert, f, ensure_ascii=False, indent=2)
-        return alert, None
+        fl = _get_filelock()
+        result_holder = [None]
+        def apply_updates(data):
+            data.update(updates)
+            result_holder[0] = dict(data)
+        fl.locked_json_update(str(alert_file), apply_updates)
+        return result_holder[0], None
     except (json.JSONDecodeError, OSError) as e:
         return None, str(e)
 
@@ -222,13 +233,11 @@ class BoardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": f"card {card_id} not found"}, 404)
                 return
             try:
-                with open(card_file, "r", encoding="utf-8") as f:
-                    card = json.load(f)
-                card["status"] = new_status
-                import datetime
-                card["updated_at"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-                with open(card_file, "w", encoding="utf-8") as f:
-                    json.dump(card, f, ensure_ascii=False, indent=2)
+                fl = _get_filelock()
+                def move_card(data):
+                    data["status"] = new_status
+                    data["updated_at"] = _now_iso()
+                fl.locked_json_update(str(card_file), move_card)
                 self.send_json({"ok": True, "card_id": card_id, "status": new_status})
             except (json.JSONDecodeError, OSError) as e:
                 self.send_json({"error": str(e)}, 500)
@@ -243,12 +252,11 @@ class BoardHandler(BaseHTTPRequestHandler):
                 return
             cards_dir = PROJECT_ROOT / "logs" / "warroom" / "cards"
             cards_dir.mkdir(parents=True, exist_ok=True)
-            import datetime
             today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
-            existing = sorted(cards_dir.glob(f"WR-{today}-*.json"))
-            seq = len(existing) + 1
-            card_id = f"WR-{today}-{seq:03d}"
-            now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            now_iso = _now_iso()
+            fl = _get_filelock()
+            prefix = f"WR-{today}-"
+            card_id, filepath = fl.next_seq_id(str(cards_dir), prefix)
             card = {
                 "card_id": card_id, "title": title, "body": body_text,
                 "source": "operator", "status": "incoming",
@@ -256,8 +264,7 @@ class BoardHandler(BaseHTTPRequestHandler):
                 "created_at": now_iso, "updated_at": None,
                 "overlord_assessment": None, "promoted_to": None,
             }
-            with open(cards_dir / f"{card_id}.json", "w", encoding="utf-8") as f:
-                json.dump(card, f, ensure_ascii=False, indent=2)
+            fl.atomic_write_json(filepath, card)
             self.send_json({"ok": True, "card_id": card_id})
 
         elif path == "/api/alerts/approve":

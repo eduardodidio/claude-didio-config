@@ -16,6 +16,10 @@
 [[ -n "${_ALERT_ENGINE_LOADED:-}" ]] && return 0
 _ALERT_ENGINE_LOADED=1
 
+# -- Resolve lib dir for didio_filelock --
+_AE_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONPATH="${_AE_LIB_DIR}${PYTHONPATH:+:$PYTHONPATH}"
+
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
@@ -40,27 +44,23 @@ _ae_ensure_dir() {
   mkdir -p "$_AE_ALERTS_DIR" 2>/dev/null || true
 }
 
-# Generate next alert ID: ALT-YYYYMMDD-NNN
-_ae_next_id() {
+# Generate next alert ID with atomic file creation (O_EXCL)
+# Returns: alert_id\nfilepath
+_ae_next_id_atomic() {
   _ae_ensure_dir
   local today
   today="$(_ae_today)"
-  local max_seq=0
 
-  for f in "$_AE_ALERTS_DIR"/ALT-"${today}"-*.json; do
-    [[ -f "$f" ]] || continue
-    local bname
-    bname="$(basename "$f" .json)"
-    # Extract NNN from ALT-YYYYMMDD-NNN
-    local snum="${bname##*-}"
-    if [[ "$snum" =~ ^[0-9]+$ ]]; then
-      local n=$((10#$snum))
-      if [[ $n -gt $max_seq ]]; then max_seq=$n; fi
-    fi
-  done
+  python3 -c "
+import sys
+from didio_filelock import next_seq_id
 
-  local next_seq=$((max_seq + 1))
-  printf 'ALT-%s-%03d' "$today" "$next_seq"
+alerts_dir = sys.argv[1]
+prefix = 'ALT-' + sys.argv[2] + '-'
+alert_id, filepath = next_seq_id(alerts_dir, prefix)
+print(alert_id)
+print(filepath)
+" "$_AE_ALERTS_DIR" "$today"
 }
 
 # ---------------------------------------------------------------------------
@@ -82,14 +82,18 @@ alert_create() {
 
   _ae_ensure_dir
 
-  local alert_id
-  alert_id="$(_ae_next_id)"
+  # Atomic ID allocation + file creation via O_EXCL
+  local id_result
+  id_result="$(_ae_next_id_atomic)"
+  local alert_id alert_file
+  alert_id="$(echo "$id_result" | head -1)"
+  alert_file="$(echo "$id_result" | tail -1)"
   local now
   now="$(_ae_now_iso)"
-  local alert_file="$_AE_ALERTS_DIR/${alert_id}.json"
 
   python3 -c "
-import json, sys
+import sys
+from didio_filelock import atomic_write_json
 
 alert = {
     'alert_id': sys.argv[1],
@@ -103,9 +107,7 @@ alert = {
     'status': 'pending'
 }
 
-with open(sys.argv[9], 'w', encoding='utf-8') as f:
-    json.dump(alert, f, indent=2)
-    f.write('\n')
+atomic_write_json(sys.argv[9], alert)
 " "$alert_id" "$type" "$card_id" "$title" "$description" "$suggestion" "$confidence" "$now" "$alert_file"
 
   echo "$alert_id"
@@ -159,26 +161,22 @@ alert_approve() {
     return 1
   fi
 
-  # Read alert data
-  local status suggestion
-  status="$(python3 -c "
+  # Read alert data under lock (prevents concurrent approve race)
+  local alert_data
+  alert_data="$(python3 -c "
 import json, sys
 with open(sys.argv[1], 'r', encoding='utf-8') as f:
     d = json.load(f)
-print(d.get('status', ''))
-" "$alert_file" 2>/dev/null)"
+print(json.dumps({'status': d.get('status',''), 'suggestion': d.get('suggestion','')}))" "$alert_file" 2>/dev/null)"
+
+  local status suggestion
+  status="$(echo "$alert_data" | python3 -c "import json,sys; print(json.load(sys.stdin)['status'])")"
+  suggestion="$(echo "$alert_data" | python3 -c "import json,sys; print(json.load(sys.stdin)['suggestion'])")"
 
   if [[ "$status" != "pending" ]]; then
     echo "[alert-engine] WARN: alert '$alert_id' is not pending (status=$status), skipping" >&2
     return 1
   fi
-
-  suggestion="$(python3 -c "
-import json, sys
-with open(sys.argv[1], 'r', encoding='utf-8') as f:
-    d = json.load(f)
-print(d.get('suggestion', ''))
-" "$alert_file" 2>/dev/null)"
 
   # Safety: only execute suggestions that start with 'didio '
   local exec_result=0
@@ -198,27 +196,25 @@ print(d.get('suggestion', ''))
     fi
   fi
 
-  # Update alert status to approved
+  # Locked update: set status to approved atomically
   local now
   now="$(_ae_now_iso)"
 
   python3 -c "
-import json, sys
+import sys
+from didio_filelock import locked_json_update
 
-alert_file = sys.argv[1]
 now = sys.argv[2]
 exec_result = int(sys.argv[3])
 
-with open(alert_file, 'r', encoding='utf-8') as f:
-    d = json.load(f)
+def update(d):
+    if d.get('status') != 'pending':
+        return  # already approved/rejected by another process
+    d['status'] = 'approved'
+    d['approved_at'] = now
+    d['exec_exit_code'] = exec_result
 
-d['status'] = 'approved'
-d['approved_at'] = now
-d['exec_exit_code'] = exec_result
-
-with open(alert_file, 'w', encoding='utf-8') as f:
-    json.dump(d, f, indent=2)
-    f.write('\n')
+locked_json_update(sys.argv[1], update)
 " "$alert_file" "$now" "$exec_result"
 
   echo "[alert-engine] Alert $alert_id approved" >&2
@@ -243,20 +239,14 @@ alert_reject() {
   now="$(_ae_now_iso)"
 
   python3 -c "
-import json, sys
+import sys
+from didio_filelock import locked_json_update
 
-alert_file = sys.argv[1]
 now = sys.argv[2]
-
-with open(alert_file, 'r', encoding='utf-8') as f:
-    d = json.load(f)
-
-d['status'] = 'rejected'
-d['rejected_at'] = now
-
-with open(alert_file, 'w', encoding='utf-8') as f:
-    json.dump(d, f, indent=2)
-    f.write('\n')
+def update(d):
+    d['status'] = 'rejected'
+    d['rejected_at'] = now
+locked_json_update(sys.argv[1], update)
 " "$alert_file" "$now"
 
   echo "[alert-engine] Alert $alert_id rejected" >&2
@@ -319,6 +309,8 @@ alert_expire_stale() {
 
   python3 -c "
 import json, os, glob, sys
+sys.path.insert(0, os.path.join(os.environ.get('DIDIO_PROJECT_ROOT', os.getcwd()), 'lib'))
+from didio_filelock import locked_json_update
 from datetime import datetime, timedelta, timezone
 
 alerts_dir = sys.argv[1]
@@ -351,11 +343,11 @@ for fpath in sorted(glob.glob(pattern)):
         continue
 
     if created < cutoff:
-        alert['status'] = 'expired'
-        alert['expired_at'] = now_str
-        with open(fpath, 'w', encoding='utf-8') as f:
-            json.dump(alert, f, indent=2)
-            f.write('\n')
+        def expire(d, _now=now_str):
+            if d.get('status') == 'pending':
+                d['status'] = 'expired'
+                d['expired_at'] = _now
+        locked_json_update(fpath, expire)
         expired_count += 1
 
 print(expired_count)

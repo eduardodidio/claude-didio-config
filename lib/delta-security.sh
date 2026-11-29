@@ -10,6 +10,10 @@
 #   _delta_scan_guardrails    CLAUDE.md guardrail completeness
 #   _delta_scan_permissions   .claude/settings.json permission checks
 
+# -- Resolve lib dir for didio_filelock --
+_DELTA_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONPATH="${_DELTA_LIB_DIR}${PYTHONPATH:+:$PYTHONPATH}"
+
 _delta_project_root() {
   if [[ -n "${DIDIO_PROJECT_ROOT:-}" ]]; then echo "$DIDIO_PROJECT_ROOT"
   elif [[ -n "${PROJECT_ROOT:-}" ]]; then echo "$PROJECT_ROOT"
@@ -387,6 +391,7 @@ _delta_create_cards() {
 
   python3 -c "
 import json, sys, glob, os
+from didio_filelock import next_seq_id, atomic_write_json
 from datetime import datetime, timezone
 
 cards_dir = sys.argv[1]
@@ -421,11 +426,8 @@ for ft, findings in by_type.items():
     body = chr(10).join(lines)
 
     date_str = now.strftime('%Y%m%d')
-    existing_today = [os.path.basename(cf) for cf in glob.glob(os.path.join(cards_dir, f'WR-{date_str}-*.json'))]
-    next_num = len(existing_today) + 1
-    card_id = f'WR-{date_str}-{next_num:03d}'
-    while os.path.exists(os.path.join(cards_dir, f'{card_id}.json')):
-        next_num += 1; card_id = f'WR-{date_str}-{next_num:03d}'
+    prefix = f'WR-{date_str}-'
+    card_id, filepath = next_seq_id(cards_dir, prefix)
 
     card = {
         'card_id': card_id, 'title': title, 'body': body,
@@ -435,9 +437,7 @@ for ft, findings in by_type.items():
         'tags': ['delta','security',ft], 'source_agent': 'blackhawk-delta',
         'source_feature': None
     }
-    os.makedirs(cards_dir, exist_ok=True)
-    with open(os.path.join(cards_dir, f'{card_id}.json'), 'w') as fh:
-        json.dump(card, fh, indent=2); fh.write('\n')
+    atomic_write_json(filepath, card)
     created.append(card_id)
 
 if created: print(f'[delta] Created {len(created)} War Room card(s): {\" \".join(created)}')

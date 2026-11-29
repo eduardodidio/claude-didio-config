@@ -11,6 +11,11 @@ set -euo pipefail
 
 # -- Resolve project root (cards live in the project, not DIDIO_HOME) --
 PROJECT_ROOT="${DIDIO_PROJECT_ROOT:-$PWD}"
+
+# -- Resolve lib dir from script location (not project root) for didio_filelock --
+_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_LIB_DIR="$(cd "$_SCRIPT_DIR/../lib" && pwd)"
+export PYTHONPATH="${_LIB_DIR}${PYTHONPATH:+:$PYTHONPATH}"
 CARDS_DIR="$PROJECT_ROOT/logs/warroom/cards"
 
 VALID_STATUSES="incoming triaging promoted deferred archived"
@@ -131,24 +136,6 @@ cmd_add() {
 
   local today
   today="$(_today)"
-
-  # Determine next sequence number
-  local seq=1
-  if compgen -G "$CARDS_DIR/WR-${today}-*.json" > /dev/null 2>&1; then
-    local max=0
-    for f in "$CARDS_DIR"/WR-"${today}"-*.json; do
-      local basename_f
-      basename_f="$(basename "$f" .json)"
-      local num_str="${basename_f##*-}"
-      # Strip leading zeros for arithmetic
-      local num=$((10#$num_str))
-      if [[ $num -gt $max ]]; then max=$num; fi
-    done
-    seq=$((max + 1))
-  fi
-
-  local card_id
-  card_id="$(printf 'WR-%s-%03d' "$today" "$seq")"
   local now
   now="$(_now_iso)"
   local tags_json
@@ -159,53 +146,42 @@ cmd_add() {
     priority_json="\"$(_json_escape "$priority")\""
   fi
 
-  local card_file="$CARDS_DIR/${card_id}.json"
+  # Atomic card creation via O_EXCL (prevents race condition on concurrent add)
+  local result
+  result="$(python3 -c "
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath('$0')), '..', 'lib'))
+sys.path.insert(0, os.path.join(os.environ.get('DIDIO_PROJECT_ROOT', os.getcwd()), 'lib'))
+from didio_filelock import next_seq_id, atomic_write_json
+import json
 
-  if _has_jq; then
-    jq -n \
-      --arg card_id "$card_id" \
-      --arg title "$title" \
-      --arg body "$body" \
-      --arg source "$source_val" \
-      --arg created_at "$now" \
-      --arg status "incoming" \
-      --argjson priority_suggestion "$priority_json" \
-      --argjson tags "$tags_json" \
-      '{
-        card_id: $card_id,
-        title: $title,
-        body: $body,
-        source: $source,
-        created_at: $created_at,
-        updated_at: null,
-        status: $status,
-        priority_suggestion: $priority_suggestion,
-        overlord_assessment: null,
-        promoted_to: null,
-        tags: $tags,
-        source_agent: null,
-        source_feature: null
-      }' > "$card_file"
-  else
-    # printf fallback
-    cat > "$card_file" <<ENDJSON
-{
-  "card_id": "$(_json_escape "$card_id")",
-  "title": "$(_json_escape "$title")",
-  "body": "$(_json_escape "$body")",
-  "source": "$(_json_escape "$source_val")",
-  "created_at": "$(_json_escape "$now")",
-  "updated_at": null,
-  "status": "incoming",
-  "priority_suggestion": ${priority_json},
-  "overlord_assessment": null,
-  "promoted_to": null,
-  "tags": ${tags_json},
-  "source_agent": null,
-  "source_feature": null
+cards_dir = sys.argv[1]
+prefix = 'WR-' + sys.argv[2] + '-'
+card_id, filepath = next_seq_id(cards_dir, prefix)
+
+card = {
+    'card_id': card_id,
+    'title': sys.argv[3],
+    'body': sys.argv[4],
+    'source': sys.argv[5],
+    'created_at': sys.argv[6],
+    'updated_at': None,
+    'status': 'incoming',
+    'priority_suggestion': json.loads(sys.argv[7]),
+    'overlord_assessment': None,
+    'promoted_to': None,
+    'tags': json.loads(sys.argv[8]),
+    'source_agent': None,
+    'source_feature': None
 }
-ENDJSON
-  fi
+atomic_write_json(filepath, card)
+print(card_id)
+print(filepath)
+" "$CARDS_DIR" "$today" "$title" "$body" "$source_val" "$now" "$priority_json" "$tags_json")"
+
+  local card_id card_file
+  card_id="$(echo "$result" | head -1)"
+  card_file="$(echo "$result" | tail -1)"
 
   echo "Created card ${card_id}: ${title}"
   echo "  File: ${card_file}"
@@ -427,24 +403,17 @@ cmd_move() {
   local now
   now="$(_now_iso)"
 
-  if _has_jq; then
-    local tmp_file="${card_file}.tmp"
-    jq --arg status "$new_status" --arg updated_at "$now" \
-      '.status = $status | .updated_at = $updated_at' \
-      "$card_file" > "$tmp_file" && mv "$tmp_file" "$card_file"
-  else
-    # python3 fallback
-    python3 -c "
-import json, sys
-with open(sys.argv[1], 'r', encoding='utf-8') as f:
-    d = json.load(f)
-d['status'] = sys.argv[2]
-d['updated_at'] = sys.argv[3]
-with open(sys.argv[1], 'w', encoding='utf-8') as f:
-    json.dump(d, f, indent=2)
-    f.write('\n')
+  # Locked read-modify-write to prevent concurrent status overwrites
+  python3 -c "
+import sys
+from didio_filelock import locked_json_update
+
+def update(d):
+    d['status'] = sys.argv[2]
+    d['updated_at'] = sys.argv[3]
+
+locked_json_update(sys.argv[1], update)
 " "$card_file" "$new_status" "$now"
-  fi
 
   echo "Card $card_id moved to '$new_status'"
 }

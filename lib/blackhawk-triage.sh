@@ -15,6 +15,10 @@
 [[ -n "${_BLACKHAWK_TRIAGE_LOADED:-}" ]] && return 0
 _BLACKHAWK_TRIAGE_LOADED=1
 
+# -- Resolve lib dir for didio_filelock --
+_OT_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONPATH="${_OT_LIB_DIR}${PYTHONPATH:+:$PYTHONPATH}"
+
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
@@ -222,16 +226,16 @@ assess_card() {
   local now
   now="$(_ot_now_iso)"
 
-  # 1. Set status to "triaging"
+  # 1. Set status to "triaging" (locked to prevent concurrent overwrite)
   python3 -c "
-import json, sys
-with open(sys.argv[1], 'r', encoding='utf-8') as f:
-    d = json.load(f)
-d['status'] = 'triaging'
-d['updated_at'] = sys.argv[2]
-with open(sys.argv[1], 'w', encoding='utf-8') as f:
-    json.dump(d, f, indent=2)
-    f.write('\n')
+import sys
+from didio_filelock import locked_json_update
+
+def update(d):
+    d['status'] = 'triaging'
+    d['updated_at'] = sys.argv[2]
+
+locked_json_update(sys.argv[1], update)
 " "$card_file" "$now"
 
   echo "[blackhawk-triage] Card $card_id -> triaging" >&2
@@ -335,58 +339,54 @@ print('')
   now="$(_ot_now_iso)"
 
   if [[ -n "$assessment_json" ]]; then
+    # Locked read-modify-write to prevent concurrent assessment overwrite
     python3 -c "
-import json, sys
+import json, sys, os
+sys.path.insert(0, os.path.join(os.environ.get('DIDIO_PROJECT_ROOT', os.getcwd()), 'lib'))
+from didio_filelock import locked_json_update
 
-card_file = sys.argv[1]
 assessment_raw = sys.argv[2]
 now = sys.argv[3]
 
-with open(card_file, 'r', encoding='utf-8') as f:
-    d = json.load(f)
+def update(d):
+    assessment = json.loads(assessment_raw)
+    assessment['assessed_at'] = now
+    d['overlord_assessment'] = assessment
+    d['updated_at'] = now
+    rec = assessment.get('recommendation', 'needs_input')
+    if rec == 'promote':
+        d['status'] = 'promoted'
+    elif rec == 'defer':
+        d['status'] = 'deferred'
+    elif rec == 'archive':
+        d['status'] = 'archived'
+    else:
+        d['status'] = 'triaging'
+    return rec
 
-assessment = json.loads(assessment_raw)
-assessment['assessed_at'] = now
-
-d['overlord_assessment'] = assessment
-d['updated_at'] = now
-
-# 6. Update status based on recommendation
-rec = assessment.get('recommendation', 'needs_input')
-if rec == 'promote':
-    d['status'] = 'promoted'
-elif rec == 'defer':
-    d['status'] = 'deferred'
-elif rec == 'archive':
-    d['status'] = 'archived'
-else:
-    d['status'] = 'triaging'  # needs_input stays triaging
-
-with open(card_file, 'w', encoding='utf-8') as f:
-    json.dump(d, f, indent=2)
-    f.write('\n')
-
+rec = locked_json_update(sys.argv[1], update)
 print(rec)
 " "$card_file" "$assessment_json" "$now"
   else
     echo "[blackhawk-triage] WARN: No assessment extracted for $card_id; leaving in triaging" >&2
-    # Leave the card in triaging state with a note
     python3 -c "
-import json, sys
-with open(sys.argv[1], 'r', encoding='utf-8') as f:
-    d = json.load(f)
-d['overlord_assessment'] = {
-    'assessed_at': sys.argv[2],
-    'recommendation': 'needs_input',
-    'priority': 'medium',
-    'rationale': 'Black Hawk Alpha agent did not produce a parseable assessment. Manual review needed.',
-    'knowledge_refs': [],
-    'questions': ['Agent output could not be parsed. Please review manually.']
-}
-d['updated_at'] = sys.argv[2]
-with open(sys.argv[1], 'w', encoding='utf-8') as f:
-    json.dump(d, f, indent=2)
-    f.write('\n')
+import sys
+from didio_filelock import locked_json_update
+
+now = sys.argv[2]
+
+def update(d):
+    d['overlord_assessment'] = {
+        'assessed_at': now,
+        'recommendation': 'needs_input',
+        'priority': 'medium',
+        'rationale': 'Black Hawk Alpha agent did not produce a parseable assessment. Manual review needed.',
+        'knowledge_refs': [],
+        'questions': ['Agent output could not be parsed. Please review manually.']
+    }
+    d['updated_at'] = now
+
+locked_json_update(sys.argv[1], update)
 " "$card_file" "$now"
     echo "needs_input"
   fi
@@ -480,16 +480,14 @@ triage_batch() {
           result_entry="{\"card_id\":\"$card_id\",\"recommendation\":\"promote\",\"promoted_as\":\"$promoted_to -- $title\"}"
         elif [[ "$requires_confirmation" == "true" ]]; then
           echo "[blackhawk-triage] Card $card_id recommended for promotion but requires confirmation" >&2
-          # Leave in triaging per spec
           python3 -c "
-import json, sys
-with open(sys.argv[1], 'r', encoding='utf-8') as f:
-    d = json.load(f)
-d['status'] = 'triaging'
-d['updated_at'] = sys.argv[2]
-with open(sys.argv[1], 'w', encoding='utf-8') as f:
-    json.dump(d, f, indent=2)
-    f.write('\n')
+import sys
+from didio_filelock import locked_json_update
+now = sys.argv[2]
+def update(d):
+    d['status'] = 'triaging'
+    d['updated_at'] = now
+locked_json_update(sys.argv[1], update)
 " "$card_file" "$(_ot_now_iso)"
           needs_input_count=$((needs_input_count + 1))
           result_entry="{\"card_id\":\"$card_id\",\"recommendation\":\"promote\",\"note\":\"awaiting confirmation\"}"

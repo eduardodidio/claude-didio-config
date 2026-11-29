@@ -11,6 +11,11 @@
 set -euo pipefail
 
 PROJECT_ROOT="${DIDIO_PROJECT_ROOT:-$PWD}"
+
+# -- Resolve lib dir from script location for didio_filelock --
+_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_LIB_DIR="$(cd "$_SCRIPT_DIR/../lib" && pwd)"
+export PYTHONPATH="${_LIB_DIR}${PYTHONPATH:+:$PYTHONPATH}"
 CARDS_DIR="$PROJECT_ROOT/logs/warroom/cards"
 FEATURES_DIR="$PROJECT_ROOT/tasks/features"
 
@@ -162,25 +167,22 @@ with open(sys.argv[1], 'r', encoding='utf-8') as f:
 print(d.get('body', ''))
 " "$card_file")"
 
-  # 4. Determine next feature ID
-  local feature_id
-  feature_id="$(_next_feature_id)"
-
-  # 5. Create feature directory: tasks/features/<FXX>-<slug>/
+  # 4. Determine next feature ID (atomic: mkdir fails if dir exists)
   mkdir -p "$FEATURES_DIR"
   local slug
   slug="$(_slugify "$title")"
-  local feature_dir="$FEATURES_DIR/${feature_id}-${slug}"
 
-  # Handle race condition: if directory already exists, increment
-  while [[ -d "$feature_dir" ]]; do
+  local feature_id feature_dir
+  feature_id="$(_next_feature_id)"
+  feature_dir="$FEATURES_DIR/${feature_id}-${slug}"
+
+  # Atomic directory creation: mkdir (without -p) fails if dir exists
+  while ! mkdir "$feature_dir" 2>/dev/null; do
     local num="${feature_id#F}"
     num=$((10#$num + 1))
     feature_id="$(printf 'F%02d' "$num")"
     feature_dir="$FEATURES_DIR/${feature_id}-${slug}"
   done
-
-  mkdir -p "$feature_dir"
 
   local readme_file="$feature_dir/${feature_id}-README.md"
   cat > "$readme_file" <<EOF
@@ -203,26 +205,21 @@ EOF
   now="$(_now_iso)"
 
   python3 -c "
-import json, sys
-card_file = sys.argv[1]
+import sys
+from didio_filelock import locked_json_update
+
 feature_id = sys.argv[2]
 now = sys.argv[3]
 title = sys.argv[4]
 
-with open(card_file, 'r', encoding='utf-8') as f:
-    d = json.load(f)
+def update(d):
+    d['promoted_to'] = feature_id
+    d['status'] = 'promoted'
+    d['updated_at'] = now
+    if d.get('overlord_assessment') and isinstance(d['overlord_assessment'], dict):
+        d['overlord_assessment']['promoted_as'] = feature_id + ' -- ' + title
 
-d['promoted_to'] = feature_id
-d['status'] = 'promoted'
-d['updated_at'] = now
-
-# Also update the assessment's promoted_as field
-if d.get('overlord_assessment') and isinstance(d['overlord_assessment'], dict):
-    d['overlord_assessment']['promoted_as'] = feature_id + ' -- ' + title
-
-with open(card_file, 'w', encoding='utf-8') as f:
-    json.dump(d, f, indent=2)
-    f.write('\n')
+locked_json_update(sys.argv[1], update)
 " "$card_file" "$feature_id" "$now" "$title"
 
   # 7. Print summary
