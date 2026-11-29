@@ -1,0 +1,55 @@
+%% F59 — Presentation Package Architecture
+%% Shows how the presentation deliverables relate to the platform components
+
+flowchart TB
+    subgraph Presentation["Presentation Package"]
+        SLIDES["Slide Deck<br/>22 slides, Marp format"]
+        DEMO["Demo Script<br/>12 steps, 8 min"]
+        EXEC["Executive Summary<br/>1-page leadership brief"]
+    end
+
+    subgraph Platform["claude-didio-config Platform"]
+        subgraph Core["Core Pipeline"]
+            ARCH["Architect"]
+            DEV["Developer x N"]
+            TL["TechLead"]
+            QA["QA"]
+        end
+
+        subgraph Squad["NATO Squad"]
+            ALPHA["Alpha<br/>(strategy)"]
+            BRAVO["Bravo<br/>(CI/CD)"]
+            CHARLIE["Charlie<br/>(health)"]
+            DELTA["Delta<br/>(security)"]
+            ECHO["Echo<br/>(comms)"]
+        end
+
+        subgraph Boards["Two-Board System"]
+            WR["War Room Board"]
+            STD["Standard Board"]
+        end
+
+        subgraph Integrations["Corporate Integrations"]
+            JIRA["Jira Connector"]
+            LLM["Multi-LLM"]
+            VM["External VM"]
+        end
+
+        DOB["DOB Benchmark<br/>99/120"]
+        TESTS["Test Infrastructure<br/>94 files, TAP"]
+        MESH["Knowledge Mesh"]
+    end
+
+    SLIDES -->|"covers"| Core
+    SLIDES -->|"covers"| Squad
+    SLIDES -->|"covers"| Boards
+    SLIDES -->|"covers"| Integrations
+    SLIDES -->|"covers"| DOB
+
+    DEMO -->|"demonstrates"| WR
+    DEMO -->|"demonstrates"| Squad
+    DEMO -->|"demonstrates"| Integrations
+    DEMO -->|"demonstrates"| DOB
+    DEMO -->|"demonstrates"| TESTS
+
+    EXEC -->|"summarizes"| Platform

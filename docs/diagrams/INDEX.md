@@ -275,3 +275,10 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 |---|---|---|
 | [F54-architecture.mmd](F54-architecture.mmd) | F54-T03 | Data flow: refresh cycle -> delta detection (lastKnownAlertIds) -> three notification channels (browser, toast, audio) |
 | [F54-journey.mmd](F54-journey.mmd) | F54-T03 | User journey: alert created -> auto-refresh detects delta -> toast/browser/audio notification -> user clicks View -> Command Center -> approve/reject |
+
+## F59 -- Presentation Package Update
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F59-architecture.mmd](F59-architecture.mmd) | F59-T06 | Presentation package components (slides, demo, executive summary) mapped to platform components they cover |
+| [F59-journey.mmd](F59-journey.mmd) | F59-T06 | Audience journey through the 22-slide presentation + live demo, from opening hook to Q&A |

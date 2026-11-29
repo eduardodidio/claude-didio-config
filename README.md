@@ -424,6 +424,21 @@ Alert schema (`schemas/alert.schema.json`) validates alert format. Server endpoi
 enable operator actions from the HTML board. 10 E2E tests covering alert CRUD,
 confidence gating, and server endpoints.
 
+**F46 (Race Condition Fixes + File Locking)** ✅ Python-based file locking
+(`lib/didio_filelock.py`) for concurrent card and alert writes. Eliminates
+race conditions in multi-agent scenarios where Bravo, Charlie, Delta, and Echo
+may write to the same card/alert files simultaneously. 12 E2E tests.
+
+**F47 (Schema Validation on Card/Alert Creation)** ✅ JSON schema enforcement
+on card and alert creation. Cards and alerts are validated against
+`schemas/card.schema.json` and `schemas/alert.schema.json` before writing.
+Invalid payloads produce actionable error messages. 9 E2E tests.
+
+**F48 (Re-promotion Guard + Assessment Parse Robustness)** ✅ Prevents
+double-promotion of already-promoted War Room cards. Assessment parser handles
+malformed JSON and partial responses gracefully. Guards the promote pipeline
+from edge cases discovered in production use.
+
 **F49 (Config Validation at Startup)** ✅ `didio.config.json` is now validated
 on every command invocation before subcommand dispatch. Missing required keys
 (`models`, `models.architect`, `providers`) produce errors and exit 1; type
@@ -431,6 +446,52 @@ mismatches (boolean/number/string/array) and unknown top-level keys produce
 warnings. Single `jq` invocation for performance. Bypass with
 `--skip-validation` flag or `DIDIO_SKIP_VALIDATION=1` env var. `help` and
 `version` are always exempt. 14 E2E tests.
+
+**F50 (Stale Pipeline State Detection + Cleanup)** ✅ Detects abandoned
+pipeline state files (older than `stale_timeout_minutes`) and marks them for
+cleanup. `didio pipeline-status` now shows stale indicators. Prevents the
+Standard Board from showing ghost pipelines.
+
+**F51 (TAP Standardization)** ✅ Standardized all test scripts to TAP (Test
+Anything Protocol) output format. Shared helpers (`tests/tap-helpers.sh`)
+provide setup, teardown, tap_plan, tap_pass, tap_fail, tap_skip. Upgraded
+F35-F42 test suites to use shared helpers. 10 E2E tests.
+
+**F52 (DOB Dimension Validation + Real-World Benchmark)** ✅ Enforces [0,10]
+range on all DOB dimension scores. Real-world benchmark run on baseline-v1
+scored 99/120 (82.5%). Validation prevents out-of-range scores from corrupting
+benchmark history.
+
+**F53 (Board Drag-and-Drop Card Movement)** ✅ HTML5 drag-and-drop in the
+Live Kanban Board. Cards can be dragged between columns with server-side
+persistence. Visual feedback during drag with drop zone highlighting. 8 E2E
+tests.
+
+**F54 (Board Impediment Notifications)** ✅ Browser push notifications, toast
+messages, and audio alerts for impediments detected in pipelines. Notification
+API with graceful fallback. Configurable notification preferences. 6 E2E tests.
+
+**F55 (Black Hawk Echo -- Communications Agent)** ✅ Fifth NATO phonetic squad
+agent. Echo monitors cross-scanner communications, generates inter-agent
+reports, and detects stale cards (deferred > 7 days). CLI: `didio echo scan
+[--once|--continuous|--dry-run]`. Completes the Alpha-through-Echo NATO squad.
+8 E2E tests.
+
+**F56 (MCP Jira Connector)** ✅ Bidirectional sync between War Room cards and
+Jira issues. Status mapping (incoming/triaging/promoted/deferred/archived to
+Jira statuses) configurable in `didio.config.json`. Sync interval: 15 minutes.
+CLI: `didio jira status`, `didio jira sync`. Custom field mapping for War Room
+card IDs.
+
+**F57 (Multi-LLM Provider Abstraction)** ✅ Provider abstraction layer
+supporting Claude, OpenAI, and Gemini. Each agent role can be assigned a
+different provider in `didio.config.json`. Provider validation ensures
+referenced providers have valid binaries. CLI: `didio llm list`.
+
+**F58 (External VM Resource Management)** ✅ SSH-based remote agent execution
+on external VMs. VM pool configuration in `didio.config.json` with per-VM
+capabilities and agent limits. File sync via rsync with configurable excludes.
+CLI: `didio vm list`, `didio vm sync`, `didio vm exec`.
 
 **F42 (Squad Dashboard)** ✅ Visual health panel in Black Hawk Desktop app.
 5th tab "Squad" shows per-scanner status (Bravo/Charlie/Delta) with color-coded

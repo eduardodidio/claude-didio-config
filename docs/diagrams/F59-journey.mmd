@@ -1,0 +1,58 @@
+%% F59 — Audience Journey through the Presentation
+%% BPMN-style flow showing the presenter/audience path
+
+flowchart LR
+    subgraph Opening["Opening (2 min)"]
+        S1["Slide 1: Title +<br/>Hook question"]
+        S2["Slide 2: The Problem<br/>(6 pain points)"]
+        S3["Slide 3: The Solution<br/>(4-agent workflow)"]
+    end
+
+    subgraph Architecture["Architecture (3 min)"]
+        S4["Slide 4: Agent Hierarchy<br/>(Black Hawk Squad)"]
+        S5["Slide 5: NATO Squad<br/>(roles table)"]
+        S6["Slide 6: Two-Board System"]
+        S7["Slide 7: Autonomous<br/>Card Advancement"]
+        S8["Slide 8: Live Board"]
+    end
+
+    subgraph Journey_Section["Delivery Story (3 min)"]
+        S9["Slide 9: F01-F58 Journey<br/>(6 phases)"]
+        S10["Slide 10: Hardening Wave"]
+        S11["Slide 11: Corporate<br/>Integrations"]
+    end
+
+    subgraph Evidence["Evidence (3 min)"]
+        S12["Slide 12: DOB Benchmark<br/>(99/120 scorecard)"]
+        S13["Slide 13: Test Infra<br/>(94 files, TAP)"]
+        S14["Slide 14: Guardrails"]
+        S15["Slide 15: Knowledge Mesh"]
+        S16["Slide 16: Desktop App"]
+    end
+
+    subgraph LiveDemo["Live Demo (8 min)"]
+        D1["Demo: War Room +<br/>Triage + Board"]
+        D2["Demo: Squad Scan +<br/>Integrations"]
+        D3["Demo: DOB + Tests +<br/>Mesh"]
+    end
+
+    subgraph Closing["Closing (2 min)"]
+        S17["Slide 17: Architecture<br/>Overview"]
+        S18["Slide 18: Key Numbers"]
+        S19["Slide 19: What's Next"]
+        S20["Slide 20: Demo Slide"]
+        S21["Slide 21: Thank You"]
+        QA_SESSION["Q&A"]
+    end
+
+    S1 --> S2 --> S3
+    S3 --> S4 --> S5 --> S6 --> S7 --> S8
+    S8 --> S9 --> S10 --> S11
+    S11 --> S12 --> S13 --> S14 --> S15 --> S16
+    S16 --> S17 --> S18 --> S19 --> S20
+    S20 --> D1 --> D2 --> D3
+    D3 --> S21 --> QA_SESSION
+
+    style LiveDemo fill:#2d5016,color:#fff
+    style Evidence fill:#1a3a5c,color:#fff
+    style Opening fill:#5c1a1a,color:#fff
