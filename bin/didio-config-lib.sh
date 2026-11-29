@@ -106,6 +106,57 @@ print(role_cfg.get('provider', 'claude'))
 " 2>/dev/null || echo "claude"
 }
 
+# Returns "true" or "false" for whether a provider is enabled. Default "false".
+# Claude is special-cased: enabled by default even if the field is absent.
+didio_provider_enabled() {
+  local provider="$1"
+  local config
+  config="$(didio_find_config)"
+  [[ -z "$config" ]] && { [[ "$provider" == "claude" ]] && echo "true" || echo "false"; return 0; }
+  python3 -c "
+import json
+with open('$config') as f:
+    c = json.load(f)
+providers = c.get('providers', {})
+pcfg = providers.get('$provider', {})
+default = True if '$provider' == 'claude' else False
+print('true' if pcfg.get('enabled', default) else 'false')
+" 2>/dev/null || { [[ "$provider" == "claude" ]] && echo "true" || echo "false"; }
+}
+
+# Returns the env var name that holds the API key for a provider.
+# Default: empty string (no API key configured).
+didio_provider_api_key_env() {
+  local provider="$1"
+  local config
+  config="$(didio_find_config)"
+  [[ -z "$config" ]] && echo "" && return 0
+  python3 -c "
+import json
+with open('$config') as f:
+    c = json.load(f)
+providers = c.get('providers', {})
+pcfg = providers.get('$provider', {})
+print(pcfg.get('api_key_env', ''))
+" 2>/dev/null || echo ""
+}
+
+# Returns the base URL for a provider. Default: empty string.
+didio_provider_base_url() {
+  local provider="$1"
+  local config
+  config="$(didio_find_config)"
+  [[ -z "$config" ]] && echo "" && return 0
+  python3 -c "
+import json
+with open('$config') as f:
+    c = json.load(f)
+providers = c.get('providers', {})
+pcfg = providers.get('$provider', {})
+print(pcfg.get('base_url', ''))
+" 2>/dev/null || echo ""
+}
+
 # Returns the CLI binary for a given provider. Default = the provider name itself.
 didio_provider_bin() {
   local provider="$1"

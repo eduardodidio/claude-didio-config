@@ -262,6 +262,13 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 | [F53-architecture.mmd](F53-architecture.mmd) | F53-T03 | Data flow: browser drag events -> optimistic DOM update -> fetch POST /api/warroom/move -> board server -> filelock -> card JSON; revert on error |
 | [F53-journey.mmd](F53-journey.mmd) | F53-T03 | User journey: grab card -> drag over columns -> drop on target -> API call -> success toast or error revert; edge cases (same column no-op, standard board blocked) |
 
+## F57 — Multi-LLM Provider Abstraction
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F57-architecture.mmd](F57-architecture.mmd) | F57-T05 | Provider dispatch data flow: config -> config-lib -> spawn-agent -> driver -> NDJSON log; CLI surface (list/test/validate) |
+| [F57-journey.mmd](F57-journey.mmd) | F57-T05 | Operator journey: configure provider -> verify (list/test/validate) -> spawn agents; decision points for missing config/keys/drivers |
+
 ## F54 — Board Impediment Notifications
 
 | File | Owner task | What it shows |

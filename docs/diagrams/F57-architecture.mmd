@@ -1,0 +1,62 @@
+%% F57 Multi-LLM Provider Architecture -- Data Flow
+flowchart LR
+    subgraph Config["didio.config.json"]
+        PROVIDERS["providers{}\nclaude, codex,\nopenai, gemini"]
+        MODELS["models{}\nrole -> provider\n+ model id"]
+    end
+
+    subgraph ConfigLib["bin/didio-config-lib.sh"]
+        RESOLVE_PROVIDER["didio_provider_for_role()"]
+        RESOLVE_MODEL["didio_model_for_role()"]
+        PROVIDER_META["didio_provider_enabled()\ndidio_provider_api_key_env()\ndidio_provider_base_url()"]
+    end
+
+    subgraph SpawnAgent["bin/didio-spawn-agent.sh"]
+        DISPATCH["Driver Dispatch\nresolve provider -> driver"]
+        CONTRACT["DRIVER_CONTRACT.md\nenv vars:\nDIDIO_PROMPT, DIDIO_MODEL,\nDIDIO_LOG_FILE, etc."]
+    end
+
+    subgraph Drivers["drivers/"]
+        CLAUDE_DRV["claude-driver.sh\nclaude -p CLI"]
+        OPENAI_DRV["openai-driver.sh\ncurl -> OpenAI API"]
+        GEMINI_DRV["gemini-driver.sh\ncurl -> Gemini API"]
+        CODEX_DRV["codex-driver.sh\ncodex exec CLI"]
+        ECHO_DRV["echo-driver.sh\ntest fixture"]
+    end
+
+    subgraph CLI["bin/didio-llm.sh"]
+        LLM_LIST["didio llm list"]
+        LLM_TEST["didio llm test"]
+        LLM_VALIDATE["didio llm validate"]
+    end
+
+    subgraph Output["NDJSON Log"]
+        LOG["logs/agents/*.jsonl"]
+    end
+
+    PROVIDERS --> RESOLVE_PROVIDER
+    MODELS --> RESOLVE_PROVIDER
+    MODELS --> RESOLVE_MODEL
+    PROVIDERS --> PROVIDER_META
+
+    RESOLVE_PROVIDER --> DISPATCH
+    RESOLVE_MODEL --> DISPATCH
+
+    DISPATCH --> CONTRACT
+    CONTRACT --> CLAUDE_DRV
+    CONTRACT --> OPENAI_DRV
+    CONTRACT --> GEMINI_DRV
+    CONTRACT --> CODEX_DRV
+    CONTRACT --> ECHO_DRV
+
+    CLAUDE_DRV --> LOG
+    OPENAI_DRV --> LOG
+    GEMINI_DRV --> LOG
+    CODEX_DRV --> LOG
+    ECHO_DRV --> LOG
+
+    PROVIDERS --> LLM_LIST
+    PROVIDERS --> LLM_TEST
+    MODELS --> LLM_VALIDATE
+    PROVIDER_META --> LLM_LIST
+    PROVIDER_META --> LLM_TEST

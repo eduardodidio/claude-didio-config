@@ -130,6 +130,9 @@ case "$SUBCMD" in
   board)
     python3 "$DIDIO_HOME/bin/didio-board-server.py" "$@"
     ;;
+  llm)
+    exec "$DIDIO_HOME/bin/didio-llm.sh" "$@"
+    ;;
   mesh)
     exec "$DIDIO_HOME/bin/didio-mesh.sh" "$@"
     ;;
@@ -416,6 +419,15 @@ Usage:
       Detect hardware (CPU, RAM, OS, arch, Rust, claude sessions) and
       suggest optimal max_parallel for agent parallelism.
       --json outputs machine-readable JSON. --write updates didio.config.json.
+
+  didio llm list
+  didio llm test <provider>
+  didio llm validate
+      Multi-LLM provider management. List shows all configured providers
+      with enabled/disabled status, CLI binary, API key, and driver status.
+      Test checks a specific provider's readiness. Validate confirms all
+      model->provider mappings resolve correctly.
+      Supported providers: claude (default), codex, openai, gemini.
 
   didio version
       Print framework version.

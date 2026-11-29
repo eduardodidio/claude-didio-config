@@ -1,0 +1,51 @@
+%% F57 Multi-LLM Provider -- Operator Journey
+flowchart TD
+    subgraph Operator["Operator"]
+        START([Configure multi-LLM])
+        LIST["didio llm list"]
+        TEST["didio llm test provider"]
+        VALIDATE["didio llm validate"]
+        SPAWN["didio spawn-agent role feature task"]
+    end
+
+    subgraph ConfigStep["Configuration"]
+        EDIT_CONFIG["Edit didio.config.json\n1. Add provider to providers{}\n2. Set enabled: true\n3. Set api_key_env\n4. Set role provider field"]
+        SET_KEY["Export API key env var\ne.g. OPENAI_API_KEY=sk-..."]
+        ADD_DRIVER["Drop driver script\ndrivers/provider-driver.sh\n(follows DRIVER_CONTRACT.md)"]
+    end
+
+    subgraph Verification["Verification"]
+        LIST_OUT{"All providers\nshow status?"}
+        TEST_OUT{"Provider\nready?"}
+        VALIDATE_OUT{"All mappings\nvalid?"}
+    end
+
+    subgraph Execution["Agent Execution"]
+        RESOLVE["Resolve role -> provider\nvia didio_provider_for_role()"]
+        FIND_DRIVER["Find driver script\ndrivers/provider-driver.sh"]
+        INVOKE["Invoke driver\nwith DRIVER_CONTRACT env vars"]
+        LOG_OUT["NDJSON log written\nlogs/agents/*.jsonl"]
+    end
+
+    START --> EDIT_CONFIG
+    EDIT_CONFIG --> SET_KEY
+    SET_KEY --> ADD_DRIVER
+
+    ADD_DRIVER --> LIST
+    LIST --> LIST_OUT
+    LIST_OUT -->|Yes| TEST
+    LIST_OUT -->|No| EDIT_CONFIG
+
+    TEST --> TEST_OUT
+    TEST_OUT -->|OK| VALIDATE
+    TEST_OUT -->|NOT CONFIGURED| SET_KEY
+    TEST_OUT -->|FAIL| ADD_DRIVER
+
+    VALIDATE --> VALIDATE_OUT
+    VALIDATE_OUT -->|PASSED| SPAWN
+    VALIDATE_OUT -->|FAILED| EDIT_CONFIG
+
+    SPAWN --> RESOLVE
+    RESOLVE --> FIND_DRIVER
+    FIND_DRIVER --> INVOKE
+    INVOKE --> LOG_OUT
