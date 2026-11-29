@@ -128,7 +128,36 @@ cmd_promote() {
     exit 1
   fi
 
-  # 2. Validate assessment exists and recommendation is "promote"
+  # 2. Guard: check card status before promotion
+  local card_status promoted_to_existing
+  card_status="$(python3 -c "
+import json, sys
+with open(sys.argv[1], 'r', encoding='utf-8') as f:
+    d = json.load(f)
+print(d.get('status', ''))
+" "$card_file" 2>/dev/null || echo "")"
+
+  case "$card_status" in
+    promoted)
+      promoted_to_existing="$(python3 -c "
+import json, sys
+with open(sys.argv[1], 'r', encoding='utf-8') as f:
+    d = json.load(f)
+print(d.get('promoted_to', ''))
+" "$card_file" 2>/dev/null || echo "")"
+      echo "Warning: card '$card_id' is already promoted (promoted_to=${promoted_to_existing}). Skipping." >&2
+      exit 0
+      ;;
+    incoming|triaged)
+      # OK to promote
+      ;;
+    *)
+      echo "Error: card '$card_id' has status '$card_status'; only 'incoming' or 'triaged' cards can be promoted." >&2
+      exit 1
+      ;;
+  esac
+
+  # 3. Validate assessment exists and recommendation is "promote"
   local recommendation
   recommendation="$(python3 -c "
 import json, sys
@@ -151,7 +180,7 @@ else:
     exit 1
   fi
 
-  # 3. Read card title and body
+  # 4. Read card title and body
   local title body
   title="$(python3 -c "
 import json, sys
@@ -167,7 +196,7 @@ with open(sys.argv[1], 'r', encoding='utf-8') as f:
 print(d.get('body', ''))
 " "$card_file")"
 
-  # 4. Determine next feature ID (atomic: mkdir fails if dir exists)
+  # 5. Determine next feature ID (atomic: mkdir fails if dir exists)
   mkdir -p "$FEATURES_DIR"
   local slug
   slug="$(_slugify "$title")"
@@ -200,7 +229,7 @@ ${body:-(no body provided in War Room card)}
 _To be planned by Architect._
 EOF
 
-  # 6. Update card JSON: promoted_to, status, updated_at
+  # 7. Update card JSON: promoted_to, status, updated_at
   local now
   now="$(_now_iso)"
 
@@ -222,7 +251,7 @@ def update(d):
 locked_json_update(sys.argv[1], update)
 " "$card_file" "$feature_id" "$now" "$title"
 
-  # 7. Print summary
+  # 8. Print summary
   echo "Promoted ${card_id} -> ${feature_id}: ${title}"
   echo "  Directory: ${feature_dir}"
   echo "  README: ${readme_file}"

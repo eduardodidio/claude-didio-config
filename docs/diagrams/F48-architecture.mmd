@@ -1,0 +1,30 @@
+%% F48 Architecture: Re-promotion Guard + Assessment Parse Robustness
+%% Data flow for promote guard and assessment validation
+
+flowchart TD
+    subgraph Promote Flow
+        A[didio blackhawk promote card-id] --> B{Read card status}
+        B -->|promoted| C[Warning: already promoted exit 0]
+        B -->|incoming / triaged| D{Check recommendation}
+        B -->|deferred / archived / triaging / triage_failed| E[Error: invalid status exit 1]
+        D -->|promote| F[Create feature dir + update card]
+        D -->|other| G[Error: not recommended for promotion]
+    end
+
+    subgraph Triage Flow
+        H[assess_card] --> I[Spawn Black Hawk Alpha]
+        I --> J[Extract assessment JSON]
+        J --> K{Validate fields}
+        K -->|valid| L[Write assessment to card]
+        K -->|invalid recommendation| M[Set triage_failed + error]
+        K -->|empty rationale| M
+        K -->|invalid priority| N[Default to medium + warning]
+        N --> L
+    end
+
+    subgraph Card Statuses
+        S1[incoming] --> S2[triaging]
+        S2 --> S3[triaged / promoted / deferred / archived]
+        S2 --> S4[triage_failed]
+        S4 -.->|retry| S1
+    end

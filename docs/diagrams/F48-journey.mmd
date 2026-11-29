@@ -1,0 +1,30 @@
+%% F48 User Journey: Promote attempts with various card states
+%% BPMN-style operator interaction with guard and retry path
+
+flowchart LR
+    subgraph Operator
+        O1[Run promote command]
+        O2[See warning: already promoted]
+        O3[See error: invalid status]
+        O4[Check card status in warroom]
+        O5[Retry after fix]
+    end
+
+    subgraph System
+        S1{Card status?}
+        S2[Guard: skip idempotent exit 0]
+        S3[Guard: reject exit 1]
+        S4{Assessment valid?}
+        S5[Promote: create feature dir]
+        S6[triage_failed + error msg]
+        S7[Write assessment to card]
+    end
+
+    O1 --> S1
+    S1 -->|already promoted| S2 --> O2
+    S1 -->|incoming / triaged| S4
+    S1 -->|deferred / archived / triaging / triage_failed| S3 --> O3
+
+    S4 -->|valid| S7 --> S5
+    S4 -->|invalid| S6 --> O4
+    O4 --> O5 --> O1

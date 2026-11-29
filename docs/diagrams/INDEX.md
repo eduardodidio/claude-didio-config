@@ -213,12 +213,26 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 | [F47-architecture.mmd](F47-architecture.mmd) | F47-T02 | Validation layer: 3 entry points (CLI warroom, alert-engine, board-server) -> shared didio_schema.py -> filesystem storage or error response |
 | [F47-journey.mmd](F47-journey.mmd) | F47-T02 | User journey: create card/alert -> parse input -> schema validation gate -> success (write JSON) or failure (400/exit 1 with error details) |
 
+## F48 — Re-promotion Guard + Assessment Parse Robustness
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F48-architecture.mmd](F48-architecture.mmd) | F48-T05 | Data flow: promote guard (status check before promotion) + assessment validation (field checks, triage_failed on failure, priority defaulting) |
+| [F48-journey.mmd](F48-journey.mmd) | F48-T05 | User journey: operator runs promote with various card states, system guards (idempotent skip, reject), assessment validation gate, retry path from triage_failed |
+
 ## F49 — Config Validation at Startup
 
 | File | Owner task | What it shows |
 |---|---|---|
 | [F49-architecture.mmd](F49-architecture.mmd) | F49-T01 | Data flow: bin/didio -> validate-config.sh (single jq invocation) -> required keys, type checks, unknown keys -> ERROR/WARN/dispatch |
 | [F49-journey.mmd](F49-journey.mmd) | F49-T04 | User journey: run command -> config exists? -> skip-validation? -> validate -> errors (exit 1) / warnings (continue) / clean (continue) |
+
+## F50 — Stale Pipeline State Detection + Cleanup
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F50-architecture.mmd](F50-architecture.mmd) | F50-T05 | Data flow: pipeline execution -> state file -> heartbeat updates -> stale detection (age vs threshold) -> cleanup command |
+| [F50-journey.mmd](F50-journey.mmd) | F50-T05 | Operator journey: check pipeline-status (sees STALE) -> pipeline-cleanup dry-run -> pipeline-cleanup --force -> verify fixed |
 
 ## F24 — auto-install second-brain
 

@@ -45,7 +45,7 @@ def get_warroom_data():
     """Read warroom cards and compute counts by status."""
     cards_dir = PROJECT_ROOT / "logs" / "warroom" / "cards"
     cards = read_json_files(cards_dir / "*.json")
-    statuses = ["incoming", "triaging", "promoted", "deferred", "archived", "needs_input"]
+    statuses = ["incoming", "triaging", "promoted", "deferred", "archived", "needs_input", "triage_failed"]
     counts = {s: 0 for s in statuses}
     for card in cards:
         status = card.get("status", "incoming")
@@ -114,6 +114,16 @@ def _get_filelock():
     import importlib.util
     fl_path = PROJECT_ROOT / "lib" / "didio_filelock.py"
     spec = importlib.util.spec_from_file_location("didio_filelock", fl_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _get_schema():
+    """Lazy import of schema validation module from lib/."""
+    import importlib.util
+    schema_path = PROJECT_ROOT / "lib" / "didio_schema.py"
+    spec = importlib.util.spec_from_file_location("didio_schema", schema_path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -222,11 +232,14 @@ class BoardHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/warroom/move":
+            # Schema validation (F47)
+            schema = _get_schema()
+            move_errors = schema.validate_card_move(payload)
+            if move_errors:
+                self.send_json({"error": "validation failed", "details": move_errors}, 400)
+                return
             card_id = payload.get("card_id")
             new_status = payload.get("status")
-            if not card_id or not new_status:
-                self.send_json({"error": "card_id and status required"}, 400)
-                return
             cards_dir = PROJECT_ROOT / "logs" / "warroom" / "cards"
             card_file = cards_dir / f"{card_id}.json"
             if not card_file.is_file():
@@ -243,13 +256,16 @@ class BoardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
 
         elif path == "/api/warroom/add":
+            # Schema validation (F47)
+            schema = _get_schema()
+            add_errors = schema.validate_card_create_input(payload)
+            if add_errors:
+                self.send_json({"error": "validation failed", "details": add_errors}, 400)
+                return
             title = payload.get("title", "").strip()
             body_text = payload.get("body", "").strip()
             priority = payload.get("priority", "medium")
             tags = payload.get("tags", [])
-            if not title:
-                self.send_json({"error": "title required"}, 400)
-                return
             cards_dir = PROJECT_ROOT / "logs" / "warroom" / "cards"
             cards_dir.mkdir(parents=True, exist_ok=True)
             today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")

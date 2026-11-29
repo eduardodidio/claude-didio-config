@@ -18,7 +18,7 @@ _LIB_DIR="$(cd "$_SCRIPT_DIR/../lib" && pwd)"
 export PYTHONPATH="${_LIB_DIR}${PYTHONPATH:+:$PYTHONPATH}"
 CARDS_DIR="$PROJECT_ROOT/logs/warroom/cards"
 
-VALID_STATUSES="incoming triaging promoted deferred archived"
+VALID_STATUSES="incoming triaging promoted deferred archived needs_input triage_failed"
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -131,6 +131,24 @@ cmd_add() {
         ;;
     esac
   done
+
+  # Schema validation (F47) — validate before creating card
+  local _val_errors
+  _val_errors="$(python3 -c "
+import json, sys
+from didio_schema import validate_card_create_input
+data = {'title': sys.argv[1]}
+if sys.argv[2]:
+    data['priority'] = sys.argv[2]
+errors = validate_card_create_input(data)
+if errors:
+    for e in errors:
+        print(e, file=sys.stderr)
+    sys.exit(1)
+" "$title" "${priority:-}" 2>&1)" || {
+    echo "Error: $_val_errors" >&2
+    exit 1
+  }
 
   _ensure_cards_dir
 
@@ -398,7 +416,21 @@ cmd_move() {
     exit 1
   fi
 
-  _validate_status "$new_status"
+  # Schema validation (F47) — Python schema is the authoritative source
+  local _move_errors
+  _move_errors="$(python3 -c "
+import json, sys
+from didio_schema import validate_card_move
+data = {'card_id': sys.argv[1], 'status': sys.argv[2]}
+errors = validate_card_move(data)
+if errors:
+    for e in errors:
+        print(e, file=sys.stderr)
+    sys.exit(1)
+" "$card_id" "$new_status" 2>&1)" || {
+    echo "Error: $_move_errors" >&2
+    exit 1
+  }
 
   local now
   now="$(_now_iso)"
@@ -429,7 +461,7 @@ USAGE:
 
   didio warroom list [--status <status>] [--all] [--format table|json]
       List War Room cards. Default: non-archived in table format.
-      --status <s>     Filter by status (incoming|triaging|promoted|deferred|archived)
+      --status <s>     Filter by status (incoming|triaging|promoted|deferred|archived|triage_failed)
       --all            Include archived cards
       --format json    Output as JSON array
 
@@ -438,7 +470,7 @@ USAGE:
 
   didio warroom move <card_id> <status>
       Move a card to a new status.
-      Valid statuses: incoming, triaging, promoted, deferred, archived
+      Valid statuses: incoming, triaging, promoted, deferred, archived, triage_failed
 
 EXAMPLES:
   didio warroom add "Auth refactor needed" --body "Full description" --priority high --tags "auth,q1"

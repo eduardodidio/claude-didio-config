@@ -339,8 +339,66 @@ print('')
   now="$(_ot_now_iso)"
 
   if [[ -n "$assessment_json" ]]; then
-    # Locked read-modify-write to prevent concurrent assessment overwrite
-    python3 -c "
+    # Validate assessment fields before writing to card
+    local validation_result
+    validation_result="$(python3 -c "
+import json, sys
+
+raw = sys.argv[1]
+d = json.loads(raw)
+errors = []
+valid_recs = ['promote', 'defer', 'archive', 'needs_input']
+valid_priorities = ['low', 'medium', 'high', 'max']
+
+rec = d.get('recommendation', '')
+if rec not in valid_recs:
+    errors.append('recommendation \\'' + str(rec) + '\\' not in ' + str(valid_recs))
+
+pri = d.get('priority', '')
+if pri not in valid_priorities:
+    d['priority'] = 'medium'
+    d['_priority_warning'] = 'invalid priority \\'' + str(pri) + '\\' defaulted to medium'
+    print('WARN: priority \\'' + str(pri) + '\\' invalid, defaulting to medium', file=sys.stderr)
+
+rationale = d.get('rationale', '')
+if not rationale or not str(rationale).strip():
+    errors.append('rationale is empty or missing')
+
+if errors:
+    print(json.dumps({'valid': False, 'errors': errors}))
+else:
+    print(json.dumps({'valid': True, 'data': d}))
+" "$assessment_json" 2>&1)"
+
+    # Separate stderr warnings from stdout JSON
+    local validation_json
+    validation_json="$(echo "$validation_result" | grep -v '^WARN:' || true)"
+    local validation_warnings
+    validation_warnings="$(echo "$validation_result" | grep '^WARN:' || true)"
+
+    # Print any warnings to stderr
+    if [[ -n "$validation_warnings" ]]; then
+      echo "$validation_warnings" >&2
+    fi
+
+    local is_valid
+    is_valid="$(python3 -c "
+import json, sys
+d = json.loads(sys.argv[1])
+print('true' if d.get('valid') else 'false')
+" "$validation_json" 2>/dev/null || echo "false")"
+
+    if [[ "$is_valid" == "true" ]]; then
+      # Extract corrected assessment (with defaulted priority if applicable)
+      local corrected_json
+      corrected_json="$(python3 -c "
+import json, sys
+d = json.loads(sys.argv[1])
+print(json.dumps(d.get('data', {})))
+" "$validation_json")"
+
+      # Locked read-modify-write to prevent concurrent assessment overwrite
+      python3 -c "
 import json, sys, os
 sys.path.insert(0, os.path.join(os.environ.get('DIDIO_PROJECT_ROOT', os.getcwd()), 'lib'))
 from didio_filelock import locked_json_update
@@ -366,7 +424,42 @@ def update(d):
 
 rec = locked_json_update(sys.argv[1], update)
 print(rec)
-" "$card_file" "$assessment_json" "$now"
+" "$card_file" "$corrected_json" "$now"
+    else
+      # Validation failed: set card to triage_failed with error details
+      local error_msg
+      error_msg="$(python3 -c "
+import json, sys
+d = json.loads(sys.argv[1])
+errs = d.get('errors', [])
+print('Assessment validation failed: ' + '; '.join(errs))
+" "$validation_json")"
+
+      echo "[blackhawk-triage] VALIDATION FAILED for $card_id: $error_msg" >&2
+
+      python3 -c "
+import json, sys, os
+sys.path.insert(0, os.path.join(os.environ.get('DIDIO_PROJECT_ROOT', os.getcwd()), 'lib'))
+from didio_filelock import locked_json_update
+
+now = sys.argv[2]
+error_msg = sys.argv[3]
+raw_assessment = sys.argv[4]
+
+def update(d):
+    d['overlord_assessment'] = {
+        'assessed_at': now,
+        'recommendation': None,
+        'error': error_msg,
+        'raw_assessment': raw_assessment
+    }
+    d['status'] = 'triage_failed'
+    d['updated_at'] = now
+
+locked_json_update(sys.argv[1], update)
+" "$card_file" "$now" "$error_msg" "$assessment_json"
+      echo "triage_failed"
+    fi
   else
     echo "[blackhawk-triage] WARN: No assessment extracted for $card_id; leaving in triaging" >&2
     python3 -c "
