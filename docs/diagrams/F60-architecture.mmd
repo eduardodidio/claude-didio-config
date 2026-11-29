@@ -1,0 +1,45 @@
+%% F60 — Tauri Desktop E2E Validation Architecture
+%% Shows the validation pipeline, build script, and component layers
+
+flowchart TB
+    subgraph Validation["F60 Validation Pipeline"]
+        direction TB
+        V1["Config Validation\ntauri.conf.json\npackage.json\nCargo.toml\ncapabilities/default.json"]
+        V2["Source Integrity\nTypeScript files\nRust files\nHTML entry point"]
+        V3["Dependency Check\nnpm deps\nCargo deps\nTauri plugins"]
+        V4["Cross-Reference\nTS invoke() <-> Rust commands\nVersion consistency\nPort consistency"]
+        V5["Asset Check\nicons/\nCSS theme\nindex.html"]
+    end
+
+    subgraph Build["Build Script (didio-desktop-build.sh)"]
+        direction TB
+        B1["Prerequisite Check\nnode, npm, rustc, cargo, tauri-cli"]
+        B2["--check-only\n(validation only)"]
+        B3["npm install"]
+        B4["npx tauri build\nor\nnpx tauri dev"]
+        B5["Artifact Output\n.exe / .msi / .dmg"]
+        B1 --> B2
+        B1 --> B3 --> B4 --> B5
+    end
+
+    subgraph Desktop["Black Hawk Desktop Layers"]
+        direction TB
+        FE["React Frontend\nApp.tsx\n5 views, 8 components\nTailwind + Radix UI"]
+        BR["Tauri Bridge\ntauriBridge.ts\n11 invoke commands\n5 event listeners"]
+        RS["Rust Backend\ncommands.rs (11 commands)\nwatcher.rs (file watchers)\nnotifications.rs (OS notify)"]
+        FE --> BR --> RS
+    end
+
+    subgraph Fixes["F60 Fixes Applied"]
+        direction TB
+        FX1["Added get_squad_report\nRust command + registration"]
+        FX2["Fixed notify crate\nRemoved macos_kqueue\nCross-platform defaults"]
+    end
+
+    V1 --> Build
+    V2 --> Build
+    V3 --> Build
+    V4 --> Build
+    V5 --> Build
+    Build --> Desktop
+    Fixes --> Desktop

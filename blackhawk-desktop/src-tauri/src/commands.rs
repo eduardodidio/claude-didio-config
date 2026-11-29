@@ -588,3 +588,81 @@ pub async fn set_silent_mode(enabled: bool, state: State<'_, AppState>) -> Resul
 
     Ok(())
 }
+
+// ---- Squad health ----
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SquadCorrelation {
+    #[serde(rename = "type")]
+    pub correlation_type: String,
+    pub detail: String,
+    pub severity: String,
+    pub scanners: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SquadStatus {
+    #[serde(default = "default_scanner_status")]
+    pub bravo: String,
+    #[serde(default = "default_scanner_status")]
+    pub charlie: String,
+    #[serde(default = "default_scanner_status")]
+    pub delta: String,
+}
+
+fn default_scanner_status() -> String { "disabled".into() }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SquadReport {
+    pub report_id: String,
+    pub timestamp: String,
+    pub squad_status: SquadStatus,
+    #[serde(default)]
+    pub correlations: Vec<SquadCorrelation>,
+    pub overall_status: String,
+    #[serde(default)]
+    pub cards_created: Vec<String>,
+}
+
+#[tauri::command]
+pub async fn get_squad_report() -> Result<Option<SquadReport>, String> {
+    let root = project_root();
+    let report_dir = root.join("logs").join("agents");
+
+    if !report_dir.exists() {
+        return Ok(None);
+    }
+
+    // Find the most recent squad-report-*.json file
+    let entries = fs::read_dir(&report_dir).map_err(|e| e.to_string())?;
+    let mut latest: Option<(String, std::path::PathBuf)> = None;
+
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let fname = path.file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or_default()
+            .to_string();
+        if fname.starts_with("squad-report-") && fname.ends_with(".json") {
+            match &latest {
+                Some((prev_name, _)) if fname > *prev_name => {
+                    latest = Some((fname, path));
+                }
+                None => {
+                    latest = Some((fname, path));
+                }
+                _ => {}
+            }
+        }
+    }
+
+    match latest {
+        Some((_, path)) => {
+            let content = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+            let report: SquadReport = serde_json::from_str(&content)
+                .map_err(|e| format!("Failed to parse squad report: {}", e))?;
+            Ok(Some(report))
+        }
+        None => Ok(None),
+    }
+}

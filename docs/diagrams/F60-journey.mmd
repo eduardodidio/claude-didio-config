@@ -1,0 +1,56 @@
+%% F60 — Developer Build Journey
+%% BPMN-style flow for building the Black Hawk Desktop app
+
+flowchart LR
+    subgraph Developer["Developer"]
+        A["Run build script\ndidio-desktop-build.sh"]
+        B{"--check-only?"}
+        C["Validation\nonly"]
+        D["Full build"]
+    end
+
+    subgraph Validation["Validation Phase"]
+        V1["Check prerequisites\nnode, npm, rust, cargo, tauri-cli"]
+        V2{"All present?"}
+        V3["Validate configs\nJSON schema\nversion consistency"]
+        V4["Check source files\nTS + Rust + HTML"]
+        V5["Cross-reference\ninvoke() <-> commands"]
+        VF["FAIL\nReport errors"]
+        VP["PASS\nAll checks green"]
+    end
+
+    subgraph BuildPhase["Build Phase"]
+        B1["npm install"]
+        B2{"Dev mode?"}
+        B3["npx tauri dev\n(hot reload)"]
+        B4["npx tauri build\n(production)"]
+        B5["Artifact created\n.exe / .msi / .dmg"]
+        BF["Build FAILED\nSee logs/desktop-build.log"]
+    end
+
+    subgraph SmokeTest["Smoke Test (F60-desktop-e2e.sh)"]
+        S1["15 TAP assertions"]
+        S2["Config + Source + Deps\n+ Icons + Ports + Versions"]
+        S3{"All pass?"}
+        S4["15/15 OK"]
+        S5["Report failures"]
+    end
+
+    A --> B
+    B -->|yes| C --> V1
+    B -->|no| D --> V1
+    V1 --> V2
+    V2 -->|no| VF
+    V2 -->|yes| V3 --> V4 --> V5 --> VP
+    VP -->|check-only| C
+    VP -->|full build| B1
+    B1 --> B2
+    B2 -->|yes| B3
+    B2 -->|no| B4
+    B4 -->|success| B5
+    B4 -->|error| BF
+
+    A -.->|run separately| S1
+    S1 --> S2 --> S3
+    S3 -->|yes| S4
+    S3 -->|no| S5

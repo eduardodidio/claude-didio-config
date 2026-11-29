@@ -557,6 +557,15 @@ alert severity (red on critical, green when clear). File watcher pushes
 real-time updates to the React frontend. Tauri v2 capabilities updated for
 shell execution. ADR-0012 documenting the pipeline-state-as-board-data decision.
 
+**F60 (Desktop E2E)** ✅ End-to-end validation suite for the Black Hawk
+Desktop Tauri app. Added missing `get_squad_report` Rust command (was invoked
+from TypeScript but had no Rust implementation). Fixed `notify` crate
+cross-platform support (removed macOS-only `macos_kqueue` feature). Created
+`bin/didio-desktop-build.sh` with `--check-only` validation mode. 15-assertion
+TAP smoke test (`tests/F60-desktop-e2e.sh`) validates config schemas, source
+integrity, dependency completeness, TS-to-Rust command parity, version
+consistency, and icon assets.
+
 ---
 
 ## Rate-limit recovery

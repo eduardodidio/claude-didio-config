@@ -282,3 +282,10 @@ All diagrams are [Mermaid](https://mermaid.js.org/) `.mmd` files.
 |---|---|---|
 | [F59-architecture.mmd](F59-architecture.mmd) | F59-T06 | Presentation package components (slides, demo, executive summary) mapped to platform components they cover |
 | [F59-journey.mmd](F59-journey.mmd) | F59-T06 | Audience journey through the 22-slide presentation + live demo, from opening hook to Q&A |
+
+## F60 — Tauri Desktop E2E (Real Build + Smoke Test)
+
+| File | Owner task | What it shows |
+|---|---|---|
+| [F60-architecture.mmd](F60-architecture.mmd) | F60-T04 | Validation pipeline, build script layers, and desktop component architecture with fixes applied |
+| [F60-journey.mmd](F60-journey.mmd) | F60-T04 | Developer build journey: validation -> build -> artifact; smoke test flow with 15 TAP assertions |

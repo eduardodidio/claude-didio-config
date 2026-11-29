@@ -132,6 +132,7 @@ fn main() {
             commands::update_settings,
             commands::get_chat_history,
             commands::set_silent_mode,
+            commands::get_squad_report,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Black Hawk Desktop");
