@@ -159,3 +159,15 @@
 **What to avoid:** When consolidating duplicated logic, verify the delegation chain end-to-end: CLI → lib → implementation script. F35 found that `lib/blackhawk-triage.sh` delegated to the promote CLI, but the CLI itself was broken. The lib delegation was correct but the target was wrong. Always test the final script directly, not just the delegation path.
 
 **Pattern to repeat:** For any pipeline-stage test, prefer fixtures with pre-computed upstream outputs (e.g., card JSON with pre-baked `overlord_assessment`) over mocking or spawning real agents. This decouples test execution from agent availability. Use `mktemp -d` + `DIDIO_PROJECT_ROOT` override + `trap cleanup EXIT` for complete isolation from real data.
+
+## F46-F59 — 2026-11-29 (Wave A-E bulk session)
+
+**What worked:** Worktree isolation (`isolation: "worktree"`) enables true parallel development of features that touch overlapping files (e.g. F47+F48 both touch `didio-warroom.sh`). Cherry-pick resolves cleanly when conflicts are limited to additive sections (like INDEX.md). Shared TAP helper library (`lib/tap-helpers.sh`) eliminated 132 lines of duplicated tap() across 7 test files — future tests source it instead of copy-paste.
+
+**What to avoid:** `mkdir`-based locks with fixed poll intervals cause thundering herd under high thread contention (50 threads). Always add random jitter to lock polling: `time.sleep(LOCK_POLL + random.random() * LOCK_JITTER)`. Also: test timeout for concurrent lock tests must be generous (30s+) even when total serialized work is <2s — Windows/MINGW filesystem ops are slower than Linux. The test passed 3/3 after jitter fix but was flaky at low timeout.
+
+**Pattern to repeat:** For integration features that depend on external services (Jira, OpenAI, Gemini, VMs): implement with `enabled: false` default, mock server for tests (Python HTTP handler), loopback transport for VM (localhost = local exec instead of SSH). This delivers full E2E coverage without external dependencies. Config guard pattern: every command checks `enabled` flag first, returns clean "disabled" message.
+
+**Pattern to repeat:** `lib/didio_schema.py` as single source of truth for valid values (statuses, priorities, alert types). Both CLI (bash → python3 -c) and HTTP server (import) reference the same module. When adding a new status value (e.g. `triage_failed`), update the schema module and all consumers automatically validate it.
+
+**What to avoid:** When worktree agents commit to main but their branch stays on the old base, `git worktree list` shows stale base commits. Always check `git log main` (not branch logs) to verify commits landed. Cherry-pick is needed for worktrees that commit on their branch instead of main — watch for this pattern and merge/cherry-pick promptly.

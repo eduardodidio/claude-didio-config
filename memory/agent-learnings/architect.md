@@ -102,3 +102,13 @@
 **What to avoid:** When a feature adds a new CLI command, mandate a single implementation location from Wave 0. F35 inherited a bug where promote logic was duplicated across 3 locations (CLI, triage inline, lib), each with divergent behavior. The Architect should mandate "single source of truth" as an explicit AC for any feature that creates or modifies a CLI entrypoint.
 
 **Pattern to repeat:** When a feature is "fix + refactor + validate", structure as: Wave 0 = fix + refactor (parallel, no shared files) + test fixtures; Wave 1 = E2E test + live fire validation (depends on Wave 0); Wave 2 = docs, ADR, diagrams (depends on Wave 1 results for the live fire report content). This three-wave shape cleanly separates code change, validation, and documentation.
+
+## F46-F59 — 2026-11-29 (Wave A-E bulk planning)
+
+**What worked:** Grouping features by theme into Waves (A=hardening, B=tests, C=UX, D=integrations, E=presentation) maximized parallelism. All features within a Wave are independent — no cross-feature file conflicts. 4 architects ran in parallel for Wave A, producing 20 tasks in ~5 minutes. Combined architect+developer agents (plan AND implement in one shot) eliminated the round-trip for Waves B-E.
+
+**Pattern to repeat:** For "squad agent" features (Bravo, Charlie, Delta, Echo), use the Scanner→Aggregator→Card pattern as a template. Each new agent is structurally identical: `lib/<name>-<role>.sh` with N scanner functions + `_scan_all` + report writer + card creator. CLI: `bin/didio-<name>.sh` with scan/report subcommands. Config: `blackhawk.squad.<name>.enabled`. Orchestrator: add to squad-orchestrator scan loop. This pattern scaled from 3 to 4 agents (Echo) with zero structural surprises.
+
+**Pattern to repeat:** For integration features (Jira, Multi-LLM, External VM), plan as: Wave 0 = abstraction layer + config schema; Wave 1 = CLI commands + driver implementations; Wave 2 = mock server + E2E tests + diagrams. The `enabled: false` default + mock server pattern makes every integration testable without external dependencies.
+
+**What to avoid:** When planning 4+ features in parallel, verify file overlap matrix before launch. F47 and F48 both touched `didio-warroom.sh` — worktree isolation resolved this, but if running without worktrees, these must be sequential. Document shared-file conflicts in the Wave planning table.
