@@ -110,9 +110,9 @@ def _now_iso():
 
 
 def _get_filelock():
-    """Lazy import of filelock module from lib/."""
+    """Lazy import of filelock module from lib/ (relative to script, not PROJECT_ROOT)."""
     import importlib.util
-    fl_path = PROJECT_ROOT / "lib" / "didio_filelock.py"
+    fl_path = SCRIPT_DIR.parent / "lib" / "didio_filelock.py"
     spec = importlib.util.spec_from_file_location("didio_filelock", fl_path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -120,9 +120,9 @@ def _get_filelock():
 
 
 def _get_schema():
-    """Lazy import of schema validation module from lib/."""
+    """Lazy import of schema validation module from lib/ (relative to script, not PROJECT_ROOT)."""
     import importlib.util
-    schema_path = PROJECT_ROOT / "lib" / "didio_schema.py"
+    schema_path = SCRIPT_DIR.parent / "lib" / "didio_schema.py"
     spec = importlib.util.spec_from_file_location("didio_schema", schema_path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

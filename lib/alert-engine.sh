@@ -80,6 +80,24 @@ alert_create() {
   local suggestion="${5:-}"
   local confidence="${6:-0.5}"
 
+  # Schema validation (F47) — validate before creating alert
+  local _val_errors
+  _val_errors="$(python3 -c "
+import sys
+from didio_schema import validate_alert_create_input
+data = {'type': sys.argv[1], 'title': sys.argv[2]}
+if sys.argv[3]:
+    data['confidence'] = float(sys.argv[3])
+errors = validate_alert_create_input(data)
+if errors:
+    for e in errors:
+        print(e, file=sys.stderr)
+    sys.exit(1)
+" "$type" "$title" "$confidence" 2>&1)" || {
+    echo "[alert-engine] Validation error: $_val_errors" >&2
+    return 1
+  }
+
   _ae_ensure_dir
 
   # Atomic ID allocation + file creation via O_EXCL
