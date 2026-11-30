@@ -655,6 +655,35 @@ with parameterized builds and artifact archiving. DOB regression gate integratio
 All tools degrade gracefully when `gh`/`curl` are unavailable. Configure in
 `didio.config.json` under `cicd`. 15 E2E tests.
 
+**F76 (India Analytics Agent)** Ninth NATO phonetic squad member -- Analytics
+specialist providing predictive delivery intelligence. Four scanners: Velocity
+(features/week over rolling 7d/14d/30d windows with acceleration/deceleration
+detection), Bottleneck (stage duration ranking with configurable threshold
+flagging at >2x median), Trends (numpy-free linear regression on cycle time and
+throughput with R-squared fit), Forecast (backlog vs velocity sprint projection
+with scope creep detection). CLI (`didio india`) with subcommands: `scan` (all
+scanners), `forecast` (velocity + completion projection), `bottlenecks` (stage
+ranking), `trends` (regression analysis). Squad Orchestrator correlation:
+velocity decreasing + bottleneck detected = delivery risk. War Room cards with
+`[India]` prefix and deduplication. Configure in `didio.config.json` under
+`meta_agents.blackhawk_india`. 12 E2E tests.
+
+**F77 (Juliet Quality Intelligence Agent)** Tenth NATO phonetic squad member --
+Quality specialist providing test coverage analysis, flaky test detection,
+quality gate enforcement, and regression prediction. Four scanners: Coverage
+(maps tests/F*-*.sh to source modules in lib/*.sh and bin/* by naming
+convention and content grep), Flaky Detection (scans pipeline state files for
+features with inconsistent pass/fail results across runs), Quality Gates
+(configurable thresholds: min_coverage_pct, max_flaky_pct, max_cycle_time,
+min_test_count with pass/fail reporting), Regression Prediction (flags changed
+modules without tests and recently failed features). CLI (`didio juliet`) with
+subcommands: `scan` (all scanners), `coverage` (human-readable coverage report),
+`gates` (threshold check, exit 1 on failure), `predict` (regression risk report).
+Squad Orchestrator correlation: quality gate failure + decreasing velocity =
+quality-induced slowdown. War Room cards with `[Juliet]` prefix and
+deduplication. Configure in `didio.config.json` under
+`meta_agents.blackhawk_juliet`. 12 E2E tests.
+
 **F69 (Knowledge Mesh Live)** Extends the Knowledge Mesh (F37) from manual
 export/import to real-time cross-project sync with pattern detection. Four
 scanners: Sync Status (compares learnings file mtimes vs last sync timestamps

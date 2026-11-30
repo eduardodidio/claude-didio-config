@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# squad-orchestrator.sh -- Coordinated Bravo+Charlie+Delta+Echo+Foxtrot+Golf+Hotel scanning.
+# squad-orchestrator.sh -- Coordinated Bravo+Charlie+Delta+Echo+Foxtrot+Golf+Hotel+India+Juliet scanning.
 #
 # Source this file (do NOT execute directly):
 #   source "$DIDIO_HOME/lib/squad-orchestrator.sh"
@@ -44,7 +44,7 @@ _squad_correlate() {
   local root_py; root_py="$(_squad_native_path "$root")"
 
   # Combine all findings per squad member
-  local all_bravo="[]" all_charlie="[]" all_delta="[]" all_echo="[]" all_foxtrot="[]" all_golf="[]" all_hotel="[]"
+  local all_bravo="[]" all_charlie="[]" all_delta="[]" all_echo="[]" all_foxtrot="[]" all_golf="[]" all_hotel="[]" all_india="[]" all_juliet="[]"
   if type _bravo_scan_pipelines &>/dev/null 2>&1; then
     all_bravo="$(python3 -c "
 import json,sys
@@ -97,6 +97,22 @@ import json,sys
 a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
 print(json.dumps(a))
 " "${_HOTEL_OWASP_FINDINGS:-[]}" "${_HOTEL_DEPS_FINDINGS:-[]}" "${_HOTEL_POSTURE_FINDINGS:-[]}" "${_HOTEL_REMEDIATION_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
+  fi
+
+  if type _india_scan_velocity &>/dev/null 2>&1; then
+    all_india="$(python3 -c "
+import json,sys
+a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
+print(json.dumps(a))
+" "${_INDIA_VELOCITY_FINDINGS:-[]}" "${_INDIA_BOTTLENECK_FINDINGS:-[]}" "${_INDIA_TREND_FINDINGS:-[]}" "${_INDIA_FORECAST_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
+  fi
+
+  if type _juliet_scan_coverage &>/dev/null 2>&1; then
+    all_juliet="$(python3 -c "
+import json,sys
+a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
+print(json.dumps(a))
+" "${_JULIET_COVERAGE_FINDINGS:-[]}" "${_JULIET_FLAKY_FINDINGS:-[]}" "${_JULIET_GATES_FINDINGS:-[]}" "${_JULIET_REGRESSION_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
   fi
 
   python3 -c "
@@ -204,8 +220,39 @@ if 'known_vulnerable_package' in hotel_types and ('failed_pipeline' in bravo_typ
         'scanners': ['hotel', 'bravo']
     })
 
+# Pattern 10: Velocity decreasing + bottleneck detected = delivery risk
+india_f = json.loads(sys.argv[7])
+india_types = {f.get('type','') for f in india_f}
+if 'velocity_deceleration' in india_types and 'bottleneck_detected' in india_types:
+    correlations.append({
+        'type': 'delivery_risk',
+        'detail': 'Velocity decreasing combined with pipeline bottleneck detected -- delivery risk',
+        'severity': 'warning',
+        'scanners': ['india']
+    })
+
+# Pattern 11: Scope creep + cost overrun = project risk
+if 'scope_creep_warning' in india_types and 'cost_overrun_risk' in {c.get('type','') for c in correlations}:
+    correlations.append({
+        'type': 'project_risk_compound',
+        'detail': 'Scope creep combined with cost overrun risk -- compound project risk',
+        'severity': 'critical',
+        'scanners': ['india', 'golf']
+    })
+
+# Pattern 12: Quality gate failure + decreasing velocity = quality-induced slowdown
+juliet_f = json.loads(sys.argv[8])
+juliet_types = {f.get('type','') for f in juliet_f}
+if 'gate_failure' in juliet_types and 'velocity_deceleration' in india_types:
+    correlations.append({
+        'type': 'quality_induced_slowdown',
+        'detail': 'Quality gate failure combined with decreasing velocity -- quality-induced slowdown',
+        'severity': 'warning',
+        'scanners': ['juliet', 'india']
+    })
+
 print(json.dumps(correlations))
-" "$all_bravo" "$all_charlie" "$all_delta" "$all_foxtrot" "$all_golf" "$all_hotel"
+" "$all_bravo" "$all_charlie" "$all_delta" "$all_foxtrot" "$all_golf" "$all_hotel" "$all_india" "$all_juliet"
 }
 
 # ---------------------------------------------------------------------------
@@ -228,6 +275,8 @@ _squad_write_report() {
   local foxtrot_status="${7:-disabled}"
   local golf_status="${8:-disabled}"
   local hotel_status="${9:-disabled}"
+  local india_status="${10:-disabled}"
+  local juliet_status="${11:-disabled}"
 
   mkdir -p "$report_dir"
 
@@ -240,6 +289,8 @@ overall = sys.argv[3]; correlations = json.loads(sys.argv[4])
 bravo_s = sys.argv[5]; charlie_s = sys.argv[6]; delta_s = sys.argv[7]
 echo_s = sys.argv[8]; foxtrot_s = sys.argv[9]; golf_s = sys.argv[10]
 hotel_s = sys.argv[11] if len(sys.argv) > 11 else 'disabled'
+india_s = sys.argv[12] if len(sys.argv) > 12 else 'disabled'
+juliet_s = sys.argv[13] if len(sys.argv) > 13 else 'disabled'
 
 now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
@@ -253,7 +304,9 @@ report = {
         'echo': echo_s,
         'foxtrot': foxtrot_s,
         'golf': golf_s,
-        'hotel': hotel_s
+        'hotel': hotel_s,
+        'india': india_s,
+        'juliet': juliet_s
     },
     'correlations': correlations,
     'overall_status': overall,
@@ -268,7 +321,7 @@ while len(reports) > 50: os.remove(reports.pop(0))
 
 print(report_file)
 " "$report_file_py" "$report_dir_py" "$overall" "$correlations" \
-  "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$hotel_status"
+  "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$hotel_status" "$india_status" "$juliet_status"
 }
 
 # ---------------------------------------------------------------------------
@@ -341,7 +394,7 @@ squad_scan_all() {
   local config_file="$root/didio.config.json"
 
   # Check which scanners are enabled
-  local bravo_enabled charlie_enabled delta_enabled echo_enabled foxtrot_enabled golf_enabled hotel_enabled
+  local bravo_enabled charlie_enabled delta_enabled echo_enabled foxtrot_enabled golf_enabled hotel_enabled india_enabled juliet_enabled
   bravo_enabled="$(python3 -c "
 import json,sys
 try:
@@ -398,7 +451,23 @@ try:
 except: print('false')
 " "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
 
-  local bravo_status="disabled" charlie_status="disabled" delta_status="disabled" echo_status="disabled" foxtrot_status="disabled" golf_status="disabled" hotel_status="disabled"
+  india_enabled="$(python3 -c "
+import json,sys
+try:
+    with open(sys.argv[1],'r') as f: d=json.load(f)
+    print(str(d.get('meta_agents',{}).get('blackhawk_india',{}).get('enabled',False)).lower())
+except: print('false')
+" "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
+
+  juliet_enabled="$(python3 -c "
+import json,sys
+try:
+    with open(sys.argv[1],'r') as f: d=json.load(f)
+    print(str(d.get('meta_agents',{}).get('blackhawk_juliet',{}).get('enabled',False)).lower())
+except: print('false')
+" "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
+
+  local bravo_status="disabled" charlie_status="disabled" delta_status="disabled" echo_status="disabled" foxtrot_status="disabled" golf_status="disabled" hotel_status="disabled" india_status="disabled" juliet_status="disabled"
 
   # Run enabled scanners
   if [[ "$bravo_enabled" == "true" ]] && type _bravo_scan_pipelines &>/dev/null; then
@@ -478,6 +547,28 @@ except: print('false')
     echo "[squad] Hotel: disabled/unavailable"
   fi
 
+  if [[ "$india_enabled" == "true" ]] && type _india_scan_velocity &>/dev/null; then
+    _india_scan_velocity
+    _india_scan_bottlenecks
+    _india_scan_trends
+    _india_scan_forecast
+    india_status="$(_squad_worst_status "$_INDIA_VELOCITY_STATUS" "$_INDIA_BOTTLENECK_STATUS" "$_INDIA_TREND_STATUS" "$_INDIA_FORECAST_STATUS")"
+    echo "[squad] India: $india_status"
+  else
+    echo "[squad] India: disabled/unavailable"
+  fi
+
+  if [[ "$juliet_enabled" == "true" ]] && type _juliet_scan_coverage &>/dev/null; then
+    _juliet_scan_coverage
+    _juliet_scan_flaky
+    _juliet_scan_gates
+    _juliet_scan_regression
+    juliet_status="$(_juliet_worst_status "$_JULIET_COVERAGE_STATUS" "$_JULIET_FLAKY_STATUS" "$_JULIET_GATES_STATUS" "$_JULIET_REGRESSION_STATUS")"
+    echo "[squad] Juliet: $juliet_status"
+  else
+    echo "[squad] Juliet: disabled/unavailable"
+  fi
+
   # Auto-healing post-scan step (F67)
   local heal_status="disabled"
   local heal_enabled
@@ -521,7 +612,7 @@ print('yes' if actionable else 'no')
 
   # Correlate across scanners
   local correlations="[]"
-  if [[ "$bravo_status" != "disabled" || "$charlie_status" != "disabled" || "$delta_status" != "disabled" || "$echo_status" != "disabled" || "$foxtrot_status" != "disabled" || "$golf_status" != "disabled" || "$hotel_status" != "disabled" ]]; then
+  if [[ "$bravo_status" != "disabled" || "$charlie_status" != "disabled" || "$delta_status" != "disabled" || "$echo_status" != "disabled" || "$foxtrot_status" != "disabled" || "$golf_status" != "disabled" || "$hotel_status" != "disabled" || "$india_status" != "disabled" || "$juliet_status" != "disabled" ]]; then
     correlations="$(_squad_correlate)"
   fi
 
@@ -534,11 +625,11 @@ print('yes' if actionable else 'no')
 
   # Overall = worst of all statuses + correlations
   local overall
-  overall="$(_squad_worst_status "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$hotel_status" "$heal_status" "$correlation_status")"
+  overall="$(_squad_worst_status "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$hotel_status" "$india_status" "$juliet_status" "$heal_status" "$correlation_status")"
 
   # Write report
   local report_file
-  report_file="$(_squad_write_report "$overall" "$correlations" "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$hotel_status")"
+  report_file="$(_squad_write_report "$overall" "$correlations" "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$hotel_status" "$india_status" "$juliet_status")"
 
   # Create correlation cards (unless dry-run)
   local correlation_count
@@ -550,7 +641,7 @@ print('yes' if actionable else 'no')
 
   local mode="Scan"
   [[ $dry_run -eq 1 ]] && mode="DRY RUN"
-  echo "[squad] ${mode} complete: bravo=${bravo_status} charlie=${charlie_status} delta=${delta_status} echo=${echo_status} foxtrot=${foxtrot_status} golf=${golf_status} hotel=${hotel_status} heal=${heal_status} correlations=${correlation_count} overall=${overall}"
+  echo "[squad] ${mode} complete: bravo=${bravo_status} charlie=${charlie_status} delta=${delta_status} echo=${echo_status} foxtrot=${foxtrot_status} golf=${golf_status} hotel=${hotel_status} india=${india_status} juliet=${juliet_status} heal=${heal_status} correlations=${correlation_count} overall=${overall}"
   if [[ -n "${report_file:-}" ]]; then
     echo "[squad] Report: ${report_file}"
   fi

@@ -400,6 +400,44 @@ else:
         echo "didio golf: unknown subcommand '$GL_SUB'. Try 'didio golf help'." >&2
         exit 1 ;;
     esac ;;
+  india)
+    IN_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$IN_SUB" in
+      scan|forecast|bottlenecks|trends)  exec "$DIDIO_HOME/bin/didio-india-analytics.sh" "$IN_SUB" "$@" ;;
+      help)
+        echo "Usage: didio india <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan         Run India analytics scanner (default)"
+        echo "  forecast     Generate velocity forecast"
+        echo "  bottlenecks  Generate bottleneck analysis"
+        echo "  trends       Generate trend analysis"
+        echo ""
+        echo "Run 'didio india scan --help' for details."
+        ;;
+      *)
+        echo "didio india: unknown subcommand '$IN_SUB'. Try 'didio india help'." >&2
+        exit 1 ;;
+    esac ;;
+  juliet)
+    JL_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$JL_SUB" in
+      scan|coverage|gates|predict)  exec "$DIDIO_HOME/bin/didio-juliet-quality.sh" "$JL_SUB" "$@" ;;
+      help)
+        echo "Usage: didio juliet <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan       Run Juliet quality scanner (default)"
+        echo "  coverage   Generate test coverage report"
+        echo "  gates      Check quality gates (exit 1 on failure)"
+        echo "  predict    Generate regression prediction"
+        echo ""
+        echo "Run 'didio juliet scan --help' for details."
+        ;;
+      *)
+        echo "didio juliet: unknown subcommand '$JL_SUB'. Try 'didio juliet help'." >&2
+        exit 1 ;;
+    esac ;;
   hotel)
     HT_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
     case "$HT_SUB" in
@@ -657,6 +695,28 @@ Usage:
       generates a human-readable token budget report. Cost generates a cost
       projection report with backlog estimates.
       Options: --dry-run, --continuous, --once (default).
+
+  didio india scan [OPTIONS]
+  didio india forecast
+  didio india bottlenecks
+  didio india trends
+      Black Hawk India analytics agent. Scan runs all 4 scanners (velocity,
+      bottlenecks, trends, forecast). Forecast generates a human-readable
+      velocity forecast with sprint completion projection. Bottlenecks
+      generates a stage duration ranking. Trends generates cycle time and
+      throughput linear regression analysis.
+      Options: --dry-run, --json, --once (default).
+
+  didio juliet scan [OPTIONS]
+  didio juliet coverage
+  didio juliet gates
+  didio juliet predict
+      Black Hawk Juliet quality intelligence agent. Scan runs all 4 scanners
+      (coverage analysis, flaky test detection, quality gates, regression
+      prediction). Coverage generates a human-readable test coverage report.
+      Gates checks quality thresholds and exits 1 on failure. Predict
+      generates a regression prediction report for recent changes.
+      Options: --dry-run, --json, --once (default).
 
   didio hotel scan [OPTIONS]
   didio hotel owasp

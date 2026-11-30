@@ -1,0 +1,53 @@
+graph TB
+    subgraph "Data Sources"
+        PS[("logs/agents/<br/>pipeline-*.state.json")]
+        TF[("tasks/features/<br/>feature directories")]
+        CFG[("didio.config.json")]
+    end
+
+    subgraph "India Analytics Agent"
+        VS["Velocity Scanner<br/>features/week rolling windows<br/>acceleration detection"]
+        BS["Bottleneck Scanner<br/>stage duration ranking<br/>median threshold flagging"]
+        TS["Trend Scanner<br/>cycle time regression<br/>throughput regression"]
+        FS["Forecast Scanner<br/>backlog vs velocity<br/>completion projection"]
+    end
+
+    subgraph "Outputs"
+        RPT["india-report-*.json<br/>logs/agents/"]
+        WRC["War Room Cards<br/>[India] prefix<br/>dedup by title"]
+        HR["Human Reports<br/>forecast / bottleneck"]
+    end
+
+    PS --> VS
+    PS --> BS
+    PS --> TS
+    PS --> FS
+    TF --> FS
+    CFG --> VS
+    CFG --> BS
+    CFG --> TS
+    CFG --> FS
+
+    VS --> RPT
+    BS --> RPT
+    TS --> RPT
+    FS --> RPT
+
+    VS --> WRC
+    BS --> WRC
+    FS --> WRC
+
+    VS --> HR
+    BS --> HR
+    FS --> HR
+
+    subgraph "Squad Orchestrator"
+        SQ["squad_scan_all"]
+        COR["Correlations<br/>velocity down + bottleneck = delivery risk"]
+    end
+
+    VS --> SQ
+    BS --> SQ
+    TS --> SQ
+    FS --> SQ
+    SQ --> COR

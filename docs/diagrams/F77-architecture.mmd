@@ -1,0 +1,56 @@
+graph TB
+    subgraph "Data Sources"
+        TESTS["tests/F*-*.sh<br/>TAP test files"]
+        LIB["lib/*.sh<br/>Source modules"]
+        BIN["bin/*<br/>CLI binaries"]
+        PIPELINE["logs/agents/pipeline-*.state.json<br/>Pipeline states"]
+        CONFIG["didio.config.json<br/>Gate thresholds"]
+    end
+
+    subgraph "Juliet Quality Intelligence"
+        COV["Coverage Scanner<br/>_juliet_scan_coverage"]
+        FLAKY["Flaky Scanner<br/>_juliet_scan_flaky"]
+        GATES["Gates Scanner<br/>_juliet_scan_gates"]
+        REG["Regression Scanner<br/>_juliet_scan_regression"]
+    end
+
+    subgraph "Outputs"
+        REPORT["logs/agents/juliet-report-*.json<br/>JSON report (max 50)"]
+        CARDS["logs/warroom/cards/<br/>War Room cards"]
+        CONSOLE["Console output<br/>Human-readable reports"]
+    end
+
+    subgraph "Integration"
+        SQUAD["Squad Orchestrator<br/>squad_scan_all"]
+        ALPHA["Black Hawk Alpha<br/>Strategic decisions"]
+    end
+
+    TESTS --> COV
+    LIB --> COV
+    BIN --> COV
+    PIPELINE --> FLAKY
+    PIPELINE --> GATES
+    CONFIG --> GATES
+    TESTS --> GATES
+    LIB --> GATES
+    PIPELINE --> REG
+    LIB --> REG
+    TESTS --> REG
+
+    COV --> REPORT
+    FLAKY --> REPORT
+    GATES --> REPORT
+    REG --> REPORT
+
+    COV --> CARDS
+    FLAKY --> CARDS
+    GATES --> CARDS
+    REG --> CARDS
+
+    COV --> CONSOLE
+    GATES --> CONSOLE
+    REG --> CONSOLE
+
+    REPORT --> SQUAD
+    CARDS --> ALPHA
+    SQUAD --> ALPHA

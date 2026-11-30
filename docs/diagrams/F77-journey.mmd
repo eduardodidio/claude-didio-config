@@ -1,0 +1,29 @@
+journey
+    title Juliet Quality Intelligence Journey
+    section Code Changes
+      Developer commits code: 5: Developer
+      Pipeline runs tests: 4: Pipeline
+      Pipeline state recorded: 4: Pipeline
+    section Coverage Analysis
+      Juliet scans test files: 5: Juliet
+      Maps tests to source modules: 4: Juliet
+      Identifies untested modules: 3: Juliet
+      Computes coverage ratio: 4: Juliet
+    section Flaky Detection
+      Scans multi-run pipeline states: 4: Juliet
+      Compares pass/fail results: 4: Juliet
+      Flags inconsistent tests: 3: Juliet
+    section Quality Gates
+      Reads gate thresholds from config: 5: Juliet
+      Checks coverage vs minimum: 4: Juliet
+      Checks flaky rate vs maximum: 4: Juliet
+      Checks cycle time vs limit: 4: Juliet
+      Reports pass/fail per gate: 3: Juliet
+    section Regression Prediction
+      Analyzes recent changes: 4: Juliet
+      Cross-references with test failures: 3: Juliet
+      Flags regression risks: 3: Juliet
+    section Alerting
+      Creates War Room cards: 4: Juliet, Alpha
+      Alpha reviews quality alerts: 5: Alpha
+      Team addresses quality gaps: 4: Developer

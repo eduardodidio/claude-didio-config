@@ -103,6 +103,16 @@
       "model": "sonnet",
       "fallback": "haiku",
       "effort": "medium"
+    },
+    "india": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
+    },
+    "juliet": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
     }
   },
   "models_economy": {
@@ -167,6 +177,14 @@
       "fallback": "haiku"
     },
     "hotel": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "india": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "juliet": {
       "model": "haiku",
       "fallback": "haiku"
     }
@@ -291,6 +309,35 @@
       "owasp_categories": ["A1", "A2", "A3", "A5", "A6", "A7", "A9", "A10"],
       "posture_weights": { "secrets": 30, "shell": 20, "owasp": 30, "deps": 20 },
       "remediation_enabled": true
+    },
+    "blackhawk_india": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 30,
+      "velocity_windows_days": [7, 14, 30],
+      "bottleneck_threshold_multiplier": 2.0,
+      "trend_min_datapoints": 5,
+      "forecast_sprint_days": 7
+    },
+    "blackhawk_juliet": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 30,
+      "gates": {
+        "min_coverage_pct": 70,
+        "max_flaky_pct": 5,
+        "max_cycle_time_minutes": 60,
+        "min_test_count": 100
+      },
+      "regression_lookback_features": 5
     }
   },
   "research": {

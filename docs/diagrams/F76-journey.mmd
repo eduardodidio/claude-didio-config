@@ -1,0 +1,30 @@
+graph LR
+    A["Pipelines Complete<br/>state.json updated"] --> B["India Scans<br/>didio india scan"]
+    B --> C{"Velocity<br/>Deceleration?"}
+    C -->|Yes| D["Warning Finding"]
+    C -->|No| E["Info Metrics"]
+
+    B --> F{"Bottleneck<br/>Detected?"}
+    F -->|Yes| G["Flag Stage<br/>>2x median"]
+    F -->|No| H["Stage Ranking"]
+
+    B --> I{"Trend<br/>Degrading?"}
+    I -->|Yes| J["Cycle Time Alert"]
+    I -->|No| K["Stable Trend"]
+
+    B --> L{"Forecast<br/>Backlog Growing?"}
+    L -->|Yes| M["Scope Creep Warning"]
+    L -->|No| N["Completion Date"]
+
+    D --> O["Create War Room Card<br/>[India] Velocity Deceleration"]
+    G --> P["Create War Room Card<br/>[India] Bottleneck Detected"]
+    M --> Q["Create War Room Card<br/>[India] Scope Creep Warning"]
+
+    O --> R["Alpha Reviews<br/>Triage Decision"]
+    P --> R
+    Q --> R
+
+    R --> S{"Action?"}
+    S -->|Promote| T["Feature Created<br/>Address Issue"]
+    S -->|Defer| U["Acknowledged<br/>Monitored"]
+    S -->|Dismiss| V["Card Archived"]
