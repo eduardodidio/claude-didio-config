@@ -843,6 +843,38 @@ at 50 with auto-pruning. Configure in `didio.config.json` under `rbac`. Wildcard
 permissions supported (`audit.*` matches `audit.scan`, `audit.report`, etc.).
 12 E2E tests.
 
+**F82 (Plugin SDK)** Custom agent creation API. Library (`lib/plugin-loader.sh`)
+with core functions: `plugin_discover` (scan `plugins/` for valid manifests),
+`plugin_load` (validate + source scanner.sh), `plugin_create` (scaffold from
+templates), `plugin_install` (copy external plugin), `plugin_remove`, `plugin_list`
+(table with name/version/status), `plugin_validate` (check manifest structure).
+Plugin manifest format (`plugin.json`) with name, version, description, scanners,
+commands, config_schema, enabled flag. Four scanners: Installed (report all plugins
+with version/status), Health (validate manifests + check scanner.sh syntax),
+Updates (placeholder for registry comparison), Conflicts (detect duplicate scanner
+or command names across plugins). Template files in `templates/plugin/` for
+scaffolding. CLI (`didio plugin`) with subcommands: create, install, remove, list,
+scan, validate. Configuration in `didio.config.json` under `plugins` (enabled, dir,
+auto_load, allow_network_install, max_plugins). Report writer and War Room card
+creator follow standard squad pattern. 12 E2E tests.
+
+**F83 (Agent Marketplace)** Shared plugin registry for discovering, publishing,
+installing, and rating plugins/agents across teams. Library (`lib/marketplace.sh`)
+with core functions: `mkt_publish` (register plugin from `plugin.json` manifest),
+`mkt_browse` (list plugins with version/rating/installs table), `mkt_search`
+(find by name, description, or tags), `mkt_install` (copy from registry source
+to local `plugins/` directory, increment install counter), `mkt_rate` (1-5 star
+rating with rolling average), `mkt_info` (detailed plugin metadata). Four
+scanners: Registry (total plugins, avg rating, most popular, recently published),
+Installed (compare local vs registry -- detect custom, available, and outdated
+plugins), Quality (check for README, tests, stable version, description),
+Adoption (install counts, rating distributions, flag low-rated below threshold).
+CLI (`didio marketplace` / `didio mkt`) with subcommands: browse, publish,
+install, rate, search, info, scan. Registry at `~/.didio/marketplace-registry.json`
+(shared across projects, created on first use). War Room cards with `[MKT]`
+prefix for scanner issues. Configure in `didio.config.json` under `marketplace`.
+12 E2E tests.
+
 ---
 
 ## Rate-limit recovery

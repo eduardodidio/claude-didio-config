@@ -1,0 +1,29 @@
+graph LR
+    A([Developer]) --> B{Action?}
+
+    B -->|Create Plugin| C["didio plugin create my-plugin"]
+    C --> D["Scaffold generated in plugins/my-plugin/"]
+    D --> E["Edit plugin.json, scanner.sh"]
+    E --> F["didio plugin validate my-plugin"]
+    F -->|Valid| G["Plugin ready"]
+    F -->|Invalid| E
+
+    B -->|Install External| H["didio plugin install /path/to/plugin"]
+    H --> I["Copies to plugins/ and validates"]
+    I --> G
+
+    B -->|List Plugins| J["didio plugin list"]
+    J --> K["Shows name, version, status"]
+
+    B -->|Scan Health| L["didio plugin scan"]
+    L --> M["Runs 4 scanners"]
+    M --> N["Writes report + creates War Room cards"]
+
+    B -->|Remove Plugin| O["didio plugin remove my-plugin"]
+    O --> P["Plugin directory removed"]
+
+    G --> Q["didio plugin scan"]
+    Q --> R{Health OK?}
+    R -->|Yes| S["All green"]
+    R -->|No| T["War Room card created"]
+    T --> U["Operator investigates"]

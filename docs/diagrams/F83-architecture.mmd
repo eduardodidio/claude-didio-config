@@ -1,0 +1,55 @@
+graph TD
+    subgraph CLI["CLI Layer"]
+        CMD["didio marketplace / mkt"]
+        CMD -->|browse| BROWSE["mkt_browse"]
+        CMD -->|publish| PUBLISH["mkt_publish"]
+        CMD -->|install| INSTALL["mkt_install"]
+        CMD -->|rate| RATE["mkt_rate"]
+        CMD -->|search| SEARCH["mkt_search"]
+        CMD -->|info| INFO["mkt_info"]
+        CMD -->|scan| SCAN["mkt_scan_all"]
+    end
+
+    subgraph Library["lib/marketplace.sh"]
+        BROWSE
+        PUBLISH
+        INSTALL
+        RATE
+        SEARCH
+        INFO
+        SCAN --> S1["_mkt_scan_registry"]
+        SCAN --> S2["_mkt_scan_installed"]
+        SCAN --> S3["_mkt_scan_quality"]
+        SCAN --> S4["_mkt_scan_adoption"]
+        SCAN --> REPORT["mkt_generate_report"]
+        SCAN --> CATALOG["mkt_generate_catalog"]
+    end
+
+    subgraph Storage["Storage Layer"]
+        REG["~/.didio/marketplace-registry.json<br/>(shared across projects)"]
+        LOCAL["plugins/<name>/<br/>(project-local installs)"]
+        CARDS["logs/warroom/cards/<br/>(War Room integration)"]
+        REPORTS["logs/agents/<br/>(scan reports)"]
+    end
+
+    PUBLISH -->|write| REG
+    BROWSE -->|read| REG
+    SEARCH -->|read| REG
+    INFO -->|read| REG
+    RATE -->|read+write| REG
+    INSTALL -->|read| REG
+    INSTALL -->|copy| LOCAL
+    INSTALL -->|increment count| REG
+    S1 -->|read| REG
+    S2 -->|read| REG
+    S2 -->|compare| LOCAL
+    S3 -->|read| REG
+    S4 -->|read| REG
+    REPORT -->|write| REPORTS
+    SCAN -.->|create cards| CARDS
+
+    subgraph Config["Configuration"]
+        CFG["didio.config.json<br/>marketplace.enabled<br/>marketplace.registry_path<br/>marketplace.min_quality_score<br/>marketplace.allow_publish"]
+    end
+
+    CMD -.->|read config| CFG

@@ -1,0 +1,10 @@
+{
+  "name": "{{PLUGIN_NAME}}",
+  "version": "1.0.0",
+  "description": "TODO: describe what {{PLUGIN_NAME}} does",
+  "author": "",
+  "scanners": [],
+  "commands": [],
+  "config_schema": {},
+  "enabled": true
+}

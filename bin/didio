@@ -324,9 +324,51 @@ else:
         echo "didio rbac: unknown subcommand '$RB_SUB'. Try 'didio rbac help'." >&2
         exit 1 ;;
     esac ;;
+  plugin)
+    shift
+    PG_SUB="${1:-list}"; [[ $# -gt 0 ]] && shift
+    case "$PG_SUB" in
+      create|install|remove|list|scan|validate)  exec "$DIDIO_HOME/bin/didio-plugin.sh" "$PG_SUB" "$@" ;;
+      help)
+        echo "Usage: didio plugin <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  create     Scaffold a new plugin"
+        echo "  install    Install plugin from path"
+        echo "  remove     Remove an installed plugin"
+        echo "  list       List installed plugins"
+        echo "  scan       Scan plugin health"
+        echo "  validate   Validate a plugin manifest"
+        ;;
+      *)
+        echo "didio plugin: unknown subcommand '$PG_SUB'. Try 'didio plugin help'." >&2
+        exit 1 ;;
+    esac ;;
   cicd)
     exec "$DIDIO_HOME/bin/didio-cicd.sh" "$@"
     ;;
+  marketplace|mkt)
+    MK_SUB="${1:-browse}"; [[ $# -gt 0 ]] && shift
+    case "$MK_SUB" in
+      browse|publish|install|rate|search|info|scan)  exec "$DIDIO_HOME/bin/didio-marketplace.sh" "$MK_SUB" "$@" ;;
+      help|--help|-h)
+        echo "Usage: didio marketplace <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  browse     List available plugins"
+        echo "  publish    Publish plugin to marketplace"
+        echo "  install    Install plugin from marketplace"
+        echo "  rate       Rate a plugin (1-5)"
+        echo "  search     Search plugins"
+        echo "  info       Show plugin details"
+        echo "  scan       Scan marketplace health"
+        echo ""
+        echo "Alias: didio mkt"
+        ;;
+      *)
+        echo "didio marketplace: unknown subcommand '$MK_SUB'. Try 'didio mkt help'." >&2
+        exit 1 ;;
+    esac ;;
   delta)
     DL_SUB="${1:-scan}"
     shift || true
@@ -971,6 +1013,19 @@ Usage:
       SLA is OFF by default (sla.enabled=false).
       Options: --dry-run, --json.
 
+  didio plugin create <name>
+  didio plugin install <path>
+  didio plugin remove <name>
+  didio plugin list [--json]
+  didio plugin scan [--dry-run]
+  didio plugin validate <name>
+      Plugin SDK for custom agent creation (F82). Create, install, remove,
+      and manage custom plugins under the plugins/ directory. Each plugin
+      contains a plugin.json manifest, optional scanner.sh, and README.md.
+      Scan runs health checks on all installed plugins. Validate checks
+      a single plugin's manifest structure.
+      Configure in didio.config.json under "plugins".
+
   didio cicd status
   didio cicd generate [--feature FXX]
   didio cicd results <FXX>
@@ -980,6 +1035,24 @@ Usage:
       run didio pipelines on PRs, trigger Jenkins builds, and post pipeline
       results as PR comments. Configure in didio.config.json under "cicd".
       Requires gh CLI for PR comments, curl for Jenkins triggers.
+
+  didio marketplace browse [--tag TAG]
+  didio marketplace publish <dir>
+  didio marketplace install <name>
+  didio marketplace rate <name> <1-5>
+  didio marketplace search <query>
+  didio marketplace info <name>
+  didio marketplace scan [--dry-run]
+      Agent Marketplace (F83). Shared plugin registry for discovering,
+      publishing, installing, and rating plugins/agents across teams.
+      Registry at ~/.didio/marketplace-registry.json (shared across projects).
+      Browse lists all plugins. Publish registers a plugin from its plugin.json.
+      Install copies plugin to local plugins/ directory. Rate adds a 1-5 star
+      rating. Search finds plugins by name, description, or tags. Info shows
+      detailed plugin metadata. Scan runs 4 health scanners (registry stats,
+      installed comparison, quality signals, adoption metrics).
+      Configure in didio.config.json under "marketplace".
+      Alias: didio mkt
 
   didio pool scan [OPTIONS]
   didio pool status

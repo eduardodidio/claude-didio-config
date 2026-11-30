@@ -533,6 +533,13 @@
     "terminal_theme": "dark",
     "typing_speed_ms": 50
   },
+  "plugins": {
+    "enabled": false,
+    "dir": "plugins",
+    "auto_load": true,
+    "allow_network_install": false,
+    "max_plugins": 20
+  },
   "audit": {
     "enabled": true,
     "trail_file": "logs/audit/audit-trail.jsonl",
@@ -621,5 +628,12 @@
       "notify_on": ["failed_pipeline", "escalation", "low_confidence"],
       "poll_interval_seconds": 30
     }
+  },
+  "marketplace": {
+    "enabled": false,
+    "registry_path": "~/.didio/marketplace-registry.json",
+    "auto_update_registry": false,
+    "min_quality_score": 3.0,
+    "allow_publish": true
   }
 }

@@ -1,0 +1,36 @@
+graph LR
+    subgraph Publisher["Plugin Publisher"]
+        A1["Create plugin directory<br/>with plugin.json"] --> A2["didio mkt publish ./my-plugin"]
+        A2 --> A3{"plugin.json<br/>valid?"}
+        A3 -->|yes| A4["Plugin registered in<br/>marketplace registry"]
+        A3 -->|no| A5["ERROR: plugin.json<br/>not found or invalid"]
+    end
+
+    subgraph Consumer["Plugin Consumer"]
+        B1["didio mkt browse"] --> B2["See list of<br/>available plugins"]
+        B2 --> B3["didio mkt search 'security'"]
+        B3 --> B4["Find matching plugins"]
+        B4 --> B5["didio mkt info my-plugin"]
+        B5 --> B6["Review details<br/>and ratings"]
+        B6 --> B7["didio mkt install my-plugin"]
+        B7 --> B8["Plugin copied to<br/>plugins/my-plugin/"]
+        B8 --> B9["didio mkt rate my-plugin 5"]
+        B9 --> B10["Rating recorded,<br/>avg updated"]
+    end
+
+    subgraph Admin["Marketplace Admin"]
+        C1["didio mkt scan"] --> C2["Run 4 scanners"]
+        C2 --> C3["Registry stats"]
+        C2 --> C4["Installed comparison"]
+        C2 --> C5["Quality signals"]
+        C2 --> C6["Adoption metrics"]
+        C3 --> C7["Generate report"]
+        C4 --> C7
+        C5 --> C7
+        C6 --> C7
+        C7 --> C8{"Issues<br/>detected?"}
+        C8 -->|yes| C9["Create War Room card"]
+        C8 -->|no| C10["All clear"]
+    end
+
+    A4 -.-> B1

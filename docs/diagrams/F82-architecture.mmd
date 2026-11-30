@@ -1,0 +1,88 @@
+graph TB
+    subgraph CLI["didio CLI"]
+        PL_CMD["didio plugin"]
+        PL_CREATE["plugin create"]
+        PL_INSTALL["plugin install"]
+        PL_REMOVE["plugin remove"]
+        PL_LIST["plugin list"]
+        PL_SCAN["plugin scan"]
+        PL_VALIDATE["plugin validate"]
+    end
+
+    subgraph Loader["lib/plugin-loader.sh"]
+        DISCOVER["plugin_discover"]
+        LOAD["plugin_load"]
+        LOAD_ALL["plugin_load_all"]
+        CREATE["plugin_create"]
+        INSTALL["plugin_install"]
+        REMOVE["plugin_remove"]
+        VALIDATE["plugin_validate"]
+        LIST["plugin_list"]
+        SCAN_INST["_plugin_scan_installed"]
+        SCAN_HEALTH["_plugin_scan_health"]
+        SCAN_UPDATES["_plugin_scan_updates"]
+        SCAN_CONFLICTS["_plugin_scan_conflicts"]
+        REPORT["_plugin_write_report"]
+        CARDS["_plugin_create_cards"]
+    end
+
+    subgraph Templates["templates/plugin/"]
+        TPL_JSON["plugin.json"]
+        TPL_SCANNER["scanner.sh"]
+        TPL_README["README.md"]
+    end
+
+    subgraph PluginDir["plugins/"]
+        P1["plugin-a/"]
+        P2["plugin-b/"]
+        P1_MANIFEST["plugin.json"]
+        P1_SCANNER["scanner.sh"]
+        P1_README["README.md"]
+    end
+
+    subgraph Config["didio.config.json"]
+        PLUGINS_CFG["plugins: { enabled, dir, auto_load, max_plugins }"]
+    end
+
+    subgraph Output["Output"]
+        WAR_CARDS["War Room Cards"]
+        REPORT_FILE["plugin-report-*.json"]
+    end
+
+    PL_CMD --> PL_CREATE
+    PL_CMD --> PL_INSTALL
+    PL_CMD --> PL_REMOVE
+    PL_CMD --> PL_LIST
+    PL_CMD --> PL_SCAN
+    PL_CMD --> PL_VALIDATE
+
+    PL_CREATE --> CREATE
+    PL_INSTALL --> INSTALL
+    PL_REMOVE --> REMOVE
+    PL_LIST --> LIST
+    PL_SCAN --> SCAN_INST
+    PL_SCAN --> SCAN_HEALTH
+    PL_SCAN --> SCAN_UPDATES
+    PL_SCAN --> SCAN_CONFLICTS
+    PL_VALIDATE --> VALIDATE
+
+    CREATE --> TPL_JSON
+    CREATE --> TPL_SCANNER
+    CREATE --> TPL_README
+    CREATE --> PluginDir
+
+    DISCOVER --> PluginDir
+    LOAD --> P1_MANIFEST
+    LOAD --> P1_SCANNER
+    VALIDATE --> P1_MANIFEST
+
+    SCAN_INST --> REPORT
+    SCAN_HEALTH --> REPORT
+    SCAN_UPDATES --> REPORT
+    SCAN_CONFLICTS --> REPORT
+    REPORT --> REPORT_FILE
+    REPORT --> CARDS
+    CARDS --> WAR_CARDS
+
+    PLUGINS_CFG --> DISCOVER
+    PLUGINS_CFG --> CREATE
