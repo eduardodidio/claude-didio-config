@@ -1,0 +1,62 @@
+graph TB
+    subgraph "November Intelligence Agent"
+        NOV[November Agent<br/>Cross-Project Learning]
+        SCAN[Scanner Engine]
+        EXPORT[Export Module]
+        SEED[Seed Module]
+    end
+
+    subgraph "Scanners"
+        SP[Scan Patterns<br/>Recurring issues across projects]
+        SE[Scan Effectiveness<br/>Correlate learnings with outcomes]
+        SG[Scan Gaps<br/>Missing learnings from global]
+        SS[Scan Seed<br/>Generate seed data]
+    end
+
+    subgraph "Data Sources"
+        MESH[(Mesh Registry<br/>~/.didio/mesh-registry.json)]
+        LOCAL[(Local Learnings<br/>memory/agent-learnings/*.md)]
+        GLOBAL[(Global Store<br/>~/.didio/global-learnings/)]
+        PIPE[(Pipeline States<br/>logs/agents/pipeline-*.state.json)]
+    end
+
+    subgraph "Outputs"
+        REPORT[JSON Report<br/>logs/agents/november-report-*.json]
+        PATTERNS[Human-Readable<br/>Pattern Report]
+        SEEDED[Seeded Learnings<br/>target/memory/agent-learnings/]
+    end
+
+    subgraph "CLI"
+        LEARN[didio learn]
+        NOVCLI[didio november]
+    end
+
+    NOV --> SCAN
+    NOV --> EXPORT
+    NOV --> SEED
+
+    SCAN --> SP
+    SCAN --> SE
+    SCAN --> SG
+    SCAN --> SS
+
+    SP --> MESH
+    SP --> LOCAL
+    SE --> LOCAL
+    SE --> PIPE
+    SG --> GLOBAL
+    SG --> LOCAL
+    SS --> GLOBAL
+
+    SCAN --> REPORT
+    SP --> PATTERNS
+    EXPORT --> GLOBAL
+    SEED --> SEEDED
+
+    LEARN --> NOV
+    NOVCLI --> NOV
+
+    style NOV fill:#4a9eff,color:#fff
+    style GLOBAL fill:#ffa04a,color:#fff
+    style MESH fill:#ffa04a,color:#fff
+    style REPORT fill:#4aff9e,color:#000

@@ -128,6 +128,11 @@
       "model": "sonnet",
       "fallback": "haiku",
       "effort": "medium"
+    },
+    "november": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
     }
   },
   "models_economy": {
@@ -212,6 +217,10 @@
       "fallback": "haiku"
     },
     "mike": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "november": {
       "model": "haiku",
       "fallback": "haiku"
     }
@@ -394,6 +403,15 @@
       ],
       "can_raise_cards": true,
       "monitoring_interval_minutes": 30
+    },
+    "blackhawk_november": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 60
     }
   },
   "research": {
@@ -740,6 +758,11 @@
     "confidence_threshold": 0.6,
     "log_interactions": true
   },
+  "workflows": {
+    "enabled": true,
+    "custom_templates_dir": "",
+    "default_workflow": "feature"
+  },
   "cost_optimizer": {
     "enabled": false,
     "complexity_threshold_opus": 150,
@@ -750,5 +773,11 @@
       "sonnet": 0.003,
       "haiku": 0.00025
     }
+  },
+  "cross_learning": {
+    "enabled": false,
+    "global_store_path": "~/.didio/global-learnings",
+    "min_projects_for_patterns": 2,
+    "auto_seed_on_sync": false
   }
 }

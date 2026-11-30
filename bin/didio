@@ -800,6 +800,54 @@ else:
         echo "didio cost: unknown subcommand '$CS_SUB'. Try 'didio cost help'." >&2
         exit 1 ;;
     esac ;;
+  workflow)
+    WF_SUB="${1:-list}"; [[ $# -gt 0 ]] && shift
+    case "$WF_SUB" in
+      list|describe|use|scan)  exec "$DIDIO_HOME/bin/didio-workflow.sh" "$WF_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio workflow <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  list        List available workflow templates"
+        echo "  describe    Describe a workflow template"
+        echo "  use         Apply template to a feature"
+        echo "  scan        Scan workflow usage and stats"
+        ;;
+      *)
+        echo "didio workflow: unknown subcommand '$WF_SUB'. Try 'didio workflow help'." >&2
+        exit 1 ;;
+    esac ;;
+  learn)
+    LN_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$LN_SUB" in
+      scan|patterns|seed|export)  exec "$DIDIO_HOME/bin/didio-november-learn.sh" "$LN_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio learn <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan       Run cross-project learning scanners (default)"
+        echo "  patterns   Show detected cross-project patterns"
+        echo "  seed       Seed learnings into a project"
+        echo "  export     Export learnings to global store"
+        ;;
+      *)
+        echo "didio learn: unknown subcommand '$LN_SUB'. Try 'didio learn help'." >&2
+        exit 1 ;;
+    esac ;;
+  november)
+    NV_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$NV_SUB" in
+      scan)  exec "$DIDIO_HOME/bin/didio-november-learn.sh" "scan" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio november <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan   Run November learning scanner (default)"
+        ;;
+      *)
+        echo "didio november: unknown subcommand '$NV_SUB'. Try 'didio november help'." >&2
+        exit 1 ;;
+    esac ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"

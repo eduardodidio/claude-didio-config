@@ -1,0 +1,40 @@
+graph LR
+    subgraph "Export Flow"
+        E1[Operator runs<br/>didio learn export] --> E2[Scan local<br/>agent-learnings]
+        E2 --> E3[Deduplicate against<br/>global store]
+        E3 --> E4[Append new entries<br/>with project annotation]
+        E4 --> E5[Global store updated<br/>~/.didio/global-learnings/]
+    end
+
+    subgraph "Scan Flow"
+        S1[Operator runs<br/>didio learn scan] --> S2[Load mesh registry<br/>for project paths]
+        S2 --> S3[Scan Patterns:<br/>find recurring items]
+        S3 --> S4[Scan Effectiveness:<br/>correlate with outcomes]
+        S4 --> S5[Scan Gaps:<br/>compare local vs global]
+        S5 --> S6[Scan Seed:<br/>check available seeds]
+        S6 --> S7[Write JSON report]
+        S7 --> S8[Display summary]
+    end
+
+    subgraph "Seed Flow"
+        D1[Operator runs<br/>didio learn seed path] --> D2[Read global store<br/>learnings per role]
+        D2 --> D3[Deduplicate against<br/>target project]
+        D3 --> D4[Write new entries<br/>to target learnings]
+        D4 --> D5[Target project<br/>pre-seeded]
+    end
+
+    subgraph "Patterns Flow"
+        P1[Operator runs<br/>didio learn patterns] --> P2[Scan all projects<br/>via mesh registry]
+        P2 --> P3[Extract keywords<br/>frequency analysis]
+        P3 --> P4[Filter by min_projects<br/>threshold]
+        P4 --> P5[Display ranked<br/>pattern report]
+    end
+
+    style E1 fill:#4a9eff,color:#fff
+    style S1 fill:#4a9eff,color:#fff
+    style D1 fill:#4a9eff,color:#fff
+    style P1 fill:#4a9eff,color:#fff
+    style E5 fill:#4aff9e,color:#000
+    style S8 fill:#4aff9e,color:#000
+    style D5 fill:#4aff9e,color:#000
+    style P5 fill:#4aff9e,color:#000

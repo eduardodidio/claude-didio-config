@@ -1,0 +1,48 @@
+graph TD
+    subgraph "Workflow Template Registry"
+        WFT[lib/workflow-templates.sh]
+        CLI[bin/didio-workflow.sh]
+        DIDIO[bin/didio]
+    end
+
+    subgraph "Template Files"
+        FW[feature-workflow.md]
+        BW[bugfix-workflow.md]
+        RW[refactor-workflow.md]
+        MW[migration-workflow.md]
+        HW[hotfix-workflow.md]
+        SW[spike-workflow.md]
+    end
+
+    subgraph "Pipeline Integration"
+        MANIFEST[Task Manifest<br/>tasks/features/FXX/FXX-README.md]
+        PIPELINE[Pipeline Runner<br/>didio run-pipeline]
+        CONFIG[didio.config.json<br/>workflows section]
+    end
+
+    DIDIO -->|"didio workflow"| CLI
+    CLI -->|"source"| WFT
+    WFT -->|"reads"| FW
+    WFT -->|"reads"| BW
+    WFT -->|"reads"| RW
+    WFT -->|"reads"| MW
+    WFT -->|"reads"| HW
+    WFT -->|"reads"| SW
+    WFT -->|"workflow_apply"| MANIFEST
+    MANIFEST -->|"configures stages"| PIPELINE
+    CONFIG -->|"default_workflow"| WFT
+
+    subgraph "Scanners"
+        ST[_wft_scan_templates]
+        SU[_wft_scan_usage]
+        SR[_wft_scan_success_rates]
+    end
+
+    WFT --> ST
+    WFT --> SU
+    WFT --> SR
+
+    style WFT fill:#4a9eff,color:#fff
+    style CLI fill:#4a9eff,color:#fff
+    style MANIFEST fill:#2ecc71,color:#fff
+    style PIPELINE fill:#2ecc71,color:#fff

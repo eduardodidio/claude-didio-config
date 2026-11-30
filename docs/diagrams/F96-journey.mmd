@@ -1,0 +1,48 @@
+graph LR
+    START((Start)) --> CHOOSE{Choose Workflow}
+
+    CHOOSE -->|"New feature"| FEATURE[didio workflow use feature FXX]
+    CHOOSE -->|"Bug report"| BUGFIX[didio workflow use bugfix FXX]
+    CHOOSE -->|"Code cleanup"| REFACTOR[didio workflow use refactor FXX]
+    CHOOSE -->|"Schema/API change"| MIGRATION[didio workflow use migration FXX]
+    CHOOSE -->|"Production fire"| HOTFIX[didio workflow use hotfix FXX]
+    CHOOSE -->|"Research needed"| SPIKE[didio workflow use spike FXX]
+
+    FEATURE --> MANIFEST[Task Manifest Created]
+    BUGFIX --> MANIFEST
+    REFACTOR --> MANIFEST
+    MIGRATION --> MANIFEST
+    HOTFIX --> MANIFEST
+    SPIKE --> MANIFEST
+
+    MANIFEST --> PIPELINE[Pipeline Runs<br/>with configured stages]
+
+    subgraph "Feature Pipeline"
+        F_ARCH[Architect] --> F_DEV[Developer] --> F_TL[TechLead] --> F_QA[QA]
+    end
+
+    subgraph "Bugfix Pipeline"
+        B_DEV[Developer] --> B_QA[QA]
+    end
+
+    subgraph "Hotfix Pipeline"
+        H_DEV[Developer] --> H_QA[QA fast-track]
+    end
+
+    subgraph "Spike Pipeline"
+        S_ARCH[Architect only<br/>produces ADR]
+    end
+
+    PIPELINE --> DONE((Done))
+
+    subgraph "Discovery"
+        LIST[didio workflow list] --> DESC[didio workflow describe name]
+        SCAN[didio workflow scan] --> STATS[Usage + Success Rates]
+    end
+
+    style HOTFIX fill:#e74c3c,color:#fff
+    style SPIKE fill:#9b59b6,color:#fff
+    style BUGFIX fill:#f39c12,color:#fff
+    style FEATURE fill:#2ecc71,color:#fff
+    style MIGRATION fill:#3498db,color:#fff
+    style REFACTOR fill:#1abc9c,color:#fff
