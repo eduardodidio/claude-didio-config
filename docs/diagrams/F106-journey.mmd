@@ -1,0 +1,26 @@
+%% F106 — Cost & Approvals View — User Journey
+graph LR
+    A([User opens Dashboard]) --> B{Select View}
+
+    B -->|Cost tab| C[Load Cost Report]
+    C --> D{Report exists?}
+    D -->|No| E[Show empty state\nwith didio cost scan hint]
+    D -->|Yes| F[Show summary cards]
+    F --> G[Show token usage bars by role]
+    G --> H[Show savings potential]
+    H --> I[Show recommendations]
+    I --> J[User clicks Accept on recommendation]
+
+    B -->|Approvals tab| K[Load Approval Chains]
+    K --> L{Chains exist?}
+    L -->|No| M[Show empty state\nwith didio approval create hint]
+    L -->|Yes| N[Show active chains at top]
+    N --> O[Show step-flow dots]
+    O --> P{Pending step?}
+    P -->|Yes| Q[Show Approve/Reject buttons]
+    Q --> R[User clicks Approve]
+    R --> S["POST /api/approvals/advance"]
+    S --> T[Refresh chain view]
+    Q --> U[User clicks Reject]
+    U --> S
+    P -->|No| V[Show completed/rejected state]

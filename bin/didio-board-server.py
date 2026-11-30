@@ -160,6 +160,92 @@ def _update_alert(alert_id, updates):
         return None, str(e)
 
 
+def get_health_data():
+    """Compute health score from config + state files."""
+    config_path = PROJECT_ROOT / "didio.config.json"
+    config = {}
+    if config_path.is_file():
+        try:
+            with open(config_path, "r", encoding="utf-8") as f:
+                config = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    subsystems = []
+
+    # Check pipelines
+    pipelines = get_pipelines_data()
+    failed = pipelines["counts"].get("failed", 0)
+    total = sum(pipelines["counts"].values())
+    p_status = "critical" if failed > 2 else "warning" if failed > 0 else "ok"
+    subsystems.append({"name": "Pipelines", "status": p_status, "detail": f"{total} total, {failed} failed"})
+
+    # Check agents (meta_agents enabled count)
+    meta = config.get("meta_agents", {})
+    enabled = sum(1 for v in meta.values() if isinstance(v, dict) and v.get("enabled"))
+    subsystems.append({"name": "Agents", "status": "ok" if enabled > 5 else "warning", "detail": f"{enabled} enabled"})
+
+    # Check integrations
+    integ = config.get("integrations", {})
+    enabled_int = sum(1 for v in integ.values() if isinstance(v, dict) and v.get("enabled"))
+    subsystems.append({"name": "Integrations", "status": "ok", "detail": f"{enabled_int} enabled"})
+
+    # Check subsystems (audit, sla, healing, telemetry, plugins)
+    checks = ["audit", "sla", "auto_healing", "telemetry", "plugins"]
+    enabled_sub = sum(1 for c in checks if config.get(c, {}).get("enabled"))
+    subsystems.append({"name": "Subsystems", "status": "ok" if enabled_sub >= 3 else "warning", "detail": f"{enabled_sub}/{len(checks)} enabled"})
+
+    # Check config validity
+    has_models = "models" in config
+    has_providers = "providers" in config
+    subsystems.append({"name": "Config", "status": "ok" if has_models and has_providers else "critical", "detail": "valid" if has_models else "missing models"})
+
+    # Compute score (0-100)
+    score_map = {"ok": 100, "warning": 60, "critical": 20}
+    weights = [25, 20, 15, 20, 20]  # pipelines, agents, integrations, subsystems, config
+    total_w = sum(weights)
+    score = sum(score_map.get(s["status"], 50) * w for s, w in zip(subsystems, weights)) // total_w
+    grade = "A" if score >= 90 else "B" if score >= 80 else "C" if score >= 70 else "D" if score >= 50 else "F"
+    overall = "ok" if score >= 70 else "warning" if score >= 40 else "critical"
+
+    return {"score": score, "grade": grade, "status": overall, "subsystems": subsystems}
+
+
+def get_squad_full():
+    """Return all 15 NATO agents with latest report data."""
+    agents_dir = PROJECT_ROOT / "logs" / "agents"
+    config_path = PROJECT_ROOT / "didio.config.json"
+    config = {}
+    if config_path.is_file():
+        try:
+            with open(config_path, "r", encoding="utf-8") as f:
+                config = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    meta = config.get("meta_agents", {})
+    agent_names = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf",
+                   "hotel", "india", "juliet", "kilo", "lima", "mike", "november", "oscar"]
+    agents = []
+    for name in agent_names:
+        cfg_key = f"blackhawk_{name}"
+        enabled = meta.get(cfg_key, {}).get("enabled", False) if cfg_key in meta else (name == "alpha")
+        # Find latest report
+        reports = sorted(agents_dir.glob(f"{name}-report-*.json"), reverse=True) if agents_dir.is_dir() else []
+        last_scan = None
+        findings = 0
+        if reports:
+            try:
+                with open(reports[0], "r", encoding="utf-8") as f:
+                    rpt = json.load(f)
+                last_scan = rpt.get("timestamp")
+                findings = rpt.get("summary", {}).get("total_findings", 0)
+            except (json.JSONDecodeError, OSError):
+                pass
+        agents.append({"name": name, "enabled": enabled, "last_scan": last_scan, "findings": findings})
+    return {"agents": agents}
+
+
 class BoardHandler(BaseHTTPRequestHandler):
     """HTTP request handler for the board server."""
 
@@ -256,6 +342,10 @@ class BoardHandler(BaseHTTPRequestHandler):
                 "charlie": charlie[-1] if charlie else None,
                 "delta": delta[-1] if delta else None,
             })
+        elif path == "/api/health":
+            self.send_json(get_health_data())
+        elif path == "/api/squad/full":
+            self.send_json(get_squad_full())
         elif path.startswith("/api/pipelines/detail/"):
             feature_id = path.split("/")[-1]
             state_file = PROJECT_ROOT / "logs" / "agents" / f"pipeline-{feature_id}.state.json"
@@ -375,6 +465,37 @@ class BoardHandler(BaseHTTPRequestHandler):
             else:
                 self.send_json({"trends": None, "message": "no analytics data"})
 
+        # ==================== COST & APPROVALS (F106) ====================
+        elif path == "/api/cost/report":
+            agents_dir = PROJECT_ROOT / "logs" / "agents"
+            reports = sorted(agents_dir.glob("mike-report-*.json"), reverse=True) if agents_dir.is_dir() else []
+            if reports:
+                try:
+                    with open(reports[0], "r", encoding="utf-8") as f:
+                        self.send_json(json.load(f))
+                except (json.JSONDecodeError, OSError):
+                    self.send_json({"error": "cost report unreadable", "scanners": {}}, 500)
+            else:
+                self.send_json({"error": "no cost reports available", "scanners": {}})
+
+        elif path == "/api/cost/history":
+            agents_dir = PROJECT_ROOT / "logs" / "agents"
+            reports = sorted(agents_dir.glob("mike-report-*.json"))[-20:] if agents_dir.is_dir() else []
+            history = []
+            for r in reports:
+                try:
+                    with open(r, "r", encoding="utf-8") as f:
+                        history.append(json.load(f))
+                except (json.JSONDecodeError, OSError):
+                    pass
+            self.send_json({"history": history, "total": len(history)})
+
+        elif path == "/api/approvals":
+            approvals_dir = PROJECT_ROOT / "logs" / "approvals"
+            chains = read_json_files(approvals_dir / "AC-*.json") if approvals_dir.is_dir() else []
+            active = [c for c in chains if c.get("status") == "active"]
+            self.send_json({"chains": chains, "active_count": len(active)})
+
         else:
             self.send_error(404, f"Not found: {path}")
 
@@ -492,6 +613,65 @@ class BoardHandler(BaseHTTPRequestHandler):
             # Execute a didio command suggestion
             action = payload.get("action")
             self.send_json({"ok": True, "action": action, "note": "queued for review"})
+
+        # ==================== APPROVALS ADVANCE (F106) ====================
+        elif path == "/api/approvals/advance":
+            chain_id = payload.get("chain_id")
+            decision = payload.get("decision")  # "approve" or "reject"
+            approver = payload.get("approver", "operator")
+
+            if not chain_id or not decision:
+                self.send_json({"error": "chain_id and decision required"}, 400)
+                return
+
+            approvals_dir = PROJECT_ROOT / "logs" / "approvals"
+            chain_file = approvals_dir / f"{chain_id}.json"
+            if not chain_file.is_file():
+                self.send_json({"error": f"chain {chain_id} not found"}, 404)
+                return
+
+            try:
+                with open(chain_file, "r", encoding="utf-8") as f:
+                    chain = json.load(f)
+            except (json.JSONDecodeError, OSError) as e:
+                self.send_json({"error": str(e)}, 500)
+                return
+
+            # Find current pending step
+            steps = chain.get("steps", [])
+            current = None
+            for step in steps:
+                if step.get("status") == "pending":
+                    current = step
+                    break
+
+            if not current:
+                self.send_json({"error": "no pending step"}, 400)
+                return
+
+            current["status"] = "approved" if decision == "approve" else "rejected"
+            current["approver"] = approver
+            current["decided_at"] = _now_iso()
+
+            if decision == "reject":
+                chain["status"] = "rejected"
+            elif all(s.get("status") == "approved" for s in steps):
+                chain["status"] = "completed"
+            else:
+                # Advance next step to pending
+                for step in steps:
+                    if step.get("status") == "waiting":
+                        step["status"] = "pending"
+                        break
+
+            try:
+                with open(chain_file, "w", encoding="utf-8") as f:
+                    json.dump(chain, f, indent=2)
+            except OSError as e:
+                self.send_json({"error": str(e)}, 500)
+                return
+
+            self.send_json({"ok": True, "chain": chain})
 
         elif path.startswith("/api/scheduler/approve"):
             # POST /api/scheduler/approve/<FXX> or /api/scheduler/approve-all

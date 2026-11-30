@@ -1,0 +1,53 @@
+%% F105 — Health & Squad View Architecture
+%% Data flow: config + state files -> server APIs -> dashboard views
+
+graph TB
+    subgraph Data Sources
+        CONFIG[didio.config.json]
+        PIPELINES[pipeline-*.state.json]
+        REPORTS[agent-report-*.json]
+    end
+
+    subgraph Server ["didio-board-server.py"]
+        HEALTH_API["GET /api/health"]
+        SQUAD_API["GET /api/squad/full"]
+        GET_HEALTH["get_health_data()"]
+        GET_SQUAD["get_squad_full()"]
+    end
+
+    subgraph Dashboard ["dashboard.html"]
+        HEALTH_VIEW["Health View<br/>Score gauge + subsystem cards"]
+        SQUAD_VIEW["Squad View<br/>15-agent NATO grid"]
+        ROUTER["switchView() router"]
+        TIMER["10s auto-refresh"]
+    end
+
+    CONFIG --> GET_HEALTH
+    CONFIG --> GET_SQUAD
+    PIPELINES --> GET_HEALTH
+    REPORTS --> GET_SQUAD
+
+    GET_HEALTH --> HEALTH_API
+    GET_SQUAD --> SQUAD_API
+
+    HEALTH_API -->|fetch JSON| HEALTH_VIEW
+    SQUAD_API -->|fetch JSON| SQUAD_VIEW
+
+    ROUTER --> HEALTH_VIEW
+    ROUTER --> SQUAD_VIEW
+    TIMER --> HEALTH_API
+    TIMER --> SQUAD_API
+
+    subgraph Health Score Computation
+        H1["Pipelines (25%)"]
+        H2["Agents (20%)"]
+        H3["Integrations (15%)"]
+        H4["Subsystems (20%)"]
+        H5["Config (20%)"]
+    end
+
+    GET_HEALTH --> H1
+    GET_HEALTH --> H2
+    GET_HEALTH --> H3
+    GET_HEALTH --> H4
+    GET_HEALTH --> H5

@@ -1,0 +1,28 @@
+%% F106 — Cost & Approvals View — Architecture
+graph TB
+    subgraph Dashboard["dashboard.html"]
+        CV[Cost View]
+        AV[Approvals View]
+    end
+
+    subgraph Server["didio-board-server.py"]
+        CR["GET /api/cost/report"]
+        CH["GET /api/cost/history"]
+        AL["GET /api/approvals"]
+        AA["POST /api/approvals/advance"]
+    end
+
+    subgraph Storage["Filesystem"]
+        MR["logs/agents/mike-report-*.json"]
+        AC["logs/approvals/AC-*.json"]
+    end
+
+    CV -->|fetch| CR
+    CV -->|fetch| CH
+    AV -->|fetch| AL
+    AV -->|approve/reject| AA
+
+    CR -->|glob + read latest| MR
+    CH -->|glob + read all| MR
+    AL -->|glob + read| AC
+    AA -->|read + update + write| AC

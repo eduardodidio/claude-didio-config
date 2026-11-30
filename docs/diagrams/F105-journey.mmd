@@ -1,0 +1,22 @@
+%% F105 — Health & Squad View User Journey
+
+graph LR
+    START([User opens dashboard]) --> NAV{Click nav tab}
+
+    NAV -->|Health| HEALTH_TAB[Health tab activates]
+    HEALTH_TAB --> FETCH_H[Fetch /api/health]
+    FETCH_H --> RENDER_H[Render score gauge<br/>0-100 with grade]
+    RENDER_H --> SUBSYS[Show 5 subsystem cards<br/>with status dots]
+    SUBSYS --> REFRESH_H[Auto-refresh 10s]
+    REFRESH_H --> FETCH_H
+
+    NAV -->|Squad| SQUAD_TAB[Squad tab activates]
+    SQUAD_TAB --> FETCH_S[Fetch /api/squad/full]
+    FETCH_S --> RENDER_S[Render 15 agent cards<br/>in responsive grid]
+    RENDER_S --> CARDS[Each card shows:<br/>Name, badge, scan time, findings]
+    CARDS --> COLOR[Color coding:<br/>Green=active+clean<br/>Yellow=findings<br/>Gray=inactive]
+    COLOR --> REFRESH_S[Auto-refresh 10s]
+    REFRESH_S --> FETCH_S
+
+    NAV -->|Other| OTHER[Board / Pipeline / etc]
+    OTHER --> STOP[Stop health/squad timers]

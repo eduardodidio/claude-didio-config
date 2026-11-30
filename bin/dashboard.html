@@ -246,6 +246,50 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 .detail-meta{font-size:12px;color:var(--text-muted);line-height:1.8}
 .detail-meta strong{color:var(--text)}
 .pipeline-empty{text-align:center;padding:40px;color:var(--text-dim);font-size:14px}
+
+/* Health View (F105) */
+.health-view{padding:20px;display:flex;flex-direction:column;gap:20px;flex:1;overflow-y:auto}
+.health-score-section{display:flex;align-items:center;justify-content:center;gap:32px;padding:20px}
+.health-gauge{position:relative;width:160px;height:160px}
+.health-gauge svg{width:160px;height:160px;transform:rotate(-90deg)}
+.health-gauge-track{fill:none;stroke:var(--border);stroke-width:12}
+.health-gauge-fill{fill:none;stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .6s ease,stroke .3s}
+.health-gauge-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.health-score-value{font-size:36px;font-weight:700;line-height:1}
+.health-score-grade{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.health-score-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.health-status-text{font-size:14px;font-weight:600;padding:4px 14px;border-radius:12px}
+.health-status-ok{background:rgba(63,185,80,.15);color:var(--green)}
+.health-status-warning{background:rgba(210,153,34,.15);color:var(--yellow)}
+.health-status-critical{background:rgba(248,81,73,.15);color:var(--red)}
+.health-subsystems{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.health-sub-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.health-sub-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.health-sub-dot.ok{background:var(--green)}
+.health-sub-dot.warning{background:var(--yellow)}
+.health-sub-dot.critical{background:var(--red)}
+.health-sub-info{flex:1}
+.health-sub-name{font-size:13px;font-weight:700}
+.health-sub-detail{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+/* Squad View (F105) */
+.squad-view{padding:20px;flex:1;overflow-y:auto}
+.squad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.squad-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;transition:border-color .15s}
+.squad-card:hover{border-color:var(--accent)}
+.squad-card.disabled{opacity:.5}
+.squad-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.squad-card-name{font-size:14px;font-weight:700;text-transform:capitalize}
+.squad-card-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.squad-card-badge.enabled{background:rgba(63,185,80,.15);color:var(--green)}
+.squad-card-badge.disabled-badge{background:var(--surface2);color:var(--text-dim)}
+.squad-card-meta{font-size:11px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px}
+.squad-card-findings{font-weight:600}
+.squad-card-findings.has-findings{color:var(--yellow)}
+.squad-card-findings.no-findings{color:var(--green)}
+.squad-card-border-green{border-left:3px solid var(--green)}
+.squad-card-border-yellow{border-left:3px solid var(--yellow)}
+.squad-card-border-gray{border-left:3px solid var(--border)}
 </style>
 </head>
 <body>
@@ -375,43 +419,90 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
     </div>
   </section>
 
-  <!-- ==================== HEALTH VIEW ==================== -->
+  <!-- ==================== HEALTH VIEW (F105) ==================== -->
   <section data-view="health" class="view">
-    <div class="placeholder-view">
-      <div class="placeholder-icon">&#9829;</div>
-      <div class="placeholder-title">Health View</div>
-      <div class="placeholder-desc">System health dashboard with uptime, error rates, SLA compliance, and auto-healing status.</div>
-      <span class="placeholder-badge">Coming in F105</span>
+    <div class="health-view" id="health-view">
+      <div class="health-score-section">
+        <div class="health-gauge" id="health-gauge">
+          <svg viewBox="0 0 160 160">
+            <circle class="health-gauge-track" cx="80" cy="80" r="68"/>
+            <circle class="health-gauge-fill" id="health-gauge-fill" cx="80" cy="80" r="68"
+              stroke-dasharray="427.26" stroke-dashoffset="427.26"/>
+          </svg>
+          <div class="health-gauge-center">
+            <div class="health-score-value" id="health-score-value">--</div>
+            <div class="health-score-grade" id="health-score-grade">--</div>
+            <div class="health-score-label">Health Score</div>
+          </div>
+        </div>
+        <div>
+          <span class="health-status-text" id="health-status-text">Loading...</span>
+        </div>
+      </div>
+      <div class="health-subsystems" id="health-subsystems"></div>
     </div>
   </section>
 
-  <!-- ==================== SQUAD VIEW ==================== -->
+  <!-- ==================== SQUAD VIEW (F105) ==================== -->
   <section data-view="squad" class="view">
-    <div class="placeholder-view">
-      <div class="placeholder-icon">&#128101;</div>
-      <div class="placeholder-title">Squad View</div>
-      <div class="placeholder-desc">NATO phonetic agent roster with status, assignments, and cross-agent collaboration metrics.</div>
-      <span class="placeholder-badge">Coming in F106</span>
+    <div class="squad-view" id="squad-view">
+      <div class="squad-grid" id="squad-grid"></div>
     </div>
   </section>
 
-  <!-- ==================== COST VIEW ==================== -->
+  <!-- ==================== COST VIEW (F106) ==================== -->
   <section data-view="cost" class="view">
-    <div class="placeholder-view">
+    <div id="cost-loading" class="placeholder-view">
+      <div class="placeholder-icon" style="animation:pulse 1.5s infinite">&#9203;</div>
+      <div class="placeholder-title">Loading cost data...</div>
+    </div>
+    <div id="cost-empty" class="placeholder-view" style="display:none">
       <div class="placeholder-icon">&#128176;</div>
-      <div class="placeholder-title">Cost View</div>
-      <div class="placeholder-desc">Token budget tracking, per-feature cost breakdown, and spending alerts with burn-rate projections.</div>
-      <span class="placeholder-badge">Coming in F107</span>
+      <div class="placeholder-title">No Cost Reports</div>
+      <div class="placeholder-desc">Run <code style="background:var(--surface2);padding:2px 8px;border-radius:4px;font-size:13px">didio cost scan</code> to generate a cost report.</div>
+    </div>
+    <div id="cost-content" style="display:none;flex:1;overflow:auto;padding:20px">
+      <div class="analytics-grid" id="cost-grid">
+        <div class="analytics-card" id="cost-summary-card">
+          <h3>Cost Summary</h3>
+          <div id="cost-summary" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+        <div class="analytics-card" id="cost-savings-card">
+          <h3>Potential Savings</h3>
+          <div id="cost-savings" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+        <div class="analytics-card" style="grid-column:1/-1" id="cost-usage-card">
+          <h3>Token Usage by Role</h3>
+          <div class="analytics-chart" id="cost-usage-chart"></div>
+        </div>
+        <div class="analytics-card" style="grid-column:1/-1" id="cost-recommendations-card">
+          <h3>Recommendations</h3>
+          <div id="cost-recommendations" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ==================== APPROVALS VIEW ==================== -->
+  <!-- ==================== APPROVALS VIEW (F106) ==================== -->
   <section data-view="approvals" class="view">
-    <div class="placeholder-view">
+    <div id="approvals-loading" class="placeholder-view">
+      <div class="placeholder-icon" style="animation:pulse 1.5s infinite">&#9203;</div>
+      <div class="placeholder-title">Loading approvals...</div>
+    </div>
+    <div id="approvals-empty" class="placeholder-view" style="display:none">
       <div class="placeholder-icon">&#9989;</div>
-      <div class="placeholder-title">Approvals View</div>
-      <div class="placeholder-desc">Centralized approval queue for scheduler items, alert actions, and governance gates.</div>
-      <span class="placeholder-badge">Coming in F108</span>
+      <div class="placeholder-title">No Approval Chains</div>
+      <div class="placeholder-desc">Create one with <code style="background:var(--surface2);padding:2px 8px;border-radius:4px;font-size:13px">didio approval create production-deploy</code></div>
+    </div>
+    <div id="approvals-content" style="display:none;flex:1;overflow:auto;padding:20px">
+      <div id="approvals-active" style="margin-bottom:24px">
+        <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--yellow)">Active Chains</h3>
+        <div id="approvals-active-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+      <div id="approvals-other">
+        <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text-muted)">Completed / Rejected</h3>
+        <div id="approvals-other-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
     </div>
   </section>
 
@@ -1584,6 +1675,411 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
       loadTelemetryTraces();
       if(currentTab === 'analytics') loadAnalytics();
     }
+  };
+})();
+
+// ==================== HEALTH & SQUAD VIEWS (F105) ====================
+(function(){
+  var HEALTH_REFRESH = 10000;
+  var healthTimer = null;
+  var squadTimer = null;
+
+  // --- Health View ---
+  function loadHealth(){
+    fetch('/api/health').then(function(r){ return r.json(); }).then(function(data){
+      renderHealth(data);
+    }).catch(function(e){ console.warn('health fetch error', e); });
+  }
+
+  function renderHealth(data){
+    var score = data.score || 0;
+    var grade = data.grade || '?';
+    var status = data.status || 'warning';
+    var subsystems = data.subsystems || [];
+
+    // Update gauge
+    var circumference = 427.26;
+    var offset = circumference - (circumference * score / 100);
+    var fill = document.getElementById('health-gauge-fill');
+    if(fill){
+      fill.setAttribute('stroke-dashoffset', offset);
+      var color = score >= 70 ? 'var(--green)' : score >= 40 ? 'var(--yellow)' : 'var(--red)';
+      fill.setAttribute('stroke', color);
+    }
+
+    var scoreEl = document.getElementById('health-score-value');
+    if(scoreEl) scoreEl.textContent = score;
+    var gradeEl = document.getElementById('health-score-grade');
+    if(gradeEl){
+      gradeEl.textContent = 'Grade ' + grade;
+      gradeEl.style.color = score >= 70 ? 'var(--green)' : score >= 40 ? 'var(--yellow)' : 'var(--red)';
+    }
+
+    var statusEl = document.getElementById('health-status-text');
+    if(statusEl){
+      statusEl.className = 'health-status-text health-status-' + status;
+      statusEl.textContent = status === 'ok' ? 'Healthy' : status === 'warning' ? 'Degraded' : 'Critical';
+    }
+
+    // Render subsystem cards
+    var container = document.getElementById('health-subsystems');
+    if(container){
+      var html = '';
+      subsystems.forEach(function(s){
+        html += '<div class="health-sub-card">';
+        html += '<div class="health-sub-dot ' + (s.status || 'ok') + '"></div>';
+        html += '<div class="health-sub-info">';
+        html += '<div class="health-sub-name">' + esc(s.name) + '</div>';
+        html += '<div class="health-sub-detail">' + esc(s.detail) + '</div>';
+        html += '</div></div>';
+      });
+      container.innerHTML = html;
+    }
+  }
+
+  // --- Squad View ---
+  function loadSquad(){
+    fetch('/api/squad/full').then(function(r){ return r.json(); }).then(function(data){
+      renderSquad(data);
+    }).catch(function(e){ console.warn('squad fetch error', e); });
+  }
+
+  function renderSquad(data){
+    var agents = data.agents || [];
+    var container = document.getElementById('squad-grid');
+    if(!container) return;
+
+    var html = '';
+    agents.forEach(function(a){
+      var enabled = a.enabled;
+      var findings = a.findings || 0;
+      var borderClass = !enabled ? 'squad-card-border-gray' : findings > 0 ? 'squad-card-border-yellow' : 'squad-card-border-green';
+      var disabledClass = !enabled ? ' disabled' : '';
+      html += '<div class="squad-card ' + borderClass + disabledClass + '">';
+      html += '<div class="squad-card-header">';
+      html += '<span class="squad-card-name">' + esc(a.name) + '</span>';
+      html += '<span class="squad-card-badge ' + (enabled ? 'enabled' : 'disabled-badge') + '">' + (enabled ? 'Active' : 'Inactive') + '</span>';
+      html += '</div>';
+      html += '<div class="squad-card-meta">';
+      if(a.last_scan){
+        html += '<span>Last scan: ' + timeAgo(a.last_scan) + '</span>';
+      } else {
+        html += '<span>No scans yet</span>';
+      }
+      var fClass = findings > 0 ? 'has-findings' : 'no-findings';
+      html += '<span class="squad-card-findings ' + fClass + '">Findings: ' + findings + '</span>';
+      html += '</div></div>';
+    });
+    container.innerHTML = html;
+  }
+
+  function timeAgo(ts){
+    if(!ts) return 'never';
+    try{
+      var d = new Date(ts);
+      var now = new Date();
+      var diff = Math.floor((now - d) / 1000);
+      if(diff < 60) return diff + 's ago';
+      if(diff < 3600) return Math.floor(diff/60) + 'm ago';
+      if(diff < 86400) return Math.floor(diff/3600) + 'h ago';
+      return Math.floor(diff/86400) + 'd ago';
+    } catch(e){ return ts; }
+  }
+
+  function esc(s){ var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+  function startHealthRefresh(){
+    if(healthTimer) clearInterval(healthTimer);
+    loadHealth();
+    healthTimer = setInterval(loadHealth, HEALTH_REFRESH);
+  }
+  function stopHealthRefresh(){
+    if(healthTimer){ clearInterval(healthTimer); healthTimer = null; }
+  }
+  function startSquadRefresh(){
+    if(squadTimer) clearInterval(squadTimer);
+    loadSquad();
+    squadTimer = setInterval(loadSquad, HEALTH_REFRESH);
+  }
+  function stopSquadRefresh(){
+    if(squadTimer){ clearInterval(squadTimer); squadTimer = null; }
+  }
+
+  // Hook into view switching
+  var origSwitch3 = window.switchView;
+  window.switchView = function(name){
+    origSwitch3(name);
+    if(name === 'health') startHealthRefresh();
+    else stopHealthRefresh();
+    if(name === 'squad') startSquadRefresh();
+    else stopSquadRefresh();
+  };
+})();
+
+// ==================== COST VIEW (F106) ====================
+(function(){
+  var costLoaded = false;
+
+  function esc(s){ var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+  function fmtNum(n){
+    if(typeof n !== 'number') return '0';
+    if(n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+    if(n >= 1000) return (n/1000).toFixed(1) + 'K';
+    return String(n);
+  }
+
+  function loadCost(){
+    fetch('/api/cost/report').then(function(r){ return r.json(); }).then(function(data){
+      var loading = document.getElementById('cost-loading');
+      var empty = document.getElementById('cost-empty');
+      var content = document.getElementById('cost-content');
+
+      if(data.error && !data.scanners){
+        loading.style.display = 'none';
+        empty.style.display = 'flex';
+        content.style.display = 'none';
+        return;
+      }
+
+      loading.style.display = 'none';
+      empty.style.display = 'none';
+      content.style.display = 'flex';
+
+      var scanners = data.scanners || {};
+      var usage = scanners.usage || {};
+      var roles = usage.roles || usage.by_role || {};
+      var totalTokens = usage.total_tokens || 0;
+      var totalCost = usage.total_cost || data.total_cost || 0;
+
+      // Summary card
+      var summaryEl = document.getElementById('cost-summary');
+      summaryEl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+          '<span style="font-size:11px;color:var(--text-muted)">Total Tokens</span>' +
+          '<span style="font-size:22px;font-weight:700;color:var(--accent)">' + fmtNum(totalTokens) + '</span>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+          '<span style="font-size:11px;color:var(--text-muted)">Total Cost</span>' +
+          '<span style="font-size:22px;font-weight:700;color:var(--green)">$' + (totalCost).toFixed(2) + '</span>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+          '<span style="font-size:11px;color:var(--text-muted)">Report</span>' +
+          '<span style="font-size:12px;color:var(--text-muted)">' + esc(data.report_id || data.generated_at || 'latest') + '</span>' +
+        '</div>';
+
+      // Savings card
+      var savings = scanners.savings || data.savings || {};
+      var savingsEl = document.getElementById('cost-savings');
+      var potentialSavings = savings.potential_savings || savings.amount || 0;
+      var currentCost = savings.current_cost || totalCost;
+      var optimizedCost = savings.optimized_cost || (currentCost - potentialSavings);
+      savingsEl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+          '<span style="font-size:11px;color:var(--text-muted)">Current Cost</span>' +
+          '<span style="font-size:18px;font-weight:700;color:var(--text)">$' + currentCost.toFixed(2) + '</span>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+          '<span style="font-size:11px;color:var(--text-muted)">Optimized Cost</span>' +
+          '<span style="font-size:18px;font-weight:700;color:var(--green)">$' + optimizedCost.toFixed(2) + '</span>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+          '<span style="font-size:11px;color:var(--text-muted)">Potential Savings</span>' +
+          '<span style="font-size:22px;font-weight:700;color:var(--yellow)">$' + potentialSavings.toFixed(2) + '</span>' +
+        '</div>';
+
+      // Usage chart (horizontal bars)
+      var chartEl = document.getElementById('cost-usage-chart');
+      var roleEntries = [];
+      if(typeof roles === 'object'){
+        Object.keys(roles).forEach(function(k){
+          var v = roles[k];
+          roleEntries.push({name: k, tokens: typeof v === 'number' ? v : (v.tokens || v.total || 0)});
+        });
+      }
+      var maxTokens = 1;
+      roleEntries.forEach(function(r){ if(r.tokens > maxTokens) maxTokens = r.tokens; });
+
+      if(roleEntries.length === 0){
+        chartEl.innerHTML = '<div style="color:var(--text-dim);font-size:12px;padding:12px">No per-role usage data available.</div>';
+      } else {
+        var barColors = ['var(--accent)','var(--green)','var(--yellow)','var(--purple)','var(--cyan)','var(--orange)','var(--red)'];
+        var html = '';
+        roleEntries.forEach(function(r, i){
+          var pct = Math.max(2, Math.round((r.tokens / maxTokens) * 100));
+          var color = barColors[i % barColors.length];
+          html +=
+            '<div class="cost-bar-row" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+              '<span style="min-width:90px;font-size:11px;font-weight:600;text-align:right;color:var(--text-muted)">' + esc(r.name) + '</span>' +
+              '<div style="flex:1;height:20px;background:var(--border);border-radius:4px;overflow:hidden">' +
+                '<div style="width:' + pct + '%;height:100%;background:' + color + ';border-radius:4px;transition:width .3s"></div>' +
+              '</div>' +
+              '<span style="min-width:60px;font-size:11px;font-weight:600;color:var(--text)">' + fmtNum(r.tokens) + '</span>' +
+            '</div>';
+        });
+        chartEl.innerHTML = html;
+      }
+
+      // Recommendations
+      var recsEl = document.getElementById('cost-recommendations');
+      var recs = scanners.recommendations || data.recommendations || [];
+      if(!Array.isArray(recs) || recs.length === 0){
+        recsEl.innerHTML = '<div style="color:var(--text-dim);font-size:12px">No recommendations at this time.</div>';
+      } else {
+        var recHtml = '';
+        recs.forEach(function(rec){
+          var title = rec.title || rec.message || rec;
+          var desc = rec.description || rec.detail || '';
+          recHtml +=
+            '<div style="padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--bg)">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                '<span style="font-size:12px;font-weight:600">' + esc(typeof title === 'string' ? title : JSON.stringify(title)) + '</span>' +
+                '<button class="cmd-btn cmd-btn-approve" onclick="this.textContent=\'Accepted\';this.disabled=true" style="font-size:10px">Accept</button>' +
+              '</div>' +
+              (desc ? '<div style="font-size:11px;color:var(--text-muted);margin-top:4px">' + esc(desc) + '</div>' : '') +
+            '</div>';
+        });
+        recsEl.innerHTML = recHtml;
+      }
+
+      costLoaded = true;
+    }).catch(function(){
+      document.getElementById('cost-loading').style.display = 'none';
+      document.getElementById('cost-empty').style.display = 'flex';
+    });
+  }
+
+  // Hook into view switching
+  var origSwitch4 = window.switchView;
+  window.switchView = function(name){
+    origSwitch4(name);
+    if(name === 'cost' && !costLoaded) loadCost();
+  };
+})();
+
+// ==================== APPROVALS VIEW (F106) ====================
+(function(){
+  var approvalsLoaded = false;
+
+  function esc(s){ var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+  function statusBadge(status){
+    var cls = 'badge-blue';
+    if(status === 'active') cls = 'badge-high';
+    else if(status === 'completed') cls = 'badge-green';
+    else if(status === 'rejected') cls = 'badge-red';
+    return '<span class="badge ' + cls + '">' + esc(status) + '</span>';
+  }
+
+  function stepDot(step, chainId, idx){
+    var st = step.status || 'waiting';
+    var color = 'var(--text-dim)';
+    var icon = '';
+    var extra = '';
+    if(st === 'approved'){ color = 'var(--green)'; icon = '&#10003;'; }
+    else if(st === 'rejected'){ color = 'var(--red)'; icon = '&#10007;'; }
+    else if(st === 'pending'){ color = 'var(--yellow)'; extra = ' style="animation:pulse 1.5s infinite"'; }
+
+    var html = '<div class="approval-step" style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:80px">';
+    html += '<div class="approval-step-dot"' + extra + ' style="width:28px;height:28px;border-radius:50%;background:' + color + ';display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:700">' + icon + '</div>';
+    html += '<span style="font-size:10px;font-weight:600;color:var(--text-muted)">' + esc(step.name || ('Step ' + (idx + 1))) + '</span>';
+    if(st === 'approved' && step.approver){
+      html += '<span style="font-size:9px;color:var(--text-dim)">' + esc(step.approver) + '</span>';
+    }
+    if(st === 'pending'){
+      html += '<div style="display:flex;gap:4px;margin-top:2px">';
+      html += '<button class="cmd-btn cmd-btn-approve" onclick="advanceApproval(\'' + esc(chainId) + '\',\'approve\')" style="font-size:9px;padding:2px 8px">Approve</button>';
+      html += '<button class="cmd-btn cmd-btn-dismiss" onclick="advanceApproval(\'' + esc(chainId) + '\',\'reject\')" style="font-size:9px;padding:2px 8px">Reject</button>';
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderChain(chain){
+    var steps = chain.steps || [];
+    var html = '<div style="padding:14px;border-radius:8px;border:1px solid var(--border);background:var(--surface)">';
+    // Header
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">';
+    html += '<div>';
+    html += '<span style="font-size:14px;font-weight:700">' + esc(chain.operation || chain.chain_id || 'Unknown') + '</span> ';
+    html += statusBadge(chain.status || 'active');
+    html += '</div>';
+    html += '<span style="font-size:10px;color:var(--text-dim)">' + esc(chain.created_at || '') + '</span>';
+    html += '</div>';
+    // Step flow
+    html += '<div class="approval-step-flow" style="display:flex;align-items:flex-start;gap:4px;overflow-x:auto;padding:8px 0">';
+    steps.forEach(function(step, i){
+      if(i > 0){
+        var lineColor = (step.status === 'approved' || step.status === 'pending') ? 'var(--green)' : 'var(--border)';
+        html += '<div style="flex-shrink:0;width:30px;height:2px;background:' + lineColor + ';margin-top:14px"></div>';
+      }
+      html += stepDot(step, chain.chain_id, i);
+    });
+    html += '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  window.advanceApproval = function(chainId, decision){
+    fetch('/api/approvals/advance', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({chain_id: chainId, decision: decision})
+    }).then(function(r){ return r.json(); }).then(function(){
+      approvalsLoaded = false;
+      loadApprovals();
+    }).catch(function(e){ console.error('Approval advance failed:', e); });
+  };
+
+  function loadApprovals(){
+    fetch('/api/approvals').then(function(r){ return r.json(); }).then(function(data){
+      var loading = document.getElementById('approvals-loading');
+      var empty = document.getElementById('approvals-empty');
+      var content = document.getElementById('approvals-content');
+      var chains = data.chains || [];
+
+      if(chains.length === 0){
+        loading.style.display = 'none';
+        empty.style.display = 'flex';
+        content.style.display = 'none';
+        return;
+      }
+
+      loading.style.display = 'none';
+      empty.style.display = 'none';
+      content.style.display = 'flex';
+
+      var active = chains.filter(function(c){ return c.status === 'active'; });
+      var other = chains.filter(function(c){ return c.status !== 'active'; });
+
+      var activeList = document.getElementById('approvals-active-list');
+      var otherList = document.getElementById('approvals-other-list');
+
+      if(active.length === 0){
+        activeList.innerHTML = '<div style="color:var(--text-dim);font-size:12px;padding:8px">No active chains.</div>';
+      } else {
+        activeList.innerHTML = active.map(renderChain).join('');
+      }
+
+      if(other.length === 0){
+        otherList.innerHTML = '<div style="color:var(--text-dim);font-size:12px;padding:8px">None yet.</div>';
+      } else {
+        otherList.innerHTML = other.map(renderChain).join('');
+      }
+
+      approvalsLoaded = true;
+    }).catch(function(){
+      document.getElementById('approvals-loading').style.display = 'none';
+      document.getElementById('approvals-empty').style.display = 'flex';
+    });
+  }
+
+  // Hook into view switching
+  var origSwitch5 = window.switchView;
+  window.switchView = function(name){
+    origSwitch5(name);
+    if(name === 'approvals' && !approvalsLoaded) loadApprovals();
   };
 })();
 </script>
