@@ -1,0 +1,66 @@
+graph TB
+    subgraph "Local Project"
+        ADR["docs/adr/*.md"]
+        PRD["docs/prd/*.md"]
+        META["*.confluence-meta.json<br/>(sidecar files)"]
+        CONFIG["didio.config.json<br/>integrations.confluence"]
+    end
+
+    subgraph "Confluence Connector (lib/confluence-connector.sh)"
+        CC_GET["confluence_get_page()"]
+        CC_CREATE["confluence_create_page()"]
+        CC_UPDATE["confluence_update_page()"]
+        CC_LIST["confluence_list_pages()"]
+        CC_CONFIG["_cc_config()"]
+        CC_AUTH["_cc_auth_args()"]
+    end
+
+    subgraph "Confluence Sync (lib/confluence-sync.sh)"
+        CS_PUSH["confluence_push_doc()"]
+        CS_PULL["confluence_pull_page()"]
+        CS_SYNC["confluence_sync_all()"]
+        CS_LINK["confluence_link_doc()"]
+        CS_STATUS["confluence_sync_status()"]
+    end
+
+    subgraph "CLI (bin/didio-confluence.sh)"
+        CLI_STATUS["didio confluence status"]
+        CLI_PUSH["didio confluence push"]
+        CLI_PULL["didio confluence pull"]
+        CLI_LINK["didio confluence link"]
+        CLI_SYNC["didio confluence sync"]
+    end
+
+    subgraph "Confluence Cloud"
+        WIKI["Confluence REST API<br/>/wiki/rest/api/content"]
+        SPACE["Space (space_key)"]
+        PAGES["Pages"]
+    end
+
+    CLI_STATUS --> CS_STATUS
+    CLI_STATUS --> CC_CONFIG
+    CLI_PUSH --> CS_PUSH
+    CLI_PULL --> CS_PULL
+    CLI_LINK --> CS_LINK
+    CLI_SYNC --> CS_SYNC
+
+    CS_PUSH --> CC_CREATE
+    CS_PUSH --> CC_UPDATE
+    CS_PUSH --> META
+    CS_PULL --> CC_GET
+    CS_SYNC --> CS_PUSH
+    CS_SYNC --> CS_PULL
+    CS_LINK --> META
+
+    ADR --> CS_PUSH
+    PRD --> CS_PUSH
+    CONFIG --> CC_CONFIG
+
+    CC_GET --> WIKI
+    CC_CREATE --> WIKI
+    CC_UPDATE --> WIKI
+    CC_LIST --> WIKI
+    CC_AUTH --> WIKI
+
+    WIKI --> SPACE
+    SPACE --> PAGES

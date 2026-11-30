@@ -343,6 +343,16 @@
     ]
   },
   "integrations": {
+    "confluence": {
+      "enabled": false,
+      "base_url": "",
+      "space_key": "",
+      "auth_method": "token",
+      "parent_page_id": "",
+      "sync_dirs": ["docs/adr", "docs/prd"],
+      "sync_interval_minutes": 15,
+      "page_prefix": "didio-"
+    },
     "jira": {
       "enabled": false,
       "base_url": "",
@@ -365,6 +375,16 @@
       },
       "sync_interval_minutes": 15,
       "custom_field_warroom_id": "customfield_10100"
+    },
+    "slack": {
+      "enabled": false,
+      "webhook_url": "",
+      "bot_token": "",
+      "channel_alerts": "#blackhawk-alerts",
+      "channel_commands": "#blackhawk-commands",
+      "mention_prefix": "@blackhawk",
+      "notify_on": ["failed_pipeline", "escalation", "low_confidence"],
+      "poll_interval_seconds": 30
     }
   }
 }

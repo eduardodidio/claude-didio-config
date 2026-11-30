@@ -1,0 +1,78 @@
+flowchart LR
+    subgraph Operator["Operator"]
+        A1["didio slack status"]
+        A2["didio slack send msg"]
+        A3["didio slack test"]
+        A4["didio slack listen"]
+        A5["didio slack notify"]
+    end
+
+    subgraph CheckEnabled["Gate: Enabled?"]
+        G1{"integrations.slack<br/>enabled?"}
+    end
+
+    subgraph DisabledPath["Disabled Path"]
+        D1["Show 'disabled' message<br/>+ config instructions"]
+    end
+
+    subgraph StatusFlow["Status Flow"]
+        S1["Read config summary"]
+        S2["Check webhook + bot token"]
+        S3["Display report"]
+    end
+
+    subgraph SendFlow["Send Flow"]
+        M1["Format message"]
+        M2{"Webhook or<br/>Bot Token?"}
+        M3["POST to webhook"]
+        M4["POST chat.postMessage"]
+        M5["Confirm delivery"]
+    end
+
+    subgraph ListenFlow["Listen Flow"]
+        L1["GET conversations.history"]
+        L2["Filter @blackhawk mentions"]
+        L3["Parse command"]
+        L4{"Known<br/>command?"}
+        L5["Route to didio CLI"]
+        L6["Send result to Slack"]
+        L7["Report unknown command"]
+    end
+
+    subgraph NotifyFlow["Notify Flow"]
+        N1["Read pending alerts"]
+        N2["Format alert blocks"]
+        N3["Send summary to channel"]
+    end
+
+    A1 --> G1
+    A2 --> G1
+    A3 --> G1
+    A4 --> G1
+    A5 --> G1
+
+    G1 -->|"false"| D1
+    G1 -->|"true (status)"| S1
+    G1 -->|"true (send/test)"| M1
+    G1 -->|"true (listen)"| L1
+    G1 -->|"true (notify)"| N1
+
+    S1 --> S2 --> S3
+
+    M1 --> M2
+    M2 -->|"webhook"| M3 --> M5
+    M2 -->|"bot token"| M4 --> M5
+
+    L1 --> L2 --> L3 --> L4
+    L4 -->|"yes"| L5 --> L6
+    L4 -->|"no"| L7
+
+    N1 --> N2 --> N3
+
+    style Operator fill:#1a1a2e,stroke:#e94560,color:#eee
+    style CheckEnabled fill:#16213e,stroke:#0f3460,color:#eee
+    style DisabledPath fill:#533483,stroke:#e94560,color:#eee
+    style StatusFlow fill:#0f3460,stroke:#533483,color:#eee
+    style SendFlow fill:#0f3460,stroke:#533483,color:#eee
+    style ListenFlow fill:#0f3460,stroke:#533483,color:#eee
+    style NotifyFlow fill:#0f3460,stroke:#533483,color:#eee

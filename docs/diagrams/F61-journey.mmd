@@ -1,0 +1,47 @@
+graph LR
+    subgraph "Setup Phase"
+        A1["Configure didio.config.json<br/>integrations.confluence"]
+        A2["Set env vars<br/>CONFLUENCE_USER_EMAIL<br/>CONFLUENCE_API_TOKEN"]
+        A3["didio confluence status<br/>Verify configuration"]
+    end
+
+    subgraph "Link Phase"
+        B1["Identify local doc<br/>docs/adr/0001-*.md"]
+        B2["Find Confluence page ID"]
+        B3["didio confluence link<br/>filepath page_id"]
+        B4[".confluence-meta.json<br/>sidecar created"]
+    end
+
+    subgraph "Push Flow"
+        C1["Edit local doc<br/>docs/adr/0001-*.md"]
+        C2["didio confluence push<br/>filepath"]
+        C3{"Meta exists?"}
+        C4["Update existing page<br/>version incremented"]
+        C5["Create new page<br/>meta sidecar created"]
+    end
+
+    subgraph "Pull Flow"
+        D1["New page on Confluence"]
+        D2["didio confluence pull<br/>page_id"]
+        D3["Local doc created/updated"]
+    end
+
+    subgraph "Sync Flow"
+        E1["didio confluence sync"]
+        E2["Phase 1: Push linked docs"]
+        E3["Phase 2: Pull new pages"]
+        E4["Sync complete report"]
+    end
+
+    A1 --> A2 --> A3
+    A3 --> B1
+    B1 --> B2 --> B3 --> B4
+
+    B4 --> C1
+    C1 --> C2 --> C3
+    C3 -->|Yes| C4
+    C3 -->|No| C5
+
+    D1 --> D2 --> D3
+
+    E1 --> E2 --> E3 --> E4

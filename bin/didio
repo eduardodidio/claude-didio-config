@@ -204,6 +204,15 @@ else:
   mesh)
     exec "$DIDIO_HOME/bin/didio-mesh.sh" "$@"
     ;;
+  confluence)
+    exec "$DIDIO_HOME/bin/didio-confluence.sh" "$@"
+    ;;
+  jira)
+    exec "$DIDIO_HOME/bin/didio-jira.sh" "$@"
+    ;;
+  slack)
+    exec "$DIDIO_HOME/bin/didio-slack.sh" "$@"
+    ;;
   vm)
     exec "$DIDIO_HOME/bin/didio-vm.sh" "$@"
     ;;
@@ -525,6 +534,29 @@ Usage:
       Produces a grouped bar chart (12 dimensions x N features) with
       summary cards, detail table, and size-category color coding.
       Output: chart.html in the same directory as comparison.json.
+
+  didio jira status|push|pull|link|sync
+      Jira integration for bidirectional War Room <-> Jira sync.
+      Configure in didio.config.json under integrations.jira.
+      Environment: JIRA_USER_EMAIL, JIRA_API_TOKEN or JIRA_PAT.
+
+  didio slack status|send|test|listen|notify
+      Slack integration for Black Hawk alerts and commands.
+      Send alerts to Slack channels, receive commands via @blackhawk mentions.
+      Supported commands: scan, status, approve <FXX>, queue, help.
+      Configure in didio.config.json under integrations.slack.
+      Environment: SLACK_BOT_TOKEN.
+
+  didio confluence status
+  didio confluence push <filepath>
+  didio confluence pull <page_id>
+  didio confluence link <filepath> <page_id>
+  didio confluence sync
+      Confluence integration for bidirectional doc sync. Syncs local
+      docs/adr/*.md and docs/prd/*.md files with Confluence pages.
+      Uses sidecar .confluence-meta.json files for link tracking.
+      Configure in didio.config.json under integrations.confluence.
+      Environment: CONFLUENCE_USER_EMAIL, CONFLUENCE_API_TOKEN or CONFLUENCE_PAT.
 
   didio demo setup|start|teardown|reset|status
       Demo environment manager for presentations. Seeds realistic sample

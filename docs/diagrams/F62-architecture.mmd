@@ -1,0 +1,61 @@
+flowchart TB
+    subgraph AlertEngine["Alert Engine (Local)"]
+        Alerts["Alert JSON Files<br/>logs/warroom/alerts/ALT-*.json"]
+        Cards["War Room Cards<br/>logs/warroom/cards/WR-*.json"]
+    end
+
+    subgraph Connector["Slack Connector Layer"]
+        SC["lib/slack-connector.sh<br/>REST API Client"]
+        SN["lib/slack-notify.sh<br/>Notification Logic"]
+        CLI["bin/didio-slack.sh<br/>CLI Commands"]
+    end
+
+    subgraph Config["Configuration"]
+        CFG["didio.config.json<br/>integrations.slack"]
+        ENV["Environment Variables<br/>SLACK_BOT_TOKEN"]
+    end
+
+    subgraph Slack["Slack Platform"]
+        WebhookAPI["Incoming Webhooks<br/>POST to webhook_url"]
+        ChatAPI["chat.postMessage API<br/>Bot Token Auth"]
+        HistoryAPI["conversations.history API<br/>Command Polling"]
+        AlertsChan["#blackhawk-alerts"]
+        CmdChan["#blackhawk-commands"]
+    end
+
+    subgraph CommandRouting["Command Routing"]
+        Parse["slack_parse_command<br/>@blackhawk <cmd>"]
+        Route["slack_execute_command<br/>scan/status/approve/queue/help"]
+        Didio["didio CLI<br/>squad scan / blackhawk status / approve"]
+    end
+
+    CLI -->|"status/send/test/listen/notify"| SN
+    SN -->|"send_message/send_alert"| SC
+    SC -->|"curl + JSON (webhook)"| WebhookAPI
+    SC -->|"curl + JSON (API)"| ChatAPI
+    SC -->|"curl GET"| HistoryAPI
+
+    WebhookAPI --> AlertsChan
+    ChatAPI --> AlertsChan
+    ChatAPI --> CmdChan
+    HistoryAPI --> CmdChan
+
+    SN -->|"read pending alerts"| Alerts
+    SN -->|"notify pipeline status"| SC
+
+    SC -->|"reads config"| CFG
+    SC -->|"reads token"| ENV
+
+    CLI -->|"listen"| Parse
+    Parse -->|"extract command"| Route
+    Route -->|"exec"| Didio
+    Didio -->|"result"| SC
+
+    AlertEngine -.->|"alert created"| SN
+    SN -.->|"send to Slack"| AlertsChan
+
+    style AlertEngine fill:#1a1a2e,stroke:#e94560,color:#eee
+    style Connector fill:#16213e,stroke:#0f3460,color:#eee
+    style Config fill:#0f3460,stroke:#533483,color:#eee
+    style Slack fill:#533483,stroke:#e94560,color:#eee
+    style CommandRouting fill:#1a1a2e,stroke:#0f3460,color:#eee

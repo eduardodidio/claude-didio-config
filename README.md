@@ -589,6 +589,26 @@ approved -> creating -> in-progress -> done/failed. Approval CLI
 configurable parallelism limits and backoff. Disabled by default
 (`blackhawk.proactive.enabled: false`). 20 E2E tests.
 
+**F61 (Confluence MCP Connector)** Bidirectional sync between local
+`docs/adr/*.md` and `docs/prd/*.md` files and Confluence spaces. Same
+architectural pattern as the Jira connector (F56). Sidecar
+`.confluence-meta.json` files track page linkage with page_id, version,
+and last_sync timestamp. Markdown-to-Confluence storage format conversion.
+CLI: `didio confluence status`, `didio confluence push`, `didio confluence
+pull`, `didio confluence link`, `didio confluence sync`. Configurable via
+`integrations.confluence` in `didio.config.json`. Supports token and PAT
+authentication via environment variables. 15 E2E tests.
+
+**F62 (Slack MCP Connector)** Send Black Hawk alerts to Slack channels and
+receive commands via Slack mentions (@blackhawk scan, @blackhawk status). Same
+architectural pattern as the Jira connector (F56). Webhook and Bot Token auth
+support. Command polling extracts @blackhawk mentions from a commands channel
+and routes them to didio CLI (scan, status, approve, queue, help). Alert
+notifications are color-coded by type (red=failed_pipeline, yellow=low_confidence,
+orange=escalation). CLI: `didio slack status`, `didio slack send`, `didio slack
+test`, `didio slack listen [--once]`, `didio slack notify`. Configurable via
+`integrations.slack` in `didio.config.json`. 16 E2E tests.
+
 **F73 (Onboarding Guide)** Comprehensive step-by-step onboarding guide for new
 teams adopting the framework. Main guide (`docs/onboarding/README.md`) covers 8
 sections: prerequisites, quick start (5 min), configuration guide, first feature
