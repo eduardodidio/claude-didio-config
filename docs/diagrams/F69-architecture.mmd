@@ -1,0 +1,77 @@
+flowchart TB
+    subgraph Registry["Mesh Registry (~/.didio/mesh-registry.json)"]
+        REG[Project Registry]
+    end
+
+    subgraph Discovery["Project Discovery"]
+        DISC[Enumerate registered projects]
+        REACH[Check project reachability]
+    end
+
+    subgraph Scanners["Mesh Live Scanners"]
+        SYNC[Sync Scanner<br/>Compare mtime vs last sync]
+        PATTERNS[Pattern Scanner<br/>Cross-project lesson matching]
+        DRIFT[Drift Scanner<br/>Practice adoption gaps]
+        RECOMMEND[Recommendation Scanner<br/>Actionable suggestions]
+    end
+
+    subgraph DataSources["Per-Project Data"]
+        LEARN_A[Project A<br/>memory/agent-learnings/*.md]
+        LEARN_B[Project B<br/>memory/agent-learnings/*.md]
+        LEARN_N[Project N<br/>memory/agent-learnings/*.md]
+    end
+
+    subgraph SyncState["Sync State"]
+        STATE[logs/agents/mesh-sync-state.json<br/>Per-project last sync timestamps]
+    end
+
+    subgraph Output["Output"]
+        REPORT[JSON Report<br/>logs/agents/mesh-live-report-*.json]
+        CARDS[War Room Cards<br/>logs/warroom/cards/]
+        HUMAN[Human-Readable Reports<br/>Status + Patterns]
+    end
+
+    subgraph SyncExec["Sync Executor"]
+        EXECUTOR[mesh_live_sync_now<br/>Copy new learnings sections]
+    end
+
+    REG --> DISC
+    DISC --> REACH
+    REACH --> SYNC
+    REACH --> PATTERNS
+    REACH --> DRIFT
+
+    LEARN_A --> SYNC
+    LEARN_B --> SYNC
+    LEARN_N --> SYNC
+    STATE --> SYNC
+
+    LEARN_A --> PATTERNS
+    LEARN_B --> PATTERNS
+    LEARN_N --> PATTERNS
+
+    LEARN_A --> DRIFT
+    LEARN_B --> DRIFT
+    LEARN_N --> DRIFT
+
+    SYNC --> RECOMMEND
+    PATTERNS --> RECOMMEND
+    DRIFT --> RECOMMEND
+
+    SYNC --> REPORT
+    PATTERNS --> REPORT
+    DRIFT --> REPORT
+    RECOMMEND --> REPORT
+
+    RECOMMEND --> CARDS
+    REPORT --> HUMAN
+
+    REG --> EXECUTOR
+    LEARN_A --> EXECUTOR
+    LEARN_B --> EXECUTOR
+    EXECUTOR --> STATE
+
+    style Registry fill:#2d3748,color:#e2e8f0
+    style Scanners fill:#1a365d,color:#e2e8f0
+    style Output fill:#22543d,color:#e2e8f0
+    style SyncExec fill:#553c9a,color:#e2e8f0

@@ -377,7 +377,24 @@
   "mesh": {
     "enabled": true,
     "registry_path": "~/.didio/mesh-registry.json",
-    "auto_sync_on_retro": true
+    "auto_sync_on_retro": true,
+    "live": {
+      "enabled": false,
+      "sync_interval_minutes": 15,
+      "pattern_detection": true,
+      "drift_detection": true,
+      "auto_sync": false,
+      "min_pattern_occurrences": 2,
+      "stale_sync_days": 7
+    }
+  },
+  "multi_project": {
+    "enabled": false,
+    "dashboard_port": 8855,
+    "scan_interval_minutes": 30,
+    "auto_discover": true,
+    "registry_path": "~/.didio/mesh-registry.json",
+    "max_projects": 20
   },
   "dob": {
     "enabled": false,

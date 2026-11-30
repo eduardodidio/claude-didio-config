@@ -202,7 +202,32 @@ else:
     exec "$DIDIO_HOME/bin/didio-llm.sh" "$@"
     ;;
   mesh)
-    exec "$DIDIO_HOME/bin/didio-mesh.sh" "$@"
+    # Check if first arg is a mesh-live subcommand
+    _MESH_SUB="${1:-}"
+    case "$_MESH_SUB" in
+      live)
+        shift
+        ML_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+        case "$ML_SUB" in
+          scan|sync|patterns|status)  exec "$DIDIO_HOME/bin/didio-mesh-live.sh" "$ML_SUB" "$@" ;;
+          help|--help|-h)
+            echo "Usage: didio mesh live <subcommand> [args...]"
+            echo ""
+            echo "Subcommands:"
+            echo "  scan       Detect sync needs and patterns (default)"
+            echo "  sync       Perform live sync now"
+            echo "  patterns   Show cross-project patterns report"
+            echo "  status     Show sync status per project"
+            echo ""
+            echo "Run 'didio mesh live scan --help' for details."
+            ;;
+          *)
+            echo "didio mesh live: unknown subcommand '$ML_SUB'. Try 'didio mesh live help'." >&2
+            exit 1 ;;
+        esac ;;
+      *)
+        exec "$DIDIO_HOME/bin/didio-mesh.sh" "$@" ;;
+    esac
     ;;
   confluence)
     exec "$DIDIO_HOME/bin/didio-confluence.sh" "$@"
@@ -367,6 +392,24 @@ else:
         ;;
       *)
         echo "didio heal: unknown subcommand '$HL_SUB'. Try 'didio heal help'." >&2
+        exit 1 ;;
+    esac ;;
+  multiproject|mp)
+    MP_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$MP_SUB" in
+      scan|overview|dashboard)  exec "$DIDIO_HOME/bin/didio-multiproject.sh" "$MP_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio multiproject <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan        Scan all registered projects (default)"
+        echo "  overview    Print human-readable project overview"
+        echo "  dashboard   Generate and serve multi-project dashboard"
+        echo ""
+        echo "Alias: didio mp"
+        ;;
+      *)
+        echo "didio multiproject: unknown subcommand '$MP_SUB'. Try 'didio mp help'." >&2
         exit 1 ;;
     esac ;;
   overlord)
@@ -582,6 +625,18 @@ Usage:
       report. Posture generates a security posture report with weighted scoring.
       Options: --dry-run, --continuous, --once (default).
 
+  didio mesh live scan [OPTIONS]
+  didio mesh live sync
+  didio mesh live patterns
+  didio mesh live status
+      Knowledge Mesh Live (F69). Real-time cross-project learning sync with
+      pattern detection and drift analysis. Scan detects out-of-sync projects,
+      common patterns, practice drift, and generates recommendations. Sync
+      performs live import of new learnings from registered mesh projects.
+      Patterns generates a human-readable cross-project patterns report.
+      Status shows sync status per project.
+      Options: --dry-run, --json, --once (default).
+
   didio heal scan [OPTIONS]
   didio heal heal
   didio heal status
@@ -590,6 +645,17 @@ Usage:
       recovery: marks stale pipelines as failed, removes orphan locks,
       creates War Room cards recommending restart. NEVER auto-restarts.
       Options: --dry-run, --once (default).
+
+  didio multiproject scan [OPTIONS]
+  didio multiproject overview
+  didio multiproject dashboard [--port PORT]
+      Multi-Project Dashboard (F68). Unified view across all projects
+      registered in the mesh registry. Scan discovers projects and runs
+      all 4 scanners (project inventory, velocity, squad health, War Room
+      aggregation). Overview prints a human-readable summary. Dashboard
+      generates and serves a self-contained HTML dashboard.
+      Options: --dry-run, --json, --port <N> (default: 8855).
+      Alias: didio mp
 
   didio blackhawk triage [args...]
       Run Black Hawk Alpha triage on War Room cards.

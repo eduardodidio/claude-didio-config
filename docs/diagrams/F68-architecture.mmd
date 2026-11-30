@@ -1,0 +1,69 @@
+graph TD
+    subgraph "Data Sources"
+        MR[Mesh Registry<br>~/.didio/mesh-registry.json]
+        P1[Project A<br>logs/agents/]
+        P2[Project B<br>logs/agents/]
+        P3[Project N<br>logs/agents/]
+    end
+
+    subgraph "Scanners"
+        SC1[_mpd_scan_projects<br>Project Discovery]
+        SC2[_mpd_scan_velocity<br>Velocity Metrics]
+        SC3[_mpd_scan_health<br>Squad Health]
+        SC4[_mpd_scan_warroom<br>War Room Aggregation]
+    end
+
+    subgraph "Outputs"
+        RPT[mpd-report-*.json<br>Scan Report]
+        WR[War Room Cards<br>Cross-project issues]
+        HTML[multi-project-dashboard.html<br>Self-contained Dashboard]
+        OVW[Human-readable Overview<br>stdout]
+        VEL[Velocity Report<br>stdout]
+    end
+
+    subgraph "CLI Entry Points"
+        CLI_SCAN[didio mp scan]
+        CLI_OVW[didio mp overview]
+        CLI_DASH[didio mp dashboard]
+    end
+
+    MR --> SC1
+    SC1 --> P1
+    SC1 --> P2
+    SC1 --> P3
+
+    P1 --> SC2
+    P2 --> SC2
+    P3 --> SC2
+
+    P1 --> SC3
+    P2 --> SC3
+    P3 --> SC3
+
+    P1 --> SC4
+    P2 --> SC4
+    P3 --> SC4
+
+    SC1 --> RPT
+    SC2 --> RPT
+    SC3 --> RPT
+    SC4 --> RPT
+
+    RPT --> WR
+    RPT --> HTML
+    RPT --> OVW
+    RPT --> VEL
+
+    CLI_SCAN --> SC1
+    CLI_SCAN --> SC2
+    CLI_SCAN --> SC3
+    CLI_SCAN --> SC4
+
+    CLI_OVW --> SC1
+    CLI_OVW --> SC4
+
+    CLI_DASH --> SC1
+    CLI_DASH --> SC2
+    CLI_DASH --> SC3
+    CLI_DASH --> SC4
+    CLI_DASH --> HTML

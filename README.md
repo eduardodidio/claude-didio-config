@@ -618,6 +618,20 @@ all `didio` subcommands in tables. Annotated example config
 (`docs/onboarding/example-didio-config.json`) with recommended defaults for new
 teams. Architecture and onboarding journey Mermaid diagrams. 12 E2E tests.
 
+**F68 (Multi-Project Dashboard)** Unified view across all projects registered in
+the didio mesh registry. Scanner library (`lib/multi-project-dashboard.sh`)
+following the echo-communications pattern with four scanners: project discovery
+(reads mesh registry, classifies projects as active/stale/unknown), cross-project
+velocity (features delivered per week over 14-day window), squad health aggregation
+(reads latest squad reports per project), and War Room summary (card counts by
+status across all projects). CLI (`didio multiproject` / `didio mp`) with
+subcommands: `scan` (all scanners + JSON report + War Room cards), `overview`
+(human-readable project summary), `dashboard` (generates and serves a
+self-contained HTML dashboard on port 8855). Dashboard features: project inventory
+table, velocity bar chart, health status grid, War Room summary, dark/light mode,
+auto-refresh every 30 seconds, responsive layout. Configured via `multi_project`
+block in `didio.config.json`. 12 E2E tests.
+
 **F70 (CI/CD Pipeline Integration)** GitHub Actions and Jenkins integration for
 the didio pipeline. CLI (`didio cicd`) with subcommands: `status` (config
 summary), `generate` (create GitHub Actions workflow YAML files from templates),
@@ -629,6 +643,22 @@ path changes. Jenkins pipeline template (`templates/jenkins-pipeline.groovy`)
 with parameterized builds and artifact archiving. DOB regression gate integration.
 All tools degrade gracefully when `gh`/`curl` are unavailable. Configure in
 `didio.config.json` under `cicd`. 15 E2E tests.
+
+**F69 (Knowledge Mesh Live)** Extends the Knowledge Mesh (F37) from manual
+export/import to real-time cross-project sync with pattern detection. Four
+scanners: Sync Status (compares learnings file mtimes vs last sync timestamps
+to detect out-of-sync projects), Pattern Detection (finds common lessons across
+2+ projects via substring matching, recurring failure types, common techniques),
+Drift Detection (identifies practices adopted by some projects but missing in
+others, ranked by adoption ratio), and Recommendations (generates actionable
+suggestions: drift adoption, pattern standardization, staleness alerts). Sync
+executor (`mesh_live_sync_now`) copies new learnings sections between projects
+and updates sync state. CLI (`didio mesh live`) with subcommands: `scan`
+(detect sync needs + patterns), `sync` (perform live sync), `patterns`
+(human-readable cross-project patterns report), `status` (sync status per
+project). War Room cards created with `[MeshLive]` prefix and deduplication.
+Reports capped at 50 with auto-pruning. Configure in `didio.config.json`
+under `mesh.live`. 12 E2E tests.
 
 **F64 (Foxtrot Engineering Agent)** Sixth NATO phonetic squad member --
 Engineering specialist that merges Architect + Developer scanning for quick
