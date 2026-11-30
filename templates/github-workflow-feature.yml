@@ -1,0 +1,12 @@
+name: "didio: {{FEATURE_ID}}"
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tasks/features/{{FEATURE_ID}}-**'
+jobs:
+  pipeline:
+    uses: ./.github/workflows/didio-base.yml
+    with:
+      feature_id: "{{FEATURE_ID}}"
+    secrets: inherit

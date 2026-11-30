@@ -618,6 +618,18 @@ all `didio` subcommands in tables. Annotated example config
 (`docs/onboarding/example-didio-config.json`) with recommended defaults for new
 teams. Architecture and onboarding journey Mermaid diagrams. 12 E2E tests.
 
+**F70 (CI/CD Pipeline Integration)** GitHub Actions and Jenkins integration for
+the didio pipeline. CLI (`didio cicd`) with subcommands: `status` (config
+summary), `generate` (create GitHub Actions workflow YAML files from templates),
+`results` (format pipeline state as markdown), `post-results` (post to PR via
+`gh` CLI), `trigger` (fire Jenkins builds via webhook). Reusable base workflow
+template (`templates/github-workflow-base.yml`) with didio setup, pipeline
+execution, and results posting. Per-feature workflow template triggered on PR
+path changes. Jenkins pipeline template (`templates/jenkins-pipeline.groovy`)
+with parameterized builds and artifact archiving. DOB regression gate integration.
+All tools degrade gracefully when `gh`/`curl` are unavailable. Configure in
+`didio.config.json` under `cicd`. 15 E2E tests.
+
 ---
 
 ## Rate-limit recovery

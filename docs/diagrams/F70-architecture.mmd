@@ -1,0 +1,70 @@
+graph TB
+    subgraph CLI["didio CLI"]
+        CICD_CMD["didio cicd"]
+        CICD_STATUS["cicd status"]
+        CICD_GEN["cicd generate"]
+        CICD_RESULTS["cicd results"]
+        CICD_POST["cicd post-results"]
+        CICD_TRIGGER["cicd trigger"]
+    end
+
+    subgraph Engine["lib/cicd-engine.sh"]
+        CONFIG["Config Reader"]
+        GH_GEN["GitHub Workflow Generator"]
+        RESULTS_FMT["Results Formatter"]
+        PR_COMMENT["PR Comment Poster"]
+        JENKINS_TRIG["Jenkins Trigger"]
+        JENKINS_POLL["Jenkins Poller"]
+        DOB_REG["DOB Regression Gate"]
+    end
+
+    subgraph Templates["templates/"]
+        GH_BASE["github-workflow-base.yml"]
+        GH_FEAT["github-workflow-feature.yml"]
+        JENKINS_TPL["jenkins-pipeline.groovy"]
+    end
+
+    subgraph External["External Systems"]
+        GHA["GitHub Actions"]
+        JENKINS["Jenkins Server"]
+        GH_PR["GitHub PR"]
+        SLACK["Slack"]
+    end
+
+    subgraph Pipeline["didio Pipeline"]
+        RUN_PIPE["didio run-pipeline"]
+        STATE_FILE["pipeline-FXX.state.json"]
+        DOB_SCORES["DOB Scores"]
+    end
+
+    CICD_CMD --> CICD_STATUS
+    CICD_CMD --> CICD_GEN
+    CICD_CMD --> CICD_RESULTS
+    CICD_CMD --> CICD_POST
+    CICD_CMD --> CICD_TRIGGER
+
+    CICD_STATUS --> CONFIG
+    CICD_GEN --> GH_GEN
+    CICD_RESULTS --> RESULTS_FMT
+    CICD_POST --> PR_COMMENT
+    CICD_TRIGGER --> JENKINS_TRIG
+
+    GH_GEN --> GH_BASE
+    GH_GEN --> GH_FEAT
+    GH_GEN --> GHA
+
+    RESULTS_FMT --> STATE_FILE
+    RESULTS_FMT --> DOB_SCORES
+    PR_COMMENT --> GH_PR
+
+    JENKINS_TRIG --> JENKINS
+    JENKINS_POLL --> JENKINS
+
+    GHA --> RUN_PIPE
+    JENKINS --> RUN_PIPE
+    RUN_PIPE --> STATE_FILE
+
+    DOB_REG --> DOB_SCORES
+
+    CONFIG --> |"didio.config.json"| GH_GEN
+    CONFIG --> |"didio.config.json"| JENKINS_TRIG

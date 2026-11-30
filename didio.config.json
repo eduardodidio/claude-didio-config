@@ -342,6 +342,33 @@
       }
     ]
   },
+  "cicd": {
+    "enabled": false,
+    "github_actions": {
+      "enabled": false,
+      "workflow_dir": ".github/workflows",
+      "trigger_on": ["pull_request"],
+      "runner": "ubuntu-latest",
+      "claude_model": "sonnet",
+      "timeout_minutes": 30,
+      "post_results_as": "comment",
+      "fail_on_regression": true
+    },
+    "jenkins": {
+      "enabled": false,
+      "webhook_url": "",
+      "auth_method": "token",
+      "job_name": "didio-pipeline",
+      "trigger_on_promote": true,
+      "poll_interval_seconds": 30
+    },
+    "results": {
+      "post_to_pr": true,
+      "post_to_slack": false,
+      "include_dob_scores": true,
+      "include_test_summary": true
+    }
+  },
   "integrations": {
     "confluence": {
       "enabled": false,

@@ -1,0 +1,32 @@
+graph TD
+    subgraph GitHub_Flow["GitHub Actions Flow"]
+        DEV_PR["Developer opens PR"] --> GHA_TRIGGER["GitHub Actions triggers workflow"]
+        GHA_TRIGGER --> GHA_SETUP["Setup didio framework"]
+        GHA_SETUP --> GHA_PIPELINE["Run didio pipeline"]
+        GHA_PIPELINE --> GHA_RESULTS["Format pipeline results"]
+        GHA_RESULTS --> GHA_CHECK{{"Regression check?"}}
+        GHA_CHECK -->|Pass| GHA_COMMENT["Post results as PR comment"]
+        GHA_CHECK -->|Fail| GHA_FAIL["Mark PR check as failed"]
+        GHA_COMMENT --> GHA_DONE["PR updated with results"]
+        GHA_FAIL --> GHA_DONE
+    end
+
+    subgraph Jenkins_Flow["Jenkins Flow"]
+        PROMOTE["Card promoted on board"] --> JENKINS_HOOK["Webhook triggers Jenkins job"]
+        JENKINS_HOOK --> JENKINS_SETUP["Jenkins agent runs setup"]
+        JENKINS_SETUP --> JENKINS_PIPE["Run didio pipeline"]
+        JENKINS_PIPE --> JENKINS_RES["Format results"]
+        JENKINS_RES --> JENKINS_ARCHIVE["Archive pipeline state"]
+        JENKINS_ARCHIVE --> JENKINS_DONE["Build complete"]
+    end
+
+    subgraph CLI_Flow["Manual CLI Flow"]
+        CLI_GEN["didio cicd generate"] --> CLI_YAML["Workflow YAML created"]
+        CLI_YAML --> CLI_COMMIT["Commit to repo"]
+        CLI_COMMIT --> DEV_PR
+
+        CLI_STATUS["didio cicd status"] --> CLI_SHOW["Display config summary"]
+        CLI_RESULTS["didio cicd results FXX"] --> CLI_MD["Display markdown results"]
+        CLI_POST["didio cicd post-results FXX --pr N"] --> GHA_COMMENT
+        CLI_TRIGGER["didio cicd trigger FXX"] --> JENKINS_HOOK
+    end

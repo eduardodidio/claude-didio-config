@@ -216,6 +216,9 @@ else:
   vm)
     exec "$DIDIO_HOME/bin/didio-vm.sh" "$@"
     ;;
+  cicd)
+    exec "$DIDIO_HOME/bin/didio-cicd.sh" "$@"
+    ;;
   delta)
     DL_SUB="${1:-scan}"
     shift || true
@@ -557,6 +560,16 @@ Usage:
       Uses sidecar .confluence-meta.json files for link tracking.
       Configure in didio.config.json under integrations.confluence.
       Environment: CONFLUENCE_USER_EMAIL, CONFLUENCE_API_TOKEN or CONFLUENCE_PAT.
+
+  didio cicd status
+  didio cicd generate [--feature FXX]
+  didio cicd results <FXX>
+  didio cicd post-results <FXX> --pr <N>
+  didio cicd trigger <FXX>
+      CI/CD pipeline integration. Generate GitHub Actions workflows that
+      run didio pipelines on PRs, trigger Jenkins builds, and post pipeline
+      results as PR comments. Configure in didio.config.json under "cicd".
+      Requires gh CLI for PR comments, curl for Jenkins triggers.
 
   didio demo setup|start|teardown|reset|status
       Demo environment manager for presentations. Seeds realistic sample

@@ -1,0 +1,35 @@
+name: didio pipeline
+on:
+  workflow_call:
+    inputs:
+      feature_id:
+        required: true
+        type: string
+      skip_handler:
+        required: false
+        type: boolean
+        default: true
+jobs:
+  pipeline:
+    runs-on: {{RUNNER}}
+    timeout-minutes: {{TIMEOUT}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup didio
+        run: |
+          export DIDIO_HOME="$HOME/.claude-didio-config"
+          # Install framework if not cached
+          if [ ! -d "$DIDIO_HOME" ]; then
+            git clone https://github.com/eduardodidio/claude-didio-config.git "$DIDIO_HOME"
+          fi
+          export PATH="$DIDIO_HOME/bin:$PATH"
+      - name: Run pipeline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DIDIO_CI: "1"
+        run: |
+          didio run-pipeline ${{ inputs.feature_id }} --skip-handler --skip-post-review
+      - name: Post results
+        if: always()
+        run: |
+          didio cicd results ${{ inputs.feature_id }}
