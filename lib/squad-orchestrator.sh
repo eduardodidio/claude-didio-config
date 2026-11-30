@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# squad-orchestrator.sh -- Coordinated Bravo+Charlie+Delta+Echo+Foxtrot+Golf scanning.
+# squad-orchestrator.sh -- Coordinated Bravo+Charlie+Delta+Echo+Foxtrot+Golf+Hotel scanning.
 #
 # Source this file (do NOT execute directly):
 #   source "$DIDIO_HOME/lib/squad-orchestrator.sh"
@@ -44,7 +44,7 @@ _squad_correlate() {
   local root_py; root_py="$(_squad_native_path "$root")"
 
   # Combine all findings per squad member
-  local all_bravo="[]" all_charlie="[]" all_delta="[]" all_echo="[]" all_foxtrot="[]" all_golf="[]"
+  local all_bravo="[]" all_charlie="[]" all_delta="[]" all_echo="[]" all_foxtrot="[]" all_golf="[]" all_hotel="[]"
   if type _bravo_scan_pipelines &>/dev/null 2>&1; then
     all_bravo="$(python3 -c "
 import json,sys
@@ -89,6 +89,14 @@ import json,sys
 a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
 print(json.dumps(a))
 " "${_GOLF_TOKEN_FINDINGS:-[]}" "${_GOLF_RESOURCE_FINDINGS:-[]}" "${_GOLF_COST_FINDINGS:-[]}" "${_GOLF_SCHEDULE_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
+  fi
+
+  if type _hotel_scan_owasp &>/dev/null 2>&1; then
+    all_hotel="$(python3 -c "
+import json,sys
+a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
+print(json.dumps(a))
+" "${_HOTEL_OWASP_FINDINGS:-[]}" "${_HOTEL_DEPS_FINDINGS:-[]}" "${_HOTEL_POSTURE_FINDINGS:-[]}" "${_HOTEL_REMEDIATION_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
   fi
 
   python3 -c "
@@ -176,8 +184,28 @@ if 'token_budget_critical' in golf_types:
             'scanners': ['golf']
         })
 
+# Pattern 8: OWASP findings + Delta secrets = critical security posture
+hotel_f = json.loads(sys.argv[6])
+hotel_types = {f.get('type','') for f in hotel_f}
+if 'owasp_finding' in hotel_types and ('secret_file' in delta_types or 'embedded_secret' in delta_types):
+    correlations.append({
+        'type': 'critical_security_posture',
+        'detail': 'OWASP vulnerability patterns combined with secrets in codebase -- critical security posture',
+        'severity': 'critical',
+        'scanners': ['hotel', 'delta']
+    })
+
+# Pattern 9: Dependency vulnerabilities + failed pipelines = supply chain risk
+if 'known_vulnerable_package' in hotel_types and ('failed_pipeline' in bravo_types or 'stuck_pipeline' in bravo_types):
+    correlations.append({
+        'type': 'supply_chain_risk',
+        'detail': 'Known vulnerable dependencies combined with failed pipelines -- supply chain risk',
+        'severity': 'critical',
+        'scanners': ['hotel', 'bravo']
+    })
+
 print(json.dumps(correlations))
-" "$all_bravo" "$all_charlie" "$all_delta" "$all_foxtrot" "$all_golf"
+" "$all_bravo" "$all_charlie" "$all_delta" "$all_foxtrot" "$all_golf" "$all_hotel"
 }
 
 # ---------------------------------------------------------------------------
@@ -199,6 +227,7 @@ _squad_write_report() {
   local echo_status="${6:-disabled}"
   local foxtrot_status="${7:-disabled}"
   local golf_status="${8:-disabled}"
+  local hotel_status="${9:-disabled}"
 
   mkdir -p "$report_dir"
 
@@ -210,6 +239,7 @@ report_file = sys.argv[1]; report_dir = sys.argv[2]
 overall = sys.argv[3]; correlations = json.loads(sys.argv[4])
 bravo_s = sys.argv[5]; charlie_s = sys.argv[6]; delta_s = sys.argv[7]
 echo_s = sys.argv[8]; foxtrot_s = sys.argv[9]; golf_s = sys.argv[10]
+hotel_s = sys.argv[11] if len(sys.argv) > 11 else 'disabled'
 
 now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
@@ -222,7 +252,8 @@ report = {
         'delta': delta_s,
         'echo': echo_s,
         'foxtrot': foxtrot_s,
-        'golf': golf_s
+        'golf': golf_s,
+        'hotel': hotel_s
     },
     'correlations': correlations,
     'overall_status': overall,
@@ -237,7 +268,7 @@ while len(reports) > 50: os.remove(reports.pop(0))
 
 print(report_file)
 " "$report_file_py" "$report_dir_py" "$overall" "$correlations" \
-  "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status"
+  "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$hotel_status"
 }
 
 # ---------------------------------------------------------------------------
@@ -310,7 +341,7 @@ squad_scan_all() {
   local config_file="$root/didio.config.json"
 
   # Check which scanners are enabled
-  local bravo_enabled charlie_enabled delta_enabled echo_enabled foxtrot_enabled golf_enabled
+  local bravo_enabled charlie_enabled delta_enabled echo_enabled foxtrot_enabled golf_enabled hotel_enabled
   bravo_enabled="$(python3 -c "
 import json,sys
 try:
@@ -359,7 +390,15 @@ try:
 except: print('false')
 " "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
 
-  local bravo_status="disabled" charlie_status="disabled" delta_status="disabled" echo_status="disabled" foxtrot_status="disabled" golf_status="disabled"
+  hotel_enabled="$(python3 -c "
+import json,sys
+try:
+    with open(sys.argv[1],'r') as f: d=json.load(f)
+    print(str(d.get('meta_agents',{}).get('blackhawk_hotel',{}).get('enabled',False)).lower())
+except: print('false')
+" "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
+
+  local bravo_status="disabled" charlie_status="disabled" delta_status="disabled" echo_status="disabled" foxtrot_status="disabled" golf_status="disabled" hotel_status="disabled"
 
   # Run enabled scanners
   if [[ "$bravo_enabled" == "true" ]] && type _bravo_scan_pipelines &>/dev/null; then
@@ -428,9 +467,61 @@ except: print('false')
     echo "[squad] Golf: disabled/unavailable"
   fi
 
+  if [[ "$hotel_enabled" == "true" ]] && type _hotel_scan_owasp &>/dev/null; then
+    _hotel_scan_owasp
+    _hotel_scan_dependencies
+    _hotel_scan_posture
+    _hotel_scan_remediation
+    hotel_status="$(_hotel_worst_status "$_HOTEL_OWASP_STATUS" "$_HOTEL_DEPS_STATUS" "$_HOTEL_POSTURE_STATUS" "$_HOTEL_REMEDIATION_STATUS")"
+    echo "[squad] Hotel: $hotel_status"
+  else
+    echo "[squad] Hotel: disabled/unavailable"
+  fi
+
+  # Auto-healing post-scan step (F67)
+  local heal_status="disabled"
+  local heal_enabled
+  heal_enabled="$(python3 -c "
+import json,sys
+try:
+    with open(sys.argv[1],'r') as f: d=json.load(f)
+    print(str(d.get('auto_healing',{}).get('enabled',False)).lower())
+except: print('false')
+" "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
+
+  if [[ "$heal_enabled" == "true" ]] && type _heal_scan_stuck &>/dev/null; then
+    _heal_scan_stuck
+    _heal_scan_health
+    heal_status="$(_squad_worst_status "$_HEAL_STUCK_STATUS" "$_HEAL_HEALTH_STATUS")"
+    echo "[squad] AutoHeal: $heal_status"
+
+    # If findings exist and not dry-run, attempt recovery
+    local heal_has_findings
+    heal_has_findings="$(python3 -c "
+import json,sys
+stuck = json.loads(sys.argv[1])
+health = json.loads(sys.argv[2])
+actionable = [f for f in stuck + health if f.get('severity') in ('warning','critical')]
+print('yes' if actionable else 'no')
+" "$_HEAL_STUCK_FINDINGS" "$_HEAL_HEALTH_FINDINGS" 2>/dev/null || echo "no")"
+
+    if [[ $dry_run -eq 0 && "$heal_has_findings" == "yes" ]]; then
+      _heal_attempt_recovery
+      _heal_verify_recovery
+      heal_status="$(_squad_worst_status "$_HEAL_STUCK_STATUS" "$_HEAL_HEALTH_STATUS" "$_HEAL_RECOVERY_STATUS" "$_HEAL_VERIFY_STATUS")"
+    fi
+
+    # Correlation: stuck pipelines + agent health critical = system degradation
+    if [[ "$_HEAL_STUCK_STATUS" != "ok" && "$_HEAL_HEALTH_STATUS" == "critical" ]]; then
+      echo "[squad] AutoHeal CORRELATION: stuck pipelines + critical agent health = system degradation"
+    fi
+  else
+    echo "[squad] AutoHeal: disabled/unavailable"
+  fi
+
   # Correlate across scanners
   local correlations="[]"
-  if [[ "$bravo_status" != "disabled" || "$charlie_status" != "disabled" || "$delta_status" != "disabled" || "$echo_status" != "disabled" || "$foxtrot_status" != "disabled" || "$golf_status" != "disabled" ]]; then
+  if [[ "$bravo_status" != "disabled" || "$charlie_status" != "disabled" || "$delta_status" != "disabled" || "$echo_status" != "disabled" || "$foxtrot_status" != "disabled" || "$golf_status" != "disabled" || "$hotel_status" != "disabled" ]]; then
     correlations="$(_squad_correlate)"
   fi
 
@@ -443,11 +534,11 @@ except: print('false')
 
   # Overall = worst of all statuses + correlations
   local overall
-  overall="$(_squad_worst_status "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$correlation_status")"
+  overall="$(_squad_worst_status "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$hotel_status" "$heal_status" "$correlation_status")"
 
   # Write report
   local report_file
-  report_file="$(_squad_write_report "$overall" "$correlations" "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status")"
+  report_file="$(_squad_write_report "$overall" "$correlations" "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$hotel_status")"
 
   # Create correlation cards (unless dry-run)
   local correlation_count
@@ -459,7 +550,7 @@ except: print('false')
 
   local mode="Scan"
   [[ $dry_run -eq 1 ]] && mode="DRY RUN"
-  echo "[squad] ${mode} complete: bravo=${bravo_status} charlie=${charlie_status} delta=${delta_status} echo=${echo_status} foxtrot=${foxtrot_status} golf=${golf_status} correlations=${correlation_count} overall=${overall}"
+  echo "[squad] ${mode} complete: bravo=${bravo_status} charlie=${charlie_status} delta=${delta_status} echo=${echo_status} foxtrot=${foxtrot_status} golf=${golf_status} hotel=${hotel_status} heal=${heal_status} correlations=${correlation_count} overall=${overall}"
   if [[ -n "${report_file:-}" ]]; then
     echo "[squad] Report: ${report_file}"
   fi

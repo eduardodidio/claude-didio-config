@@ -98,6 +98,11 @@
       "model": "sonnet",
       "fallback": "haiku",
       "effort": "medium"
+    },
+    "hotel": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
     }
   },
   "models_economy": {
@@ -158,6 +163,10 @@
       "fallback": "haiku"
     },
     "golf": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "hotel": {
       "model": "haiku",
       "fallback": "haiku"
     }
@@ -270,6 +279,18 @@
       "token_budget_critical_pct": 90,
       "cost_per_1k_tokens": 0.015,
       "track_historical": true
+    },
+    "blackhawk_hotel": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "scan_interval_minutes": 30,
+      "owasp_categories": ["A1", "A2", "A3", "A5", "A6", "A7", "A9", "A10"],
+      "posture_weights": { "secrets": 30, "shell": 20, "owasp": 30, "deps": 20 },
+      "remediation_enabled": true
     }
   },
   "research": {
@@ -410,6 +431,15 @@
       "include_dob_scores": true,
       "include_test_summary": true
     }
+  },
+  "auto_healing": {
+    "enabled": true,
+    "stale_pipeline_minutes": 30,
+    "health_check_interval_minutes": 15,
+    "max_auto_recoveries_per_hour": 5,
+    "auto_restart_pipelines": false,
+    "notify_on_heal": true,
+    "healing_log_max_entries": 500
   },
   "integrations": {
     "confluence": {

@@ -1,0 +1,29 @@
+journey
+    title F67 Squad Auto-Healing Journey
+    section Pipeline Gets Stuck
+        Pipeline starts running: 5: Pipeline
+        Pipeline stops updating: 2: Pipeline
+        Updated_at exceeds threshold: 1: Pipeline
+    section Auto-Heal Detects
+        Stuck scanner runs: 5: AutoHeal
+        Finds stale pipeline: 4: AutoHeal
+        Finds zombie signals: 4: AutoHeal
+        Finds orphan locks: 4: AutoHeal
+    section Recovery Attempt
+        Check rate limit: 5: AutoHeal
+        Mark stale as failed: 4: AutoHeal
+        Mark zombie as stopped: 4: AutoHeal
+        Remove orphan locks: 5: AutoHeal
+        Append healing log: 5: AutoHeal
+    section War Room Card
+        Create recommendation card: 5: AutoHeal
+        Card appears on board: 5: WarRoom
+    section Operator Review
+        Operator sees card: 5: Operator
+        Reviews healing action: 4: Operator
+        Decides to restart: 5: Operator
+        Manually triggers pipeline: 5: Operator
+    section Verification
+        Re-scan stuck items: 5: AutoHeal
+        Confirm count reduced: 5: AutoHeal
+        Write final report: 5: AutoHeal

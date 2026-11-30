@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph Hotel["Hotel Agent -- Advanced Security"]
+        OWASP["OWASP Top 10 Scanner\nA1-Injection, A2-Auth, A3-Data\nA5-Access, A6-Misconfig, A7-XSS\nA9-Components, A10-Logging"]
+        DEPS["Dependency Scanner\npackage.json, requirements.txt\nCargo.toml, lock files\nKnown CVE patterns"]
+        POSTURE["Security Posture Scanner\nAggregate Delta + Hotel\nWeighted score 0-100\nHistorical comparison"]
+        REMEDIATION["Remediation Engine\nCode examples per finding\nConfig change suggestions\nPriority: immediate/short-term/backlog"]
+    end
+
+    subgraph Delta["Delta Agent -- Basic Security"]
+        SECRETS["Secrets Detection"]
+        SHELL["Shell Safety"]
+        GUARDRAILS["Guardrail Compliance"]
+        PERMS["Permission Checks"]
+    end
+
+    subgraph Outputs["Output"]
+        REPORT["hotel-report-*.json\nlogs/agents/"]
+        CARDS["War Room Cards\n[Hotel] findings"]
+        HUMAN["Human Reports\nOWASP report\nPosture report"]
+    end
+
+    subgraph Squad["Squad Orchestrator"]
+        CORR["Cross-Scanner Correlations"]
+        SQUAD_RPT["squad-report-*.json"]
+    end
+
+    OWASP --> POSTURE
+    DEPS --> POSTURE
+    OWASP --> REMEDIATION
+    DEPS --> REMEDIATION
+
+    Delta --> POSTURE
+
+    OWASP --> REPORT
+    DEPS --> REPORT
+    POSTURE --> REPORT
+    REMEDIATION --> REPORT
+
+    REPORT --> CARDS
+    REPORT --> HUMAN
+
+    Hotel --> CORR
+    Delta --> CORR
+    CORR --> SQUAD_RPT

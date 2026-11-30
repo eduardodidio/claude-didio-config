@@ -333,6 +333,42 @@ else:
         echo "didio golf: unknown subcommand '$GL_SUB'. Try 'didio golf help'." >&2
         exit 1 ;;
     esac ;;
+  hotel)
+    HT_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$HT_SUB" in
+      scan|owasp|posture)  exec "$DIDIO_HOME/bin/didio-hotel-security.sh" "$HT_SUB" "$@" ;;
+      help)
+        echo "Usage: didio hotel <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan      Run Hotel advanced security scanner (default)"
+        echo "  owasp     Generate OWASP Top 10 report"
+        echo "  posture   Generate security posture report"
+        echo ""
+        echo "Run 'didio hotel scan --help' for details."
+        ;;
+      *)
+        echo "didio hotel: unknown subcommand '$HT_SUB'. Try 'didio hotel help'." >&2
+        exit 1 ;;
+    esac ;;
+  heal)
+    HL_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$HL_SUB" in
+      scan|heal|status)  exec "$DIDIO_HOME/bin/didio-heal.sh" "$HL_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio heal <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan     Detect stuck pipelines and health issues (default)"
+        echo "  heal     Detect + attempt automatic recovery"
+        echo "  status   Show healing status report"
+        echo ""
+        echo "Run 'didio heal scan --help' for details."
+        ;;
+      *)
+        echo "didio heal: unknown subcommand '$HL_SUB'. Try 'didio heal help'." >&2
+        exit 1 ;;
+    esac ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"
@@ -536,6 +572,24 @@ Usage:
       generates a human-readable token budget report. Cost generates a cost
       projection report with backlog estimates.
       Options: --dry-run, --continuous, --once (default).
+
+  didio hotel scan [OPTIONS]
+  didio hotel owasp
+  didio hotel posture
+      Black Hawk Hotel advanced security agent. Scan runs all 4 scanners (OWASP
+      Top 10 patterns, dependency vulnerabilities, security posture scoring,
+      remediation recommendations). Owasp generates a human-readable OWASP
+      report. Posture generates a security posture report with weighted scoring.
+      Options: --dry-run, --continuous, --once (default).
+
+  didio heal scan [OPTIONS]
+  didio heal heal
+  didio heal status
+      Squad Auto-Healing (F67). Detect stuck pipelines, zombie signals,
+      orphan locks, and agent health degradation. Heal mode attempts safe
+      recovery: marks stale pipelines as failed, removes orphan locks,
+      creates War Room cards recommending restart. NEVER auto-restarts.
+      Options: --dry-run, --once (default).
 
   didio blackhawk triage [args...]
       Run Black Hawk Alpha triage on War Room cards.

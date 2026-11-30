@@ -1,0 +1,51 @@
+flowchart TD
+    subgraph "F67 Auto-Healing Engine"
+        A[heal_scan_all] --> B[_heal_scan_stuck]
+        A --> C[_heal_scan_health]
+
+        B --> B1[Scan pipeline-*.state.json]
+        B1 --> B2{Status = running<br/>AND updated_at > threshold?}
+        B2 -->|Yes| B3[Stuck Pipeline]
+        B2 -->|No| B4[Check stop signal + running]
+        B4 -->|Yes| B5[Zombie Pipeline]
+        B4 -->|No| B6[Check orphan locks]
+        B6 -->|Orphan found| B7[Orphan Lock]
+
+        C --> C1[Scan agent reports<br/>bravo/charlie/delta/echo/foxtrot/golf]
+        C1 --> C2[Aggregate health metrics]
+        C2 --> C3{Critical streak >= 3?}
+        C3 -->|Yes| C4[Critical Agent Alert]
+        C3 -->|No| C5[Health Summary]
+
+        B3 & B5 & B7 --> D{--heal flag?}
+        D -->|Yes| E[_heal_attempt_recovery]
+        D -->|No| F[_heal_create_cards]
+
+        E --> E1[Check rate limit<br/>max recoveries/hour]
+        E1 --> E2[Mark stale as failed]
+        E1 --> E3[Mark zombie as stopped]
+        E1 --> E4[Remove orphan locks]
+        E2 & E3 & E4 --> E5[Append healing-log.json]
+        E5 --> E6[Create War Room cards<br/>with restart recommendation]
+
+        E6 --> G[_heal_verify_recovery]
+        G --> G1[Re-scan stuck items]
+        G1 --> G2[Compare before/after counts]
+
+        F --> H[_heal_write_report]
+        G2 --> H
+        H --> I[healing-report-TIMESTAMP.json<br/>max 50 retention]
+    end
+
+    subgraph "Integration Points"
+        J[Squad Orchestrator] -->|post-scan step| A
+        K[didio heal CLI] --> A
+        L[didio.config.json] -->|auto_healing block| A
+        I --> M[War Room Board]
+        E6 --> M
+    end
+
+    style A fill:#2d5f8a,color:#fff
+    style E fill:#8a4a2d,color:#fff
+    style G fill:#2d8a4a,color:#fff
+    style M fill:#8a2d5f,color:#fff

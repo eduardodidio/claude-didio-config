@@ -659,6 +659,37 @@ cross-scanner correlation: token budget critical + multiple active
 pipelines = cost overrun risk. Configurable via
 `meta_agents.blackhawk_golf`. 12 E2E tests.
 
+**F66 (Hotel Advanced Security Agent)** Eighth NATO phonetic squad member --
+Advanced Security specialist that provides deep application security scanning
+beyond Delta's basic hygiene. Four scanners: OWASP Top 10 (pattern-matches
+code for injection, XSS, broken auth, sensitive data exposure, broken access
+control, security misconfig, known vulnerable components, insufficient
+logging), Dependency Vulnerabilities (scans package.json, requirements.txt,
+Cargo.toml for known CVE patterns, missing lockfiles, unpinned deps),
+Security Posture (aggregates Delta + Hotel findings into weighted 0-100
+score with historical trend tracking), Remediation Engine (generates
+specific fix suggestions with code examples and priority levels). CLI
+(`didio hotel`) with subcommands: `scan` (all scanners), `owasp`
+(human-readable OWASP report), `posture` (security posture report).
+Integrated into Squad Orchestrator with cross-scanner correlations: OWASP
+findings + Delta secrets = critical security posture; dependency
+vulnerabilities + failed pipelines = supply chain risk. Configurable via
+`meta_agents.blackhawk_hotel`. 12 E2E tests.
+
+**F67 (Squad Auto-Healing)** Cross-cutting self-healing capability for the
+Black Hawk squad. Detects stuck pipelines (stale running state past configurable
+threshold), zombie signals (stop signal present but pipeline still running),
+orphan lock files (lock with no active pipeline), and agent health degradation
+(critical streaks across squad reports). Recovery is conservative: marks stale
+pipelines as failed, removes orphan locks, marks zombie pipelines as stopped,
+and creates War Room cards recommending restart -- never auto-restarts pipelines.
+Rate-limited to max N recoveries per hour. Append-only healing log for full
+audit trail. CLI (`didio heal`) with subcommands: `scan` (detect only), `heal`
+(detect + recover), `status` (human-readable report). Integrated into Squad
+Orchestrator as a post-scan step with correlation: stuck pipelines + critical
+agent health = system degradation. Configurable via `auto_healing` block in
+`didio.config.json`. 14 E2E tests.
+
 ---
 
 ## Rate-limit recovery
