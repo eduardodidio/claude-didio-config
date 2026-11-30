@@ -451,7 +451,7 @@ fi
 # ─── Summary ──────────────────────────────────────────────────────────────────
 TOTAL=$(( PASS + FAIL ))
 echo ""
-echo "=== Results: $PASS/$TOTAL passed ==="
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 if [[ $FAIL -gt 0 ]]; then
   echo "FAILED: $FAIL test(s)"
   exit 1

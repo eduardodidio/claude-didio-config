@@ -3,7 +3,7 @@
 # Verifica skills/SPEC.md + skills/_example.md: front-matter, override-block
 # balance, sentinel preservation, e detecção de blocks desbalanceados.
 
-set -uo pipefail
+set -euo pipefail
 
 SKILLS_DIR="${DIDIO_HOME:-$HOME/.claude-didio-config}/skills"
 PASS=0
@@ -132,5 +132,5 @@ else
 fi
 
 echo ""
-echo "=== Results: $PASS passed, $FAIL failed ==="
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

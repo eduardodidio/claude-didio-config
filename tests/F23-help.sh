@@ -61,5 +61,5 @@ else
 fi
 
 echo
-echo "[F23-T06] pass=$pass fail=$fail"
+echo "TAP: $pass/$((pass + fail)) passed, $fail failed"
 exit $(( fail > 0 ? 1 : 0 ))

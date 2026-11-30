@@ -17,6 +17,9 @@
 #   _telemetry_scan_errors     Failed spans report
 #   _telemetry_scan_critical_path  Longest path in trace
 
+[[ -n "${_TELEMETRY_LOADED:-}" ]] && return 0
+_TELEMETRY_LOADED=1
+
 # -- Resolve lib dir --
 _TEL_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PYTHONPATH="${_TEL_LIB_DIR}${PYTHONPATH:+:$PYTHONPATH}"

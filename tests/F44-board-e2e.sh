@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # F44-board-e2e.sh -- E2E tests for the Live Kanban Board server
 # TAP protocol output
-set -uo pipefail
+set -euo pipefail
 
 echo "1..8"
 
@@ -203,5 +203,5 @@ else
 fi
 
 # --- Summary ---
-echo "# Tests: $TOTAL  Passed: $PASS  Failed: $FAIL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

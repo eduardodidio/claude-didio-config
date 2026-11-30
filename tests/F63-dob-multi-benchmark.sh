@@ -3,7 +3,7 @@
 # Tests: fixture validation, dob-run K=3, dob-score, dob-multi comparison, dob-chart, statistics
 # Output: TAP protocol
 # Usage: bash tests/F63-dob-multi-benchmark.sh
-set -uo pipefail
+set -euo pipefail
 
 # ---------------------------------------------------------------------------
 # Setup
@@ -388,7 +388,7 @@ fi
 # ===================================================================
 echo "1..$TESTS"
 
-echo "# Total: $TESTS tests, $FAILURES failures"
+echo "TAP: $((TESTS - FAILURES))/$TESTS passed, $FAILURES failed"
 if [[ $FAILURES -eq 0 ]]; then
   echo "# PASS: all F63 DOB multi-feature benchmark tests passed"
   exit 0

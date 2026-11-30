@@ -77,5 +77,5 @@ DIDIO_DRY_RUN=1 DIDIO_HOME="$PROJECT_ROOT" \
 
 rm -rf /tmp/f12-smoke
 
-echo "== Result: $PASS passed, $FAIL failed =="
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

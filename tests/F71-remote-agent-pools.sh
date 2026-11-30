@@ -364,5 +364,5 @@ fi
 # Summary
 # ---------------------------------------------------------------------------
 echo ""
-echo "# Tests: $((PASS + FAIL))/$TOTAL  Pass: $PASS  Fail: $FAIL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

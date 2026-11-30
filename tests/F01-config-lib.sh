@@ -86,7 +86,7 @@ run_case "didio_model_for_role unchanged (no config) -> empty" "" "$(didio_model
 run_case "didio_fallback_for_role unchanged (no config) -> empty" "" "$(didio_fallback_for_role developer)"
 
 echo ""
-echo "Total: $TOTAL_PASS passed, $TOTAL_FAIL failed"
+echo "TAP: $TOTAL_PASS/$((TOTAL_PASS + TOTAL_FAIL)) passed, $TOTAL_FAIL failed"
 
 if (( TOTAL_FAIL > 0 )); then
   exit 1

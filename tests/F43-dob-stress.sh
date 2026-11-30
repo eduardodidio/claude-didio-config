@@ -3,7 +3,7 @@
 # Comprehensive edge-case and stress tests for the DOB benchmark system.
 # Output: TAP protocol (Test Anything Protocol)
 # Usage: bash tests/F43-dob-stress.sh
-set -uo pipefail
+set -euo pipefail
 
 # ---------------------------------------------------------------------------
 # Setup — project root, temp workspace, cleanup trap
@@ -705,7 +705,7 @@ fi
 echo "1..$TESTS"
 
 # --- Summary ---
-echo "# Total: $TESTS tests, $FAILURES failures"
+echo "TAP: $((TESTS - FAILURES))/$TESTS passed, $FAILURES failed"
 if [[ $FAILURES -eq 0 ]]; then
   echo "# PASS: all DOB stress tests passed"
   exit 0

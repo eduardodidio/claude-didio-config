@@ -132,5 +132,5 @@ echo "$out" | grep -qi 'claude' && ok "message names claude" || fail "message do
 echo "$out" | grep -q 'DRY_RUN' && fail "agent was spawned despite preflight failure" \
   || ok "no agent spawned"
 
-echo "== Result: $PASS passed, $FAIL failed =="
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

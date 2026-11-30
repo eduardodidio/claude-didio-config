@@ -93,5 +93,5 @@ sys.exit(0 if r.get("web_search_budget") == 5 and r.get("web_fetch_budget") == 3
 '
 
 echo ""
-echo "F14 smoke: $PASS checks passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

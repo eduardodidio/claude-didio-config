@@ -256,7 +256,7 @@ tap_check "T15: Cargo.toml has all required dependencies" _t15
 
 # --- Summary ---
 echo ""
-echo "# Tests: $TOTAL, Pass: $PASS, Fail: $FAIL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 if [[ $FAIL -gt 0 ]]; then
   exit 1
 fi

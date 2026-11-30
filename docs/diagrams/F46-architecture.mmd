@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph Concurrent["Concurrent Agent Access"]
+        A1[Agent 1<br/>Card Writer]
+        A2[Agent 2<br/>Card Writer]
+        A3[Agent 3<br/>Alert Writer]
+    end
+
+    subgraph FileLock["didio_filelock.py"]
+        NX[next_seq_id<br/>Atomic ID generation]
+        AW[atomic_write_json<br/>Lock + write + unlock]
+        LK[fcntl.flock / msvcrt.locking<br/>Cross-platform file lock]
+    end
+
+    subgraph Storage["War Room Storage"]
+        CD[logs/warroom/cards/<br/>WR-YYYYMMDD-NNN.json]
+        AL[logs/warroom/alerts/<br/>alert-YYYYMMDD-NNN.json]
+        SQ[logs/agents/<br/>*.state.json]
+    end
+
+    A1 --> NX
+    A2 --> NX
+    A3 --> NX
+    NX --> LK
+    LK --> AW
+    AW --> CD
+    AW --> AL
+    AW --> SQ
+
+    style FileLock fill:#f9f,stroke:#333,stroke-width:2px
+    style Concurrent fill:#bbf,stroke:#333
+    style Storage fill:#bfb,stroke:#333

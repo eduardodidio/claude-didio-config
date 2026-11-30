@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # F53-drag-drop-e2e.sh -- E2E tests for Board Drag-and-Drop Card Movement
 # TAP protocol output
-set -uo pipefail
+set -euo pipefail
 
 echo "1..7"
 
@@ -136,5 +136,5 @@ else
 fi
 
 # --- Summary ---
-echo "# Tests: $TOTAL  Passed: $PASS  Failed: $FAIL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

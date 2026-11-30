@@ -110,7 +110,7 @@ fi
 
 echo ""
 echo "================================"
-echo "Results: $PASS passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 
 if (( FAIL > 0 )); then
   echo "FAILURES:"

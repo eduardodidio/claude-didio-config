@@ -114,6 +114,6 @@ grep -q 'dob-regression' bin/didio && report PASS "dob-regression wired in CLI" 
 # --- Summary ---
 echo ""
 TOTAL=$((PASS + FAIL))
-echo "=== Results: $PASS/$TOTAL passed, $FAIL failed ==="
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && echo "PASS: DOB smoke test" || echo "FAIL: DOB smoke test"
 exit $FAIL

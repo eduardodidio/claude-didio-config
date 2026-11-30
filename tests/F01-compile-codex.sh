@@ -206,5 +206,5 @@ assert_pass "sentinels preserved in codex prompt (all target)" \
 # Summary
 # ---------------------------------------------------------------------------
 echo
-echo "F01 compile-skills (Codex target): $PASS assertions passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 exit $FAIL

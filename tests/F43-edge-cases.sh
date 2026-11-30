@@ -379,7 +379,7 @@ fi
 # Summary
 # ---------------------------------------------------------------------------
 echo ""
-echo "# F43 Edge Cases: $PASS/$TOTAL passed, $FAIL failed"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 
 # Cleanup mesh temp
 rm -rf "$MESH_TMPDIR"

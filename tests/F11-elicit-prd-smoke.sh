@@ -167,5 +167,5 @@ assert_grep_zero "Task tool" \
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
-echo "RESULT: $PASS passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] || exit 1

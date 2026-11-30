@@ -53,5 +53,5 @@ if [[ $count -eq 0 ]]; then
 fi
 
 echo
-echo "[F27] pass=$pass fail=$fail"
+echo "TAP: $pass/$((pass + fail)) passed, $fail failed"
 exit $(( fail > 0 ? 1 : 0 ))

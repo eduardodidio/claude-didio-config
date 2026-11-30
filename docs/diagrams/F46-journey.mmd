@@ -1,0 +1,15 @@
+flowchart LR
+    A[Agent needs<br/>to write card] --> B{Lock file<br/>exists?}
+    B -->|No| C[Create lock<br/>acquire flock]
+    B -->|Yes| D[Wait for<br/>lock release]
+    D --> C
+    C --> E[Generate<br/>sequential ID]
+    E --> F[Write JSON<br/>atomically]
+    F --> G[Release lock]
+    G --> H[Card safely<br/>persisted]
+
+    I[Another agent<br/>concurrent write] --> B
+
+    style C fill:#f9f,stroke:#333
+    style F fill:#bfb,stroke:#333
+    style D fill:#fbb,stroke:#333

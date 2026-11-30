@@ -253,7 +253,7 @@ fi
 # --- Summary ---
 echo ""
 echo "=== F66 Hotel Security Results ==="
-echo "  Total: $TOTAL  Pass: $PASS  Fail: $FAIL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 echo ""
 
 if [[ $FAIL -gt 0 ]]; then

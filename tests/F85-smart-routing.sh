@@ -397,5 +397,5 @@ else
 fi
 
 echo ""
-echo "# F85 Smart Routing: $PASS passed, $FAIL failed out of 12"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

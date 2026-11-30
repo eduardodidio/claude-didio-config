@@ -3,7 +3,7 @@
 # Tests: range validation (clamping), non-numeric rejection, real-world DOB run
 # Output: TAP protocol
 # Usage: bash tests/F52-dob-validation.sh
-set -uo pipefail
+set -euo pipefail
 
 # ---------------------------------------------------------------------------
 # Setup
@@ -305,8 +305,8 @@ fixture = {'name': 'non-numeric', 'metrics': metrics}
 with open('$WS10/tests/dob-fixtures/non-numeric.json', 'w') as f:
     json.dump(fixture, f, indent=2)
 "
-(cd "$WS10" && bash "$RUNNER" --fixture non-numeric --k 1 >/dev/null 2>&1)
-RC=$?
+RC=0
+(cd "$WS10" && bash "$RUNNER" --fixture non-numeric --k 1 >/dev/null 2>&1) || RC=$?
 if [[ $RC -ne 0 ]]; then
   tap_ok "Non-numeric: string value causes ERROR (exit=$RC)"
 else
@@ -450,7 +450,7 @@ fi
 # ===================================================================
 echo "1..$TESTS"
 
-echo "# Total: $TESTS tests, $FAILURES failures"
+echo "TAP: $((TESTS - FAILURES))/$TESTS passed, $FAILURES failed"
 if [[ $FAILURES -eq 0 ]]; then
   echo "# PASS: all F52 DOB validation tests passed"
   exit 0

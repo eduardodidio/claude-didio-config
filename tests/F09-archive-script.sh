@@ -2,7 +2,7 @@
 # F09-archive-script.sh — smoke tests for didio-archive-feature.sh
 # Tests all modes: default, --list, --dry-run, --force, --help
 # Uses git-dated fixtures so last_commit_age_days is deterministic.
-set -u
+set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -405,7 +405,7 @@ fi
 # ─── Summary ─────────────────────────────────────────────────────────────────
 echo ""
 echo "================================"
-echo "Results: $PASS passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 if (( FAIL > 0 )); then
   printf 'Failures:\n'
   for f in "${FAILURES[@]}"; do printf '  - %s\n' "$f"; done

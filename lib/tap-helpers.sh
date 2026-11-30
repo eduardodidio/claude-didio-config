@@ -21,6 +21,9 @@
 #   # pass X / Y
 #   # All tests passed
 
+[[ -n "${_TAP_HELPERS_LOADED:-}" ]] && return 0
+_TAP_HELPERS_LOADED=1
+
 _TAP_PASS=0
 _TAP_FAIL=0
 _TAP_SKIP=0

@@ -307,5 +307,5 @@ else
 fi
 
 echo ""
-echo "# Results: $PASS passed, $FAIL failed (of $TOTAL)"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

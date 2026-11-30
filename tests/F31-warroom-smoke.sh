@@ -191,7 +191,7 @@ fi
 # ---------------------------------------------------------------------------
 
 echo ""
-echo "1..$TOTAL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 echo "# pass $PASS / $TOTAL"
 
 if [[ $FAIL -gt 0 ]]; then

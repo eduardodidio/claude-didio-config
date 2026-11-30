@@ -69,5 +69,5 @@ check "template has no roles defaulted to codex" bash -c "
 "
 
 echo ""
-echo "PASS=$PASS FAIL=$FAIL"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

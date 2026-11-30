@@ -253,7 +253,7 @@ fi
 
 echo ""
 echo "1..$TOTAL"
-echo "# pass $PASS / $TOTAL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 
 if [[ $FAIL -gt 0 ]]; then
   echo "# FAIL $FAIL test(s) failed"

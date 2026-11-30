@@ -329,7 +329,7 @@ fi
 # Summary
 # ---------------------------------------------------------------------------
 echo ""
-echo "# Tests: $TEST_NUM | Pass: $PASS | Fail: $FAIL"
+echo "TAP: $PASS/$TEST_NUM passed, $FAIL failed"
 
 if [[ $FAIL -gt 0 ]]; then
   exit 1

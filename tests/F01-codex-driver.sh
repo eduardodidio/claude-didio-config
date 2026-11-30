@@ -11,11 +11,13 @@ set -uo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DRIVER="$ROOT_DIR/drivers/codex-driver.sh"
 
+PASS=0
 FAILURES=0
 
 assert_eq() {
   local desc="$1" expected="$2" actual="$3"
   if [[ "$expected" == "$actual" ]]; then
+    PASS=$((PASS + 1))
     echo "ok - $desc"
   else
     echo "FAIL - $desc"
@@ -28,6 +30,7 @@ assert_eq() {
 assert_contains() {
   local desc="$1" haystack="$2" needle="$3"
   if [[ "$haystack" == *"$needle"* ]]; then
+    PASS=$((PASS + 1))
     echo "ok - $desc"
   else
     echo "FAIL - $desc (expected to contain: $needle)"
@@ -127,10 +130,9 @@ assert_eq "boundary: exit code 0" "0" "$EXIT_CODE"
 assert_eq "boundary: multiline prompt with quotes delivered intact via stdin" "$DIDIO_PROMPT" "$(cat "$STUB_STDIN_FILE")"
 
 echo "---"
+echo "TAP: $PASS/$((PASS + FAILURES)) passed, $FAILURES failed"
 if [[ $FAILURES -eq 0 ]]; then
-  echo "PASS: all F01-codex-driver checks passed"
   exit 0
 else
-  echo "FAIL: $FAILURES check(s) failed"
   exit 1
 fi

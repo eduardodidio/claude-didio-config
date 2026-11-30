@@ -84,5 +84,5 @@ fi
 mv -f didio.config.json.bak didio.config.json
 rm -rf "$FIX_DIR" /tmp/f12-wave.out /tmp/f12-wave-off.out 2>/dev/null || true
 
-echo "== Result: $PASS passed, $FAIL failed =="
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

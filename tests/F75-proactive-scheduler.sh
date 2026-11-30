@@ -390,7 +390,7 @@ fi
 # Summary
 # ---------------------------------------------------------------------------
 echo ""
-echo "# $PASS passed, $FAIL failed out of $TEST_NUM tests"
+echo "TAP: $PASS/$TEST_NUM passed, $FAIL failed"
 if [[ $FAIL -gt 0 ]]; then
   exit 1
 fi

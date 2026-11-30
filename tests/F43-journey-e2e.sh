@@ -677,6 +677,7 @@ diag ""
 diag "=== Summary ==="
 diag "Passed: $PASS / $TOTAL_TESTS"
 diag "Failed: $FAIL / $TOTAL_TESTS"
+echo "TAP: $PASS/$TOTAL_TESTS passed, $FAIL failed"
 
 if [[ $FAIL -gt 0 ]]; then
   exit 1

@@ -134,6 +134,6 @@ echo "--- 8. Docs and diagrams ---"
 # --- Summary ---
 echo ""
 TOTAL=$((PASS + FAIL))
-echo "=== Results: $PASS/$TOTAL passed, $FAIL failed ==="
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && echo "PASS: F33 integration test" || echo "FAIL: F33 integration test"
 exit $FAIL

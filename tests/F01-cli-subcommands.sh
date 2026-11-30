@@ -121,7 +121,7 @@ else
 fi
 
 echo ""
-echo "Total: $TOTAL_PASS passed, $TOTAL_FAIL failed"
+echo "TAP: $TOTAL_PASS/$((TOTAL_PASS + TOTAL_FAIL)) passed, $TOTAL_FAIL failed"
 
 if (( TOTAL_FAIL > 0 )); then
   exit 1

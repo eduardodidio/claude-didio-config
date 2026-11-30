@@ -180,5 +180,5 @@ else
   ok "TBD markers cleaned"
 fi
 
-echo "== Result: $PASS passed, $FAIL failed =="
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

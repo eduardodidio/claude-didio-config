@@ -124,5 +124,5 @@ assert_grep "DRY-RUN ONLY" "dry-run summary footer present" "$OUT3"
 # Summary
 # ---------------------------------------------------------------------------
 echo
-echo "F01 sync-compile: $PASS assertions passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 exit $FAIL

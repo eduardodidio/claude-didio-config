@@ -163,5 +163,5 @@ assert "classify unknown-no-result.jsonl == unknown" "[[ '$cls' = 'unknown' ]]"
 
 # ── Summary ──────────────────────────────────────────────────────────────────
 echo "------"
-echo "F22 e2e: pass=$pass fail=$fail"
+echo "TAP: $pass/$((pass + fail)) passed, $fail failed"
 [[ $fail -eq 0 ]]

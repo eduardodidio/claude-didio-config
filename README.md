@@ -334,6 +334,8 @@ view de phrases por franquia.
 CLAUDE.md, cerimônia de retrospectiva, diagramas obrigatórios (arq +
 jornada BPMN), prompts pré-configurados, rebranding "Didio Agents Dash".
 
+### Phase 4 — Governance & Automation (F29A-F45)
+
 **F29A (corporate rename)** ✅ Replaced all operational persona names
 (T-800/T-1000, Gandalf/Saruman) with neutral names (Handler/GateKeeper).
 Config keys, CLI subcommands, filenames, and documentation updated.
@@ -410,6 +412,12 @@ Two alternatable views: War Room (card triage columns) and Standard Board
 auto-refresh every 10s from live project JSON data, card detail panel.
 JSON APIs: `/api/warroom`, `/api/pipelines`, `/api/features`. 8 E2E tests.
 
+**F43 (DOB Benchmark Stress + Edge Cases)** DOB benchmark validation under
+adversarial conditions: 13 extreme-value stress tests and 10 edge-case tests
+covering all 12 dimensions. Boundary testing for scoring algorithms, handling
+of missing/malformed fixture data, NaN/infinity inputs, and dimension weight
+extremes. 23 E2E tests.
+
 **F45 (Black Hawk Autonomous Card Advancement)** ✅ Black Hawk Alpha operates
 autonomously in a loop: triages incoming War Room cards, auto-promotes high-confidence
 recommendations (>= 0.8 threshold), creates alerts for low-confidence or ambiguous
@@ -423,6 +431,8 @@ Alert schema (`schemas/alert.schema.json`) validates alert format. Server endpoi
 `/api/alerts`, `/api/alerts/approve`, `/api/alerts/reject`, `/api/alerts/approve-all`
 enable operator actions from the HTML board. 10 E2E tests covering alert CRUD,
 confidence gating, and server endpoints.
+
+### Phase 5 — Scale & Enterprise (F46-F75)
 
 **F46 (Race Condition Fixes + File Locking)** ✅ Python-based file locking
 (`lib/didio_filelock.py`) for concurrent card and alert writes. Eliminates
@@ -492,6 +502,10 @@ referenced providers have valid binaries. CLI: `didio llm list`.
 on external VMs. VM pool configuration in `didio.config.json` with per-VM
 capabilities and agent limits. File sync via rsync with configurable excludes.
 CLI: `didio vm list`, `didio vm sync`, `didio vm exec`.
+
+**F59 (Presentation Package v2)** Updated leadership presentation materials
+covering features through Phase 4. Slide deck, executive summary, and demo
+script refreshed with new agent roster and autonomy features.
 
 **F42 (Squad Dashboard)** ✅ Visual health panel in Black Hawk Desktop app.
 5th tab "Squad" shows per-scanner status (Bravo/Charlie/Delta) with color-coded
@@ -643,6 +657,11 @@ the VM with the lowest running/max ratio. CLI (`didio pool`) with subcommands:
 `[AgentPool]` cards for actionable findings. Configure fleet behavior in
 `didio.config.json` under `vm.fleet`. 12 E2E tests.
 
+**F72 (Demo Environment)** Reproducible demo environment with synthetic data
+seeding. `didio demo setup|start|teardown|reset|status` for quick demos.
+Generates sample War Room cards, pipeline states, and board data.
+Teardown cleans everything. 12 E2E tests.
+
 **F70 (CI/CD Pipeline Integration)** GitHub Actions and Jenkins integration for
 the didio pipeline. CLI (`didio cicd`) with subcommands: `status` (config
 summary), `generate` (create GitHub Actions workflow YAML files from templates),
@@ -654,6 +673,8 @@ path changes. Jenkins pipeline template (`templates/jenkins-pipeline.groovy`)
 with parameterized builds and artifact archiving. DOB regression gate integration.
 All tools degrade gracefully when `gh`/`curl` are unavailable. Configure in
 `didio.config.json` under `cicd`. 15 E2E tests.
+
+### Phase 6 — Intelligence & Enterprise Readiness (F76-F87)
 
 **F76 (India Analytics Agent)** Ninth NATO phonetic squad member -- Analytics
 specialist providing predictive delivery intelligence. Four scanners: Velocity

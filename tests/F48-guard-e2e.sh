@@ -479,7 +479,7 @@ fi
 # Summary
 # ---------------------------------------------------------------------------
 echo ""
-echo "# Tests: $TOTAL  Passed: $PASS  Failed: $FAIL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 if [[ $FAIL -gt 0 ]]; then
   exit 1
 fi

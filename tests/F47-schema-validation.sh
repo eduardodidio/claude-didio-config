@@ -405,7 +405,7 @@ print(f'ok:{alert_count}')
 # ===========================================================================
 echo ""
 echo "# Summary"
-echo "$PASS/$TOTAL tests passed, $FAIL failed"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 if [[ $FAIL -eq 0 ]]; then
   echo "ALL TESTS PASSED"
   exit 0

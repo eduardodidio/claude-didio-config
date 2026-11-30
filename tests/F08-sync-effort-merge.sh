@@ -7,7 +7,7 @@
 # received the effort sub-key. The targeted merge must:
 #   1. add effort per role where the user has none, and
 #   2. NEVER overwrite an effort the user already customized.
-set -u
+set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -72,7 +72,7 @@ fi
 
 echo ""
 echo "================================"
-echo "Results: $PASS passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 if (( FAIL > 0 )); then
   printf 'Failures:\n'
   for f in "${FAILURES[@]}"; do printf '  - %s\n' "$f"; done

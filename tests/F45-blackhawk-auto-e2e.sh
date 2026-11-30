@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # F45-blackhawk-auto-e2e.sh -- E2E tests for Black Hawk autonomous card advancement
 # TAP protocol output
-set -uo pipefail
+set -euo pipefail
 
 echo "1..10"
 
@@ -226,7 +226,7 @@ done
 if [ "$READY" != "1" ]; then
   fail 9 "Server did not start on port $PORT"
   fail 10 "Server not available for approve-all test"
-  echo "# Tests: $TOTAL  Passed: $PASS  Failed: $FAIL"
+  echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
   [ "$FAIL" -eq 0 ]
   exit
 fi
@@ -250,5 +250,5 @@ else
 fi
 
 # --- Summary ---
-echo "# Tests: $TOTAL  Passed: $PASS  Failed: $FAIL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

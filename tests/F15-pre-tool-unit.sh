@@ -250,7 +250,7 @@ lock_case "agent + templates/commands → allow (F15 positive path)" 0 \
 # ── summary ───────────────────────────────────────────────────────────────────
 
 echo ""
-echo "=== Results: $PASS passed, $FAIL failed ==="
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 echo ""
 
 if [[ $FAIL -gt 0 ]]; then

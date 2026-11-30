@@ -257,7 +257,7 @@ fi
 # ─── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "================================"
-echo "Results: $PASS passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 if [[ "${#FAILURES[@]}" -gt 0 ]]; then
   echo ""
   echo "Failures:"

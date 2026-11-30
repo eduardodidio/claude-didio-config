@@ -19,7 +19,7 @@
 #
 # Must complete in < 30s. Exits 1 on any failure.
 
-set -u
+set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -255,7 +255,7 @@ fi
 # ─── Summary ───────────────────────────────────────────────────────────────
 echo ""
 echo "================================"
-echo "Results: $PASS passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 if (( FAIL > 0 )); then
   printf 'Failures:\n'
   for f in "${FAILURES[@]}"; do printf '  - %s\n' "$f"; done

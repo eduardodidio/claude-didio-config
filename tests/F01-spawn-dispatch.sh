@@ -17,11 +17,13 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DIDIO_HOME="$ROOT_DIR"
 SPAWN="$ROOT_DIR/bin/didio-spawn-agent.sh"
 
+PASS=0
 FAILURES=0
 
 assert_eq() {
   local desc="$1" expected="$2" actual="$3"
   if [[ "$expected" == "$actual" ]]; then
+    PASS=$((PASS + 1))
     echo "ok - $desc"
   else
     echo "FAIL - $desc"
@@ -34,6 +36,7 @@ assert_eq() {
 assert_contains() {
   local desc="$1" haystack="$2" needle="$3"
   if [[ "$haystack" == *"$needle"* ]]; then
+    PASS=$((PASS + 1))
     echo "ok - $desc"
   else
     echo "FAIL - $desc (expected to contain: $needle)"
@@ -159,6 +162,7 @@ assert_eq "boundary: spawn-agent propagates exit code 1" "1" "$EXIT_CODE"
 assert_eq "boundary: meta status == failed" "failed" "$STATUS_META"
 assert_eq "boundary: meta exit_code == 1" "1" "$EXIT_META"
 if [[ -n "$FINISHED_META" ]]; then
+  PASS=$((PASS + 1))
   echo "ok - boundary: meta finished_at set"
 else
   echo "FAIL - boundary: meta finished_at not set"
@@ -166,10 +170,9 @@ else
 fi
 
 echo "---"
+echo "TAP: $PASS/$((PASS + FAILURES)) passed, $FAILURES failed"
 if [[ $FAILURES -eq 0 ]]; then
-  echo "PASS: all F01-spawn-dispatch checks passed"
   exit 0
 else
-  echo "FAIL: $FAILURES check(s) failed"
   exit 1
 fi

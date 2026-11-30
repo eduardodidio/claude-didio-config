@@ -146,5 +146,5 @@ assert_pass "brainstorm.md NOT created on disk (dry-run)" \
 # Summary
 # ---------------------------------------------------------------------------
 echo
-echo "F14 sync dry-run: $PASS assertions passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 exit $FAIL

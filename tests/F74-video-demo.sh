@@ -227,5 +227,5 @@ rm -rf "$PROJECT_ROOT/logs/demo-sessions/$SESSION_NAME"
 
 # -- Summary --
 echo ""
-echo "# F74 Video Demo: $PASS/$TESTS passed, $FAIL failed"
+echo "TAP: $PASS/$TESTS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

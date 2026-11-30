@@ -462,7 +462,7 @@ echo ""
 # Summary
 # ---------------------------------------------------------------------------
 echo "=== F58 E2E Results ==="
-echo "  PASS: $PASS / $TOTAL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 echo "  FAIL: $FAIL / $TOTAL"
 echo ""
 

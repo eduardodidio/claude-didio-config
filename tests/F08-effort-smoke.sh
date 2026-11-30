@@ -2,7 +2,7 @@
 # F08-effort-smoke.sh — assert spawn-agent passes --effort only for
 # developer/techlead/qa, and never for architect.
 # Uses DIDIO_DRY_RUN=1 so no real claude is invoked.
-set -u
+set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -133,7 +133,7 @@ fi
 # ─── Summary ──────────────────────────────────────────────────────────────────
 echo ""
 echo "================================"
-echo "Results: $PASS passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 if (( FAIL > 0 )); then
   printf 'Failures:\n'
   for f in "${FAILURES[@]}"; do printf '  - %s\n' "$f"; done

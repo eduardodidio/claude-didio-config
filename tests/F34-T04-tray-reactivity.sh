@@ -90,5 +90,5 @@ else
 fi
 
 echo ""
-echo "Results: $PASS passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [ "$FAIL" -eq 0 ] && echo "ALL TESTS PASSED" || exit 1

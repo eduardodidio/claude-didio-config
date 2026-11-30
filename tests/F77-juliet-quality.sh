@@ -320,7 +320,7 @@ fi
 # --- Summary ---
 echo ""
 echo "=== F77 Juliet Quality Results ==="
-echo "  Total: $TOTAL  Pass: $PASS  Fail: $FAIL"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 echo ""
 
 if [[ $FAIL -gt 0 ]]; then

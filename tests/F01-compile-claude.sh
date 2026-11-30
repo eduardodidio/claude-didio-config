@@ -198,5 +198,5 @@ assert_pass "--dry-run does not write the file" \
 # Summary
 # ---------------------------------------------------------------------------
 echo
-echo "F01 compile-skills (Claude target): $PASS assertions passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 exit $FAIL

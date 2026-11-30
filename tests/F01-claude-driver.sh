@@ -11,11 +11,13 @@ set -uo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DRIVER="$ROOT_DIR/drivers/claude-driver.sh"
 
+PASS=0
 FAILURES=0
 
 assert_eq() {
   local desc="$1" expected="$2" actual="$3"
   if [[ "$expected" == "$actual" ]]; then
+    PASS=$((PASS + 1))
     echo "ok - $desc"
   else
     echo "FAIL - $desc"
@@ -28,6 +30,7 @@ assert_eq() {
 assert_contains() {
   local desc="$1" haystack="$2" needle="$3"
   if [[ "$haystack" == *"$needle"* ]]; then
+    PASS=$((PASS + 1))
     echo "ok - $desc"
   else
     echo "FAIL - $desc (expected to contain: $needle)"
@@ -74,12 +77,14 @@ assert_eq "happy path: exit code 0" "0" "$EXIT_CODE"
 assert_eq "happy path: golden flag set (AC3)" "$EXPECTED_ARGS" "$ARGS"
 assert_contains "happy path: NDJSON written to log file" "$(cat "$LOG_FILE")" '"type":"system"'
 if [[ "$ARGS" == *"--effort high"* ]]; then
+  PASS=$((PASS + 1))
   echo "ok - happy path: --effort passed from DIDIO_EFFORT (AC3: matches current spawn-agent)"
 else
   echo "FAIL - happy path: --effort must be passed when DIDIO_EFFORT is set"
   FAILURES=$((FAILURES + 1))
 fi
 if [[ "$ARGS" == *"--allowedTools"* ]]; then
+  PASS=$((PASS + 1))
   echo "ok - happy path: --allowedTools passed (AC3: matches current spawn-agent)"
 else
   echo "FAIL - happy path: --allowedTools must be passed"
@@ -113,10 +118,9 @@ assert_eq "error scenario: driver propagates exit code 1" "1" "$EXIT_CODE"
 assert_contains "error scenario: NDJSON still written to log file" "$(cat "$LOG_FILE")" '"type":"result"'
 
 echo "---"
+echo "TAP: $PASS/$((PASS + FAILURES)) passed, $FAILURES failed"
 if [[ $FAILURES -eq 0 ]]; then
-  echo "PASS: all F01-claude-driver checks passed"
   exit 0
 else
-  echo "FAIL: $FAILURES check(s) failed"
   exit 1
 fi

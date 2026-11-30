@@ -222,7 +222,7 @@ fi
 
 echo ""
 echo "1..$TEST_NUM"
-echo "# passed: $PASS_COUNT  failed: $FAIL_COUNT"
+echo "TAP: $PASS_COUNT/$TEST_NUM passed, $FAIL_COUNT failed"
 
 if [[ $FAIL_COUNT -gt 0 ]]; then
   exit 1

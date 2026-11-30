@@ -379,7 +379,7 @@ fi
 
 echo ""
 echo "============================================"
-echo "Results: $PASS passed, $FAIL failed (total: $TOTAL)"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 echo "============================================"
 
 if [[ $FAIL -gt 0 ]]; then

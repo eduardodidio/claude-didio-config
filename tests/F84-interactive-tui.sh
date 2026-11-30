@@ -108,5 +108,5 @@ print('OK')
 " && tap_ok "Config has tui entries" || tap_fail "Config has tui entries"
 
 echo ""
-echo "# F84 Interactive TUI: $PASS/$TOTAL passed, $FAIL failed"
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 exit $FAIL

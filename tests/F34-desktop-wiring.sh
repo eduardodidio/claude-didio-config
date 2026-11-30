@@ -287,7 +287,7 @@ check "npm run test passes" bash -c '
 # ------------------------------------------------------------------
 echo ""
 echo "=========================================="
-echo "  PASS: $PASS   FAIL: $FAIL"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 echo "=========================================="
 
 if [ "$FAIL" -gt 0 ]; then

@@ -147,5 +147,5 @@ assert "boundary: reset_at==now json gone"   "[[ ! -f logs/agents/_pending/F22I-
 
 # ─── Summary ──────────────────────────────────────────────────────────────────
 echo "------"
-echo "F22 idempotency: pass=$pass fail=$fail"
+echo "TAP: $pass/$((pass + fail)) passed, $fail failed"
 [[ $fail -eq 0 ]]

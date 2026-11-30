@@ -52,5 +52,5 @@ check "README has F34" grep -q "F34" README.md
 check "README has Desktop Wiring" grep -qi "Desktop Wiring" README.md
 
 echo ""
-echo "Results: $PASS passed, $FAIL failed"
+echo "TAP: $PASS/$((PASS + FAIL)) passed, $FAIL failed"
 [ "$FAIL" -eq 0 ] && echo "ALL CHECKS PASSED" || { echo "SOME CHECKS FAILED"; exit 1; }

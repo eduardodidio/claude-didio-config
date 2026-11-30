@@ -312,6 +312,6 @@ fi
 
 # --- Summary ---
 echo ""
-echo "=== F76 Results: $PASS passed, $FAIL failed, $TOTAL total ==="
+echo "TAP: $PASS/$TOTAL passed, $FAIL failed"
 if [[ $FAIL -gt 0 ]]; then exit 1; fi
 exit 0

@@ -284,7 +284,6 @@ else:
         exit 1 ;;
     esac ;;
   audit)
-    shift
     AU_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
     case "$AU_SUB" in
       log|scan|report|verify|tail)  exec "$DIDIO_HOME/bin/didio-audit.sh" "$AU_SUB" "$@" ;;
@@ -305,7 +304,6 @@ else:
         exit 1 ;;
     esac ;;
   rbac)
-    shift
     RB_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
     case "$RB_SUB" in
       scan|assign|check|list|roles|matrix)  exec "$DIDIO_HOME/bin/didio-rbac.sh" "$RB_SUB" "$@" ;;
@@ -325,7 +323,6 @@ else:
         exit 1 ;;
     esac ;;
   plugin)
-    shift
     PG_SUB="${1:-list}"; [[ $# -gt 0 ]] && shift
     case "$PG_SUB" in
       create|install|remove|list|scan|validate)  exec "$DIDIO_HOME/bin/didio-plugin.sh" "$PG_SUB" "$@" ;;
@@ -370,7 +367,6 @@ else:
         exit 1 ;;
     esac ;;
   tui)
-    shift
     TU_SUB="${1:-launch}"; [[ $# -gt 0 ]] && shift
     case "$TU_SUB" in
       launch)  exec "$DIDIO_HOME/bin/didio-tui.sh" "launch" "$@" ;;
@@ -634,7 +630,6 @@ else:
         exit 1 ;;
     esac ;;
   routing)
-    shift
     RT_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
     case "$RT_SUB" in
       scan|scores|recommend|history|update)  exec "$DIDIO_HOME/bin/didio-routing.sh" "$RT_SUB" "$@" ;;
@@ -653,7 +648,6 @@ else:
         exit 1 ;;
     esac ;;
   tune)
-    shift
     TN_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
     case "$TN_SUB" in
       scan|suggest|apply|reject|history|analyze)  exec "$DIDIO_HOME/bin/didio-tune.sh" "$TN_SUB" "$@" ;;
@@ -673,7 +667,6 @@ else:
         exit 1 ;;
     esac ;;
   schedule)
-    shift
     SD_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
     case "$SD_SUB" in
       scan|plan|calendar|conflicts|accuracy)  exec "$DIDIO_HOME/bin/didio-schedule.sh" "$SD_SUB" "$@" ;;
@@ -711,7 +704,6 @@ else:
         exit 1 ;;
     esac ;;
   telemetry)
-    shift
     TM_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
     case "$TM_SUB" in
       scan|trace|waterfall|stats)  exec "$DIDIO_HOME/bin/didio-telemetry.sh" "$TM_SUB" "$@" ;;
