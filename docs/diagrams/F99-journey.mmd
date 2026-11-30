@@ -1,0 +1,75 @@
+%% F99 -- Prompt A/B Testing User Journey
+%% BPMN-style flow showing how operators interact with prompt experiments
+
+flowchart LR
+    subgraph Operator["Operator"]
+        A1["Create variant B prompt"]
+        A2["Run didio experiment create"]
+        A3["Run pipeline normally"]
+        A4["Run didio experiment status"]
+        A5["Run didio experiment report"]
+        A6["Run didio experiment conclude"]
+        A7["Run didio experiment list"]
+        A8["Run didio experiment scan"]
+    end
+
+    subgraph Engine["Prompt Experiment Engine"]
+        B1["Load config"]
+        B2{"experiments.enabled?"}
+        B3["Register experiment"]
+        B4["Store PEX-*.json"]
+        B5["experiment_select"]
+        B6{"Run count even?"}
+        B7["Return variant A"]
+        B8["Return variant B"]
+        B9["experiment_record"]
+        B10["Append run to experiment"]
+        B11["Compute per-variant stats"]
+        B12{"min_runs met?"}
+        B13["Recommend winner"]
+        B14["Mark concluded + winner"]
+        B15["Run 4 scanners"]
+        B16["Write report JSON"]
+    end
+
+    subgraph Output["Output"]
+        D1["logs/experiments/PEX-*.json"]
+        D2["Variant prompt path"]
+        D3["Comparison report JSON"]
+        D4["experiment-report-*.json"]
+    end
+
+    A1 --> A2
+    A2 --> B1
+    B1 --> B2
+    B2 -->|No| END1["Exit: disabled"]
+    B2 -->|Yes| B3
+    B3 --> B4
+    B4 --> D1
+
+    A3 --> B5
+    B5 --> B6
+    B6 -->|Yes| B7
+    B6 -->|No| B8
+    B7 --> D2
+    B8 --> D2
+
+    A3 -->|"after pipeline run"| B9
+    B9 --> B10
+    B10 --> D1
+
+    A5 --> B11
+    B11 --> B12
+    B12 -->|Yes| B13
+    B12 -->|No| D3
+    B13 --> D3
+
+    A6 --> B14
+    B14 --> D1
+
+    A8 --> B15
+    B15 --> B16
+    B16 --> D4
+
+    A4 --> D1
+    A7 --> D1

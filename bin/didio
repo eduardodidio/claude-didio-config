@@ -848,6 +848,43 @@ else:
         echo "didio november: unknown subcommand '$NV_SUB'. Try 'didio november help'." >&2
         exit 1 ;;
     esac ;;
+  experiment)
+    EX_SUB="${1:-status}"; [[ $# -gt 0 ]] && shift
+    case "$EX_SUB" in
+      create|status|report|conclude|list|scan)  exec "$DIDIO_HOME/bin/didio-experiment.sh" "$EX_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio experiment <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  create <role> <variant>  Start A/B test for role"
+        echo "  status       Show active experiments"
+        echo "  report <id>  Show comparison report"
+        echo "  conclude <id>  Pick winner and close"
+        echo "  list         List all experiments"
+        echo "  scan         Run experiment scanners"
+        ;;
+      *)
+        echo "didio experiment: unknown subcommand '$EX_SUB'. Try 'didio experiment help'." >&2
+        exit 1 ;;
+    esac ;;
+  rollback)
+    RK_SUB="${1:-list}"; [[ $# -gt 0 ]] && shift
+    case "$RK_SUB" in
+      preview|execute|list|scan|cleanup)  exec "$DIDIO_HOME/bin/didio-rollback.sh" "$RK_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio rollback <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  preview <FXX>   Show what would be reverted"
+        echo "  execute <FXX>   Revert to savepoint (requires --confirm)"
+        echo "  list            List all savepoints"
+        echo "  scan            Run rollback scanners"
+        echo "  cleanup         Remove stale savepoints"
+        ;;
+      *)
+        echo "didio rollback: unknown subcommand '$RK_SUB'. Try 'didio rollback help'." >&2
+        exit 1 ;;
+    esac ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"

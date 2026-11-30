@@ -774,10 +774,23 @@
       "haiku": 0.00025
     }
   },
+  "experiments": {
+    "enabled": false,
+    "min_runs_per_variant": 3,
+    "default_trial_size": 6,
+    "auto_conclude": false
+  },
   "cross_learning": {
     "enabled": false,
     "global_store_path": "~/.didio/global-learnings",
     "min_projects_for_patterns": 2,
     "auto_seed_on_sync": false
+  },
+  "rollback": {
+    "enabled": false,
+    "auto_savepoint": true,
+    "require_confirmation": true,
+    "max_savepoints": 50,
+    "stale_days": 30
   }
 }

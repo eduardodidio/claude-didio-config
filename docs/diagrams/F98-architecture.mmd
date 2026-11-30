@@ -1,0 +1,84 @@
+%% F98 -- Safe Rollback Engine Architecture
+%% Shows library, CLI, scanners, and data flow
+
+flowchart TB
+    subgraph CLI["CLI Layer"]
+        DIDIO["bin/didio"]
+        RB_CLI["bin/didio-rollback.sh"]
+    end
+
+    subgraph Libraries["Rollback Engine Library"]
+        RB_LIB["lib/rollback-engine.sh"]
+    end
+
+    subgraph Core["Core Functions"]
+        C1["rollback_create_savepoint"]
+        C2["rollback_preview"]
+        C3["rollback_execute --confirm"]
+        C4["rollback_list"]
+        C5["rollback_verify"]
+        C6["rollback_cleanup"]
+    end
+
+    subgraph Scanners["Rollback Scanners"]
+        S1["_rollback_scan_savepoints"]
+        S2["_rollback_scan_stale"]
+        S3["_rollback_scan_candidates"]
+    end
+
+    subgraph DataSources["Data Sources"]
+        GIT_TAGS["git tags (didio-savepoint-*)"]
+        PIPE["logs/agents/pipeline-*.state.json"]
+        CONFIG["didio.config.json (rollback block)"]
+        TESTS["tests/FXX-*.sh"]
+    end
+
+    subgraph Safety["Safety Guardrails"]
+        CONFIRM["--confirm flag required"]
+        REVERT["git revert (not reset)"]
+        PREVIEW["Preview before execute"]
+    end
+
+    subgraph Output["Output"]
+        SCAN_REPORT["JSON scan report"]
+        DIFF["Text diff / commit log"]
+        REVERT_COMMIT["New revert commit"]
+    end
+
+    DIDIO -->|"rollback <subcmd>"| RB_CLI
+    RB_CLI --> RB_LIB
+
+    RB_LIB --> C1
+    RB_LIB --> C2
+    RB_LIB --> C3
+    RB_LIB --> C4
+    RB_LIB --> C5
+    RB_LIB --> C6
+
+    RB_LIB --> S1
+    RB_LIB --> S2
+    RB_LIB --> S3
+
+    C1 -->|"git tag"| GIT_TAGS
+    C2 -->|"git diff/log"| GIT_TAGS
+    C3 -->|"git revert"| GIT_TAGS
+    C4 --> GIT_TAGS
+    C5 --> TESTS
+    C6 --> GIT_TAGS
+
+    S1 --> GIT_TAGS
+    S1 --> CONFIG
+    S2 --> GIT_TAGS
+    S2 --> CONFIG
+    S3 --> PIPE
+    S3 --> GIT_TAGS
+
+    C3 --> CONFIRM
+    C3 --> REVERT
+    C2 --> PREVIEW
+
+    S1 --> SCAN_REPORT
+    S2 --> SCAN_REPORT
+    S3 --> SCAN_REPORT
+    C2 --> DIFF
+    C3 --> REVERT_COMMIT

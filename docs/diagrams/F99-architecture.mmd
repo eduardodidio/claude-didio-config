@@ -1,0 +1,81 @@
+%% F99 -- Prompt A/B Testing Architecture
+%% Shows library, CLI, scanners, and data flow
+
+flowchart TB
+    subgraph CLI["CLI Layer"]
+        DIDIO["bin/didio"]
+        PEX_CLI["bin/didio-experiment.sh"]
+    end
+
+    subgraph Libraries["Prompt Experiment Library"]
+        PEX_LIB["lib/prompt-experiment.sh"]
+    end
+
+    subgraph Core["Core Functions"]
+        C1["experiment_create"]
+        C2["experiment_select"]
+        C3["experiment_record"]
+        C4["experiment_report"]
+        C5["experiment_conclude"]
+        C6["experiment_list"]
+        C7["experiment_status"]
+    end
+
+    subgraph Scanners["Experiment Scanners"]
+        S1["_pex_scan_active"]
+        S2["_pex_scan_results"]
+        S3["_pex_scan_stale"]
+        S4["_pex_scan_impact"]
+    end
+
+    subgraph DataSources["Data Sources"]
+        EXPERIMENTS["logs/experiments/PEX-*.json"]
+        PROMPTS_A["agents/prompts/*.md (variant A)"]
+        PROMPTS_B["variant B prompt files"]
+        CONFIG["didio.config.json (experiments block)"]
+    end
+
+    subgraph Output["Output"]
+        REPORT["logs/agents/experiment-report-*.json"]
+        STDOUT["JSON reports / status"]
+    end
+
+    DIDIO -->|"experiment <subcmd>"| PEX_CLI
+    PEX_CLI --> PEX_LIB
+
+    PEX_LIB --> C1
+    PEX_LIB --> C2
+    PEX_LIB --> C3
+    PEX_LIB --> C4
+    PEX_LIB --> C5
+    PEX_LIB --> C6
+    PEX_LIB --> C7
+
+    PEX_LIB --> S1
+    PEX_LIB --> S2
+    PEX_LIB --> S3
+    PEX_LIB --> S4
+
+    C1 --> EXPERIMENTS
+    C1 --> PROMPTS_A
+    C1 --> PROMPTS_B
+    C1 --> CONFIG
+    C2 --> EXPERIMENTS
+    C3 --> EXPERIMENTS
+    C4 --> EXPERIMENTS
+    C4 --> CONFIG
+    C5 --> EXPERIMENTS
+    C6 --> EXPERIMENTS
+    C7 --> EXPERIMENTS
+
+    S1 --> EXPERIMENTS
+    S2 --> EXPERIMENTS
+    S3 --> EXPERIMENTS
+    S4 --> EXPERIMENTS
+
+    S1 --> REPORT
+    S2 --> REPORT
+    S3 --> REPORT
+    S4 --> REPORT
+
+    PEX_CLI -->|"reports/status"| STDOUT

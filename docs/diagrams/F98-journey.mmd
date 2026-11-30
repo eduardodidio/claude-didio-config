@@ -1,0 +1,46 @@
+%% F98 -- Safe Rollback Engine User Journey
+%% BPMN-style flow for rollback operations
+
+flowchart TD
+    START([Pipeline Starts]) --> SAVEPOINT[Create Savepoint\nrollback_create_savepoint FXX]
+    SAVEPOINT --> TAG_CREATED[Git tag created:\ndidio-savepoint-FXX-timestamp]
+    TAG_CREATED --> PIPELINE[Pipeline Runs\nArchitect > Developer > QA]
+
+    PIPELINE --> OUTCOME{Pipeline\nOutcome?}
+
+    OUTCOME -->|Success| DONE([Feature Delivered\nSavepoint retained for safety])
+    OUTCOME -->|Failure| INVESTIGATE[Operator Investigates]
+
+    INVESTIGATE --> PREVIEW[Preview Rollback\ndidio rollback preview FXX]
+    PREVIEW --> SHOW_DIFF[Show commits to revert\n+ diff summary]
+    SHOW_DIFF --> DECIDE{Proceed with\nRollback?}
+
+    DECIDE -->|No| MANUAL_FIX[Fix Manually\nor Retry Pipeline]
+    DECIDE -->|Yes| EXECUTE[Execute Rollback\ndidio rollback execute FXX --confirm]
+
+    EXECUTE --> CONFIRM_CHECK{--confirm\nflag present?}
+    CONFIRM_CHECK -->|No| BLOCKED[Blocked!\nSafety requires --confirm]
+    BLOCKED --> DECIDE
+
+    CONFIRM_CHECK -->|Yes| GIT_REVERT[git revert HEAD~N..HEAD\nNew commit created]
+    GIT_REVERT --> REVERT_OK{Revert\nSuccessful?}
+
+    REVERT_OK -->|Conflicts| ABORT[Abort revert\nOriginal state preserved]
+    ABORT --> MANUAL_FIX
+
+    REVERT_OK -->|Clean| VERIFY[Verify Clean State\nrollback_verify FXX]
+    VERIFY --> VERIFY_OK{Tests\nPass?}
+    VERIFY_OK -->|Yes| ROLLED_BACK([Rollback Complete\nHistory preserved])
+    VERIFY_OK -->|No| ESCALATE([Escalate to Operator])
+
+    %% Maintenance flows
+    subgraph Maintenance["Periodic Maintenance"]
+        SCAN[didio rollback scan] --> SCAN_SP[Scan Savepoints\nInventory + Count]
+        SCAN --> SCAN_STALE[Scan Stale\nOlder than N days]
+        SCAN --> SCAN_CAND[Scan Candidates\nFailed features]
+        SCAN_STALE --> CLEANUP[didio rollback cleanup\n--older-than-days N]
+    end
+
+    subgraph List["Inspection"]
+        LIST[didio rollback list] --> JSON_OUT[JSON array:\ntag, feature, created_at,\ncommits_ahead]
+    end
