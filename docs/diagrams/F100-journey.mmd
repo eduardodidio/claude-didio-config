@@ -1,0 +1,45 @@
+%%{init: {'theme': 'dark'}}%%
+flowchart TD
+    START([Operator runs<br/>didio health]) --> CHECK_CONFIG{Config exists?}
+
+    CHECK_CONFIG -- No --> ERR_CONFIG[Error: config not found]
+    CHECK_CONFIG -- Yes --> CHECK_ENABLED{Health enabled?}
+
+    CHECK_ENABLED -- No --> ERR_DISABLED[Error: health disabled]
+    CHECK_ENABLED -- Yes --> PARSE_CMD{Parse subcommand}
+
+    PARSE_CMD -- summary --> COLLECT[oscar_collect_health<br/>Run all 5 scanners]
+    PARSE_CMD -- scan --> COLLECT
+    PARSE_CMD -- --json --> COLLECT
+
+    COLLECT --> SCAN_PIPE[Scan Pipelines<br/>active / stuck / failed]
+    COLLECT --> SCAN_AGENTS[Scan Agents<br/>enabled / disabled]
+    COLLECT --> SCAN_INT[Scan Integrations<br/>MCP connectors]
+    COLLECT --> SCAN_SUB[Scan Subsystems<br/>SLA / telemetry / healing]
+    COLLECT --> SCAN_CFG[Scan Config<br/>structure validation]
+
+    SCAN_PIPE & SCAN_AGENTS & SCAN_INT & SCAN_SUB & SCAN_CFG --> COMPUTE[oscar_compute_score<br/>Weighted 0-100]
+
+    COMPUTE --> GRADE{Grade?}
+
+    GRADE -- "A (90+)" --> DISPLAY_OK["Green: All systems nominal"]
+    GRADE -- "B (80-89)" --> DISPLAY_OK
+    GRADE -- "C (70-79)" --> DISPLAY_WARN["Yellow: Some warnings"]
+    GRADE -- "D (50-69)" --> DISPLAY_WARN
+    GRADE -- "F (<50)" --> DISPLAY_CRIT["Red: Critical issues"]
+
+    PARSE_CMD -- scan --> WRITE_REPORT[Write JSON report<br/>oscar-report-*.json]
+
+    DISPLAY_OK & DISPLAY_WARN & DISPLAY_CRIT --> OUTPUT{Output format?}
+    OUTPUT -- terminal --> TEXT_OUT[Colored terminal display<br/>with traffic lights]
+    OUTPUT -- --json --> JSON_OUT[Machine-readable JSON]
+
+    TEXT_OUT --> DONE([Done])
+    JSON_OUT --> DONE
+    WRITE_REPORT --> DONE
+
+    style START fill:#e94560,stroke:#e94560,color:#fff
+    style DONE fill:#0f3460,stroke:#0f3460,color:#fff
+    style DISPLAY_OK fill:#2d6a4f,stroke:#2d6a4f,color:#fff
+    style DISPLAY_WARN fill:#e9c46a,stroke:#e9c46a,color:#000
+    style DISPLAY_CRIT fill:#d62828,stroke:#d62828,color:#fff

@@ -1,0 +1,55 @@
+%%{init: {'theme': 'dark'}}%%
+graph TB
+    subgraph Oscar["Oscar Oversight - System Health Dashboard"]
+        CLI["didio health / didio oscar<br/>CLI Entry Point"]
+        LIB["lib/oscar-health.sh<br/>Aggregator Library"]
+
+        subgraph Scanners["Health Scanners"]
+            SP["_oscar_scan_pipelines<br/>Pipeline State Files"]
+            SA["_oscar_scan_agents<br/>Meta Agent Configs"]
+            SI["_oscar_scan_integrations<br/>MCP Connectors"]
+            SS["_oscar_scan_subsystems<br/>SLA / Telemetry / Healing"]
+            SC["_oscar_scan_config<br/>Config Validation"]
+        end
+
+        COLLECT["oscar_collect_health<br/>Poll All Subsystems"]
+        SCORE["oscar_compute_score<br/>Weighted 0-100 Score"]
+        REPORT["oscar_generate_report<br/>JSON Report File"]
+        TEXT["oscar_generate_text<br/>Colored Terminal Output"]
+    end
+
+    subgraph DataSources["Data Sources"]
+        PIPE_STATE["logs/agents/pipeline-*.state.json"]
+        CONFIG["didio.config.json"]
+        AUDIT_LOG["logs/audit/audit-trail.jsonl"]
+    end
+
+    subgraph Output["Output"]
+        JSON_OUT["JSON Report<br/>logs/agents/oscar-report-*.json"]
+        TERM_OUT["Terminal<br/>Traffic Light Display"]
+        SCORE_OUT["Score JSON<br/>{score, grade, subsystems}"]
+    end
+
+    CLI --> LIB
+    LIB --> COLLECT
+    COLLECT --> SP & SA & SI & SS & SC
+
+    SP --> PIPE_STATE
+    SA --> CONFIG
+    SI --> CONFIG
+    SS --> CONFIG
+    SS --> AUDIT_LOG
+    SC --> CONFIG
+
+    COLLECT --> SCORE
+    SCORE --> REPORT
+    SCORE --> TEXT
+
+    REPORT --> JSON_OUT
+    TEXT --> TERM_OUT
+    SCORE --> SCORE_OUT
+
+    style Oscar fill:#1a1a2e,stroke:#e94560,stroke-width:2px
+    style Scanners fill:#16213e,stroke:#0f3460,stroke-width:1px
+    style DataSources fill:#0f3460,stroke:#533483,stroke-width:1px
+    style Output fill:#1a1a2e,stroke:#e94560,stroke-width:1px

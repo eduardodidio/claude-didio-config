@@ -885,6 +885,56 @@ else:
         echo "didio rollback: unknown subcommand '$RK_SUB'. Try 'didio rollback help'." >&2
         exit 1 ;;
     esac ;;
+  health)
+    HH_SUB="${1:-summary}"; [[ $# -gt 0 ]] && shift
+    case "$HH_SUB" in
+      summary|scan)  exec "$DIDIO_HOME/bin/didio-health.sh" "$HH_SUB" "$@" ;;
+      --json)  exec "$DIDIO_HOME/bin/didio-health.sh" "summary" "--json" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio health [subcommand] [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  (default)   Show system health summary"
+        echo "  scan        Run detailed health scanners"
+        echo "  --json      Machine-readable JSON output"
+        ;;
+      *)
+        echo "didio health: unknown subcommand '$HH_SUB'. Try 'didio health help'." >&2
+        exit 1 ;;
+    esac ;;
+  oscar)
+    OS_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$OS_SUB" in
+      scan)  exec "$DIDIO_HOME/bin/didio-health.sh" "scan" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio oscar <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan   Run Oscar health scanner (default)"
+        ;;
+      *)
+        echo "didio oscar: unknown subcommand '$OS_SUB'. Try 'didio oscar help'." >&2
+        exit 1 ;;
+    esac ;;
+  approval)
+    AP_SUB="${1:-list}"; [[ $# -gt 0 ]] && shift
+    case "$AP_SUB" in
+      create|status|approve|reject|list|scan)  exec "$DIDIO_HOME/bin/didio-approval-chain.sh" "$AP_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio approval <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  create <op>     Create approval chain for operation"
+        echo "  status [id]     Show chain progress"
+        echo "  approve <id>    Approve current step"
+        echo "  reject <id>     Reject current step"
+        echo "  list            List all chains"
+        echo "  scan            Run approval scanners"
+        ;;
+      *)
+        echo "didio approval: unknown subcommand '$AP_SUB'. Try 'didio approval help'." >&2
+        exit 1 ;;
+    esac ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"

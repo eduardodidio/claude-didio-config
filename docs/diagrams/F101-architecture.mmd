@@ -1,0 +1,53 @@
+graph TD
+    subgraph "Approval Chain System"
+        CLI["bin/didio-approval-chain.sh<br/>CLI Entry Point"]
+        LIB["lib/approval-chain.sh<br/>Core Library"]
+        CONFIG["didio.config.json<br/>approval_chains block"]
+        STORE["logs/approvals/<br/>AC-*.json chain files"]
+        WARROOM["logs/warroom/cards/<br/>Timeout escalation cards"]
+    end
+
+    subgraph "Pre-built Chains"
+        PD["production-deploy<br/>techlead -> hotel -> operator"]
+        SC["security-change<br/>hotel -> operator"]
+        IC["infrastructure-change<br/>techlead -> operator"]
+    end
+
+    subgraph "Functions"
+        CREATE["approval_create_chain<br/>Create chain instance"]
+        ADVANCE["approval_advance<br/>Approve/reject step"]
+        STATUS["approval_status<br/>Show chain JSON"]
+        TIMEOUT["approval_timeout_check<br/>Expire overdue chains"]
+        LIST["approval_list<br/>List all chains"]
+    end
+
+    subgraph "Scanners"
+        SP["_approval_scan_pending<br/>Count pending approvals"]
+        SE["_approval_scan_expired<br/>Timed-out chains"]
+        SH["_approval_scan_history<br/>Completion rate / avg time"]
+    end
+
+    CLI --> LIB
+    LIB --> CONFIG
+    LIB --> STORE
+    CONFIG --> PD
+    CONFIG --> SC
+    CONFIG --> IC
+    CREATE --> STORE
+    ADVANCE --> STORE
+    STATUS --> STORE
+    TIMEOUT --> STORE
+    TIMEOUT --> WARROOM
+    LIST --> STORE
+    SP --> STORE
+    SE --> STORE
+    SH --> STORE
+
+    classDef lib fill:#4a90d9,color:#fff
+    classDef store fill:#f5a623,color:#fff
+    classDef func fill:#7ed321,color:#fff
+    classDef scan fill:#bd10e0,color:#fff
+    class LIB,CLI lib
+    class STORE,WARROOM,CONFIG store
+    class CREATE,ADVANCE,STATUS,TIMEOUT,LIST func
+    class SP,SE,SH scan

@@ -992,6 +992,56 @@ mentions. Mock server for testing. 3 Adaptive Card templates (alert, status, sum
 Scanners: config validation, connectivity, message stats, errors.
 CLI: `didio teams send|scan|status|test`. Config: `integrations.teams` block. 12 E2E tests.
 
+### Phase 8 — Operational Mastery (F94-F101)
+
+**F94 (Telemetry Flame Chart — Lima)** Browser-based flame chart visualization
+for pipeline traces. Self-contained HTML with CSS stacked bars, color-coded by
+status (green/red/yellow), hover for span details. Lima agent scanners: trace
+inventory, slow span detection, error rates, depth distribution.
+CLI: `didio telemetry viz|list|summary`, `didio lima scan`. 12 E2E tests.
+
+**F95 (Intelligent Cost Optimizer — Mike)** Agent that monitors token usage and
+auto-selects cheapest model tier per task complexity. Complexity scoring: small
+(<50 lines)→haiku, medium→sonnet, complex (>150 lines or architecture keywords)→
+opus. Tracks potential vs actual savings. Cost rates configurable.
+CLI: `didio cost scan|optimize|report|savings`. 12 E2E tests.
+
+**F96 (Workflow Templates)** Pre-built workflow templates for 5 engineering
+scenarios: bugfix (Developer+QA only), refactor (TechLead-first), migration
+(phased with rollback), hotfix (single-wave emergency), spike (Architect-only
+ADR). Template registry with list, describe, apply, validate.
+CLI: `didio workflow list|describe|use|scan`. 12 E2E tests.
+
+**F97 (Cross-Project Learning — November)** Agent that aggregates learnings
+across projects, detects recurring patterns via keyword frequency analysis, and
+pre-seeds new projects with collective intelligence. Global store at
+`~/.didio/global-learnings/`. Scanners: patterns, effectiveness, gaps, seeding.
+CLI: `didio learn scan|patterns|seed|export`. 12 E2E tests.
+
+**F98 (Safe Rollback Engine)** Git savepoints before pipelines start. Preview
+what would revert, then execute with mandatory `--confirm` flag (guardrails).
+Uses `git revert` (safe, new commit, no history destruction). Scanners:
+savepoint inventory, stale detection, failed-feature candidates.
+CLI: `didio rollback preview|execute|list|scan|cleanup`. 12 E2E tests.
+
+**F99 (Prompt A/B Testing)** Scientific prompt optimization via controlled
+experiments. Create experiment, alternate variants A/B across runs, record
+outcomes, compare success rates, conclude with winner selection. Extends
+self-tuning (F86) with statistical rigor.
+CLI: `didio experiment create|status|report|conclude|list|scan`. 12 E2E tests.
+
+**F100 (System Health Dashboard — Oscar)** Single-pane-of-glass aggregating
+status from every subsystem: pipelines, agents, MCP connectors, SLA, telemetry,
+auto-healing, scheduler, audit, plugins. Weighted 0-100 health score with
+A/B/C/D/F grade. Colored terminal output with traffic lights.
+CLI: `didio health`, `didio health --json`, `didio oscar scan`. 12 E2E tests.
+
+**F101 (Approval Chains)** Multi-step approval workflows for sensitive operations.
+3 pre-built chains: production-deploy (3 steps), security-change (2 steps),
+infrastructure-change (2 steps). Timeout expiration with escalation. Integrates
+with RBAC (F80) for role-based permissions.
+CLI: `didio approval create|status|approve|reject|list|scan`. 12 E2E tests.
+
 ---
 
 ## Rate-limit recovery

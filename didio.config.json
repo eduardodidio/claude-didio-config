@@ -133,6 +133,11 @@
       "model": "sonnet",
       "fallback": "haiku",
       "effort": "medium"
+    },
+    "oscar": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
     }
   },
   "models_economy": {
@@ -221,6 +226,10 @@
       "fallback": "haiku"
     },
     "november": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "oscar": {
       "model": "haiku",
       "fallback": "haiku"
     }
@@ -412,6 +421,15 @@
       ],
       "can_raise_cards": true,
       "monitoring_interval_minutes": 60
+    },
+    "blackhawk_oscar": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 30
     }
   },
   "research": {
@@ -786,11 +804,49 @@
     "min_projects_for_patterns": 2,
     "auto_seed_on_sync": false
   },
+  "health": {
+    "enabled": true,
+    "warning_threshold": 70,
+    "critical_threshold": 40,
+    "subsystem_weights": {
+      "pipelines": 25,
+      "agents": 20,
+      "integrations": 15,
+      "subsystems": 20,
+      "config": 20
+    }
+  },
   "rollback": {
     "enabled": false,
     "auto_savepoint": true,
     "require_confirmation": true,
     "max_savepoints": 50,
     "stale_days": 30
+  },
+  "approval_chains": {
+    "enabled": false,
+    "default_timeout_minutes": 60,
+    "escalation_on_timeout": true,
+    "chains": {
+      "production-deploy": {
+        "steps": [
+          {"role": "techlead", "timeout_minutes": 30},
+          {"role": "hotel", "timeout_minutes": 30},
+          {"role": "operator", "timeout_minutes": 60}
+        ]
+      },
+      "security-change": {
+        "steps": [
+          {"role": "hotel", "timeout_minutes": 30},
+          {"role": "operator", "timeout_minutes": 60}
+        ]
+      },
+      "infrastructure-change": {
+        "steps": [
+          {"role": "techlead", "timeout_minutes": 30},
+          {"role": "operator", "timeout_minutes": 60}
+        ]
+      }
+    }
   }
 }

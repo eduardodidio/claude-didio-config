@@ -1,0 +1,48 @@
+graph TD
+    START((Start)) --> CREATE_OP["Operator/Agent requests<br/>sensitive operation"]
+    CREATE_OP --> CHECK_CHAIN{"Chain definition<br/>exists?"}
+
+    CHECK_CHAIN -- "Yes" --> CREATE["approval_create_chain<br/>Creates AC-*.json"]
+    CHECK_CHAIN -- "No" --> REJECT_OP["Operation blocked:<br/>no chain defined"]
+
+    CREATE --> STEP1["Step 1: Pending<br/>awaiting role approval"]
+
+    STEP1 --> APPROVER1{"Approver decides"}
+    APPROVER1 -- "approved" --> CHECK_MORE1{"More steps?"}
+    APPROVER1 -- "rejected" --> CHAIN_REJECTED["Chain REJECTED<br/>Operation denied"]
+    APPROVER1 -- "timeout" --> TIMEOUT_CHECK["approval_timeout_check"]
+
+    CHECK_MORE1 -- "Yes" --> STEP2["Step N: Pending<br/>next role in chain"]
+    CHECK_MORE1 -- "No" --> CHAIN_COMPLETED["Chain COMPLETED<br/>Operation authorized"]
+
+    STEP2 --> APPROVER2{"Approver decides"}
+    APPROVER2 -- "approved" --> CHECK_MORE2{"More steps?"}
+    APPROVER2 -- "rejected" --> CHAIN_REJECTED
+    APPROVER2 -- "timeout" --> TIMEOUT_CHECK
+
+    CHECK_MORE2 -- "Yes" --> STEP2
+    CHECK_MORE2 -- "No" --> CHAIN_COMPLETED
+
+    TIMEOUT_CHECK --> EXPIRED["Chain EXPIRED"]
+    TIMEOUT_CHECK --> ESCALATE{"escalation_on_timeout?"}
+    ESCALATE -- "Yes" --> WAR_ROOM["Create War Room card<br/>for operator attention"]
+    ESCALATE -- "No" --> EXPIRED
+
+    CHAIN_COMPLETED --> EXECUTE["Execute sensitive operation"]
+
+    subgraph "Monitoring"
+        SCAN_PENDING["_approval_scan_pending<br/>Active chain count"]
+        SCAN_EXPIRED["_approval_scan_expired<br/>Timed-out chains"]
+        SCAN_HISTORY["_approval_scan_history<br/>Completion rate"]
+    end
+
+    classDef start fill:#4a90d9,color:#fff
+    classDef decision fill:#f5a623,color:#fff
+    classDef success fill:#7ed321,color:#fff
+    classDef failure fill:#d0021b,color:#fff
+    classDef monitor fill:#bd10e0,color:#fff
+    class START start
+    class CHECK_CHAIN,APPROVER1,APPROVER2,CHECK_MORE1,CHECK_MORE2,ESCALATE decision
+    class CHAIN_COMPLETED,EXECUTE success
+    class CHAIN_REJECTED,EXPIRED,REJECT_OP failure
+    class SCAN_PENDING,SCAN_EXPIRED,SCAN_HISTORY monitor
