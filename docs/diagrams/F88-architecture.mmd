@@ -1,0 +1,115 @@
+graph TB
+    subgraph OperatorInterface["Operator Interface Layer"]
+        Desktop["Desktop App (Tauri)"]
+        TUI["Interactive TUI (F84)"]
+        CLI["CLI (didio)"]
+        Browser["Live Board (Browser)"]
+    end
+
+    subgraph CommandLayer["Strategic Command Layer"]
+        Alpha["Black Hawk Alpha"]
+        AutoTriage["Auto-Triage (F45)"]
+        SmartRoute["Smart Routing (F85)"]
+        PredSched["Predictive Scheduler (F87)"]
+        SelfTune["Self-Tuning (F86)"]
+    end
+
+    subgraph GovernanceLayer["Governance Layer"]
+        Handler["Handler"]
+        GateKeeper["GateKeeper"]
+        RBAC["RBAC (F80)"]
+        AuditTrail["Audit Trail (F79)"]
+        SLA["SLA Monitor (F81)"]
+    end
+
+    subgraph PipelineLayer["Agent Pipeline"]
+        Architect["Architect"]
+        DevN["Developer x N"]
+        TechLead["TechLead"]
+        QA["QA"]
+    end
+
+    subgraph SquadLayer["Specialized Squad (NATO Phonetic)"]
+        Bravo["Bravo (CI/CD)"]
+        Charlie["Charlie (Monitoring)"]
+        Delta["Delta (Security)"]
+        Echo["Echo (Communications)"]
+        Foxtrot["Foxtrot (Engineering)"]
+        Golf["Golf (Logistics)"]
+        Hotel["Hotel (OWASP)"]
+        India["India (Analytics)"]
+        Juliet["Juliet (Quality)"]
+        Kilo["Kilo (Documentation)"]
+    end
+
+    subgraph CrossCutting["Cross-Cutting Systems"]
+        AutoHeal["Auto-Healing (F67)"]
+        PluginSDK["Plugin SDK (F82)"]
+        Marketplace["Marketplace (F83)"]
+    end
+
+    subgraph IntegrationLayer["Integration Layer"]
+        Jira["Jira MCP (F56)"]
+        Confluence["Confluence MCP (F61)"]
+        Slack["Slack MCP (F62)"]
+        CICD["GitHub/GitLab CI (F70)"]
+        RemoteVM["Remote VM (F58)"]
+    end
+
+    subgraph DataLayer["Data Layer"]
+        WarRoom["War Room Board"]
+        StdBoard["Standard Board"]
+        KMesh["Knowledge Mesh"]
+        DOB["DOB Benchmark"]
+        Learnings["Agent Learnings"]
+    end
+
+    Desktop --> Alpha
+    TUI --> Alpha
+    CLI --> Alpha
+    Browser --> Alpha
+
+    Alpha --> AutoTriage
+    Alpha --> SmartRoute
+    Alpha --> PredSched
+    Alpha --> SelfTune
+
+    Alpha --> Handler
+    Handler --> GateKeeper
+    Handler --> RBAC
+    Handler --> AuditTrail
+    Handler --> SLA
+
+    Handler --> Architect
+    Architect --> DevN
+    DevN --> TechLead
+    TechLead --> QA
+
+    Alpha --> Bravo
+    Alpha --> Charlie
+    Alpha --> Delta
+    Alpha --> Echo
+    Alpha --> Foxtrot
+    Alpha --> Golf
+    Alpha --> Hotel
+    Alpha --> India
+    Alpha --> Juliet
+    Alpha --> Kilo
+
+    AutoHeal --> SquadLayer
+    AutoHeal --> PipelineLayer
+    PluginSDK --> Marketplace
+
+    Jira --> WarRoom
+    Confluence --> KMesh
+    Slack --> Echo
+    CICD --> Bravo
+    RemoteVM --> DevN
+
+    QA --> DOB
+    QA --> StdBoard
+    Alpha --> WarRoom
+    Alpha --> StdBoard
+    SquadLayer --> Learnings
+    PipelineLayer --> Learnings
+    Learnings --> KMesh

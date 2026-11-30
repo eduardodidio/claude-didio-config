@@ -662,6 +662,12 @@
     "min_terminal_height": 24,
     "show_help_on_start": false
   },
+  "test_runner": {
+    "timeout_per_test": 120,
+    "parallel": false,
+    "fail_fast": false,
+    "history_retention": 50
+  },
   "predictive_scheduler": {
     "enabled": false,
     "default_duration_minutes": { "small": 30, "medium": 60, "large": 120 },

@@ -691,6 +691,25 @@ else:
         echo "didio schedule: unknown subcommand '$SD_SUB'. Try 'didio schedule help'." >&2
         exit 1 ;;
     esac ;;
+  test)
+    TS_SUB="${1:-all}"; [[ $# -gt 0 ]] && shift
+    case "$TS_SUB" in
+      all|report|history|coverage)  exec "$DIDIO_HOME/bin/didio-test-all.sh" "$TS_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio test <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  all        Run all tests and generate report (default)"
+        echo "  report     Show latest test report"
+        echo "  history    Show test history and trends"
+        echo "  coverage   Show feature test coverage"
+        echo ""
+        echo "Run 'didio test all --help' for details."
+        ;;
+      *)
+        echo "didio test: unknown subcommand '$TS_SUB'. Try 'didio test help'." >&2
+        exit 1 ;;
+    esac ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"

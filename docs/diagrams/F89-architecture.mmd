@@ -1,0 +1,52 @@
+graph TB
+    subgraph CLI["CLI Layer"]
+        DIDIO["didio test &lt;subcmd&gt;"]
+        DTALL["bin/didio-test-all.sh"]
+    end
+
+    subgraph LIB["Library Layer -- lib/test-runner.sh"]
+        DISCOVER["test_discover()"]
+        RUNONE["test_run_one()"]
+        RUNALL["test_run_all()"]
+        REPORT["test_generate_report()"]
+        COMPARE["test_compare_history()"]
+
+        subgraph SCANNERS["Scanner Functions"]
+            COVERAGE["_test_scan_coverage"]
+            HISTORY["_test_scan_history"]
+            FLAKY["_test_scan_flaky"]
+            DURATION["_test_scan_duration"]
+        end
+    end
+
+    subgraph DATA["Data Layer"]
+        TESTS["tests/F*-*.sh"]
+        RESULTS["logs/test-results/run-*.json"]
+        CONFIG["didio.config.json<br/>test_runner block"]
+        TASKS["tasks/features/F*"]
+    end
+
+    DIDIO --> DTALL
+    DTALL --> RUNALL
+    DTALL --> REPORT
+    DTALL --> COMPARE
+    DTALL --> COVERAGE
+    DTALL --> HISTORY
+
+    RUNALL --> DISCOVER
+    RUNALL --> RUNONE
+    DISCOVER --> TESTS
+    RUNONE --> TESTS
+    REPORT --> RESULTS
+    COMPARE --> RESULTS
+    COVERAGE --> TESTS
+    COVERAGE --> TASKS
+    HISTORY --> RESULTS
+    FLAKY --> RESULTS
+    DURATION --> RESULTS
+    RUNONE --> CONFIG
+
+    style CLI fill:#2d3748,color:#fff
+    style LIB fill:#1a365d,color:#fff
+    style SCANNERS fill:#2c5282,color:#fff
+    style DATA fill:#234e52,color:#fff

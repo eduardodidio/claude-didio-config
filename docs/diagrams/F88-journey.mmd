@@ -1,0 +1,54 @@
+graph LR
+    subgraph Preparation["1. Preparation"]
+        A1["Review existing<br/>presentation (v2)"]
+        A2["Inventory all 62<br/>features (F25-F87)"]
+        A3["Collect metrics<br/>and test counts"]
+    end
+
+    subgraph ContentCreation["2. Content Creation"]
+        B1["Write slides-v3.md<br/>(30+ slides)"]
+        B2["Write exec-summary-v3.md<br/>(2-page summary)"]
+        B3["Write demo-script-v3.md<br/>(15 steps)"]
+        B4["Write feature-matrix.md<br/>(all features)"]
+        B5["Write squad-roster.md<br/>(11 agents)"]
+        B6["Write roi-calculator.md<br/>(ROI framework)"]
+    end
+
+    subgraph Diagrams["3. Diagrams"]
+        C1["Create F88-architecture.mmd<br/>(master architecture)"]
+        C2["Create F88-journey.mmd<br/>(presentation journey)"]
+    end
+
+    subgraph Validation["4. Validation"]
+        D1["Run TAP tests<br/>(12 assertions)"]
+        D2["Verify file existence<br/>and content"]
+        D3["Validate slide count<br/>feature count, steps"]
+    end
+
+    subgraph Delivery["5. Delivery"]
+        E1["All tests pass"]
+        E2["Commit and push"]
+        E3["Present to<br/>leadership"]
+    end
+
+    A1 --> A2
+    A2 --> A3
+    A3 --> B1
+    A3 --> B2
+    A3 --> B3
+    A3 --> B4
+    A3 --> B5
+    A3 --> B6
+    B1 --> C1
+    B2 --> C1
+    B3 --> C2
+    B4 --> C2
+    B5 --> C1
+    B6 --> C2
+    C1 --> D1
+    C2 --> D1
+    D1 --> D2
+    D2 --> D3
+    D3 --> E1
+    E1 --> E2
+    E2 --> E3

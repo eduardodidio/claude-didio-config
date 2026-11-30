@@ -1,0 +1,29 @@
+graph LR
+    START((Start)) --> CMD{"didio test<br/>subcmd?"}
+
+    CMD -->|all| DISCOVER["Discover<br/>test files"]
+    DISCOVER --> RUNALL["Run each<br/>test file"]
+    RUNALL --> CAPTURE["Capture TAP<br/>output per file"]
+    CAPTURE --> GENREPORT["Generate JSON<br/>report"]
+    GENREPORT --> TAP["Print TAP<br/>summary"]
+    TAP --> DONE((Done))
+
+    CMD -->|report| LATEST["Load latest<br/>run-*.json"]
+    LATEST --> DISPLAY["Display<br/>results table"]
+    DISPLAY --> DONE
+
+    CMD -->|history| LOADHIST["Load all<br/>run-*.json"]
+    LOADHIST --> TRENDS["Compute trends<br/>+ pass rates"]
+    TRENDS --> COMPARE["Compare latest<br/>vs previous"]
+    COMPARE --> SHOWHIST["Display history<br/>+ new failures"]
+    SHOWHIST --> DONE
+
+    CMD -->|coverage| SCAN_COV["Scan features<br/>vs test files"]
+    SCAN_COV --> SCAN_DUR["Scan durations"]
+    SCAN_DUR --> SCAN_FLAKY["Scan flaky<br/>tests"]
+    SCAN_FLAKY --> SHOWCOV["Display coverage<br/>report"]
+    SHOWCOV --> DONE
+
+    style START fill:#48bb78,color:#fff
+    style DONE fill:#48bb78,color:#fff
+    style CMD fill:#ed8936,color:#fff
