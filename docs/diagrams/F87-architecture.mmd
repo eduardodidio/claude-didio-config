@@ -1,0 +1,56 @@
+graph TB
+    subgraph "F87 Predictive Scheduler"
+        CLI["didio schedule CLI<br/>bin/didio-schedule.sh"]
+        LIB["predictive-scheduler.sh<br/>lib/predictive-scheduler.sh"]
+        CONFIG["didio.config.json<br/>predictive_scheduler block"]
+
+        CLI --> LIB
+        LIB --> CONFIG
+
+        subgraph "Core Functions"
+            EST["pred_estimate_duration<br/>Task count -> Size -> Minutes"]
+            PLAN["pred_plan_schedule<br/>Backlog -> Slot-based schedule"]
+            CONFLICT["pred_detect_conflicts<br/>Overlap + contention detection"]
+            CAL["pred_generate_calendar<br/>Day-by-day time-slot view"]
+            CMP["pred_compare_actual<br/>Predicted vs actual duration"]
+        end
+
+        subgraph "Scanners"
+            S1["_pred_scan_schedule<br/>Summary + risk flags"]
+            S2["_pred_scan_conflicts<br/>Conflict report"]
+            S3["_pred_scan_accuracy<br/>MAE + target %"]
+            S4["_pred_scan_capacity<br/>Peak parallel + utilization"]
+        end
+
+        LIB --> EST
+        LIB --> PLAN
+        LIB --> CONFLICT
+        LIB --> CAL
+        LIB --> CMP
+
+        S1 --> PLAN
+        S2 --> CONFLICT
+        S3 --> CMP
+        S4 --> PLAN
+    end
+
+    subgraph "Data Sources"
+        TASKS["tasks/features/<FXX>/<br/>Task files (.md)"]
+        STATES["logs/agents/<br/>pipeline-*.state.json"]
+        SCHED["logs/agents/<br/>predicted-schedule.json"]
+    end
+
+    subgraph "Outputs"
+        REPORT["logs/agents/<br/>pred-report-*.json"]
+        CARDS["logs/warroom/cards/<br/>War Room cards"]
+    end
+
+    EST --> TASKS
+    EST --> STATES
+    PLAN --> TASKS
+    PLAN --> STATES
+    PLAN --> SCHED
+    CMP --> SCHED
+    CMP --> STATES
+    LIB --> REPORT
+    LIB --> CARDS

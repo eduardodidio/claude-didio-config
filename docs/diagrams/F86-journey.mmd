@@ -1,0 +1,73 @@
+%% F86 -- Self-Tuning Agents User Journey
+%% BPMN-style flow showing how operators interact with self-tuning
+
+flowchart LR
+    subgraph Operator["Operator"]
+        A1["Run didio tune scan"]
+        A2["Run didio tune analyze <role>"]
+        A3["Run didio tune suggest <role>"]
+        A4["Review suggestion"]
+        A5["Run didio tune apply <id>"]
+        A6["Run didio tune reject <id>"]
+        A7["Manually edit prompt file"]
+        A8["Run didio tune history"]
+    end
+
+    subgraph Tuning["Self-Tuning Engine"]
+        B1["Load config"]
+        B2{"tuning.enabled?"}
+        B3["Run 4 scanners"]
+        B4["Write JSON report"]
+        B5{"Actionable findings?"}
+        B6["Create War Room cards"]
+        B7["Print summary"]
+        B8["Analyze pipeline states"]
+        B9["Compute role metrics"]
+        B10["Write analysis JSON"]
+        B11["Read analysis"]
+        B12["Generate suggestions"]
+        B13["Write to suggestions.json"]
+        B14["Mark applied/rejected"]
+    end
+
+    subgraph Output["Output"]
+        D1["tuning-report-*.json"]
+        D2["tuning-analysis-<role>.json"]
+        D3["tuning-suggestions.json"]
+        D4["War Room cards"]
+        D5["Human-readable text"]
+    end
+
+    A1 --> B1
+    B1 --> B2
+    B2 -->|No| END1["Exit"]
+    B2 -->|Yes| B3
+    B3 --> B4
+    B4 --> D1
+    B4 --> B5
+    B5 -->|Yes| B6
+    B5 -->|No| B7
+    B6 --> D4
+    B6 --> B7
+    B7 --> D5
+
+    A2 --> B8
+    B8 --> B9
+    B9 --> B10
+    B10 --> D2
+
+    A3 --> B11
+    B11 --> B12
+    B12 --> B13
+    B13 --> D3
+
+    A4 --> A5
+    A4 --> A6
+    A5 --> B14
+    A6 --> B14
+    B14 --> D3
+
+    A5 --> A7
+    A7 -->|"Next scan detects improvement"| A1
+
+    A8 --> D5

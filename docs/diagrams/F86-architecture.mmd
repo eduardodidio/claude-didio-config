@@ -1,0 +1,81 @@
+%% F86 -- Self-Tuning Agents Architecture
+%% Shows library, CLI, scanners, and data flow
+
+flowchart TB
+    subgraph CLI["CLI Layer"]
+        DIDIO["bin/didio"]
+        TUNE_CLI["bin/didio-tune.sh"]
+    end
+
+    subgraph Libraries["Self-Tuning Library"]
+        TUNE_LIB["lib/self-tuning.sh"]
+    end
+
+    subgraph Core["Core Functions"]
+        C1["tune_analyze_outcomes"]
+        C2["tune_suggest"]
+        C3["tune_apply"]
+        C4["tune_reject"]
+        C5["tune_history"]
+    end
+
+    subgraph Scanners["Tuning Scanners"]
+        S1["_tune_scan_outcomes"]
+        S2["_tune_scan_suggestions"]
+        S3["_tune_scan_effectiveness"]
+        S4["_tune_scan_prompts"]
+    end
+
+    subgraph DataSources["Data Sources"]
+        PIPE["logs/agents/pipeline-*.state.json"]
+        ANALYSIS["logs/agents/tuning-analysis-*.json"]
+        SUGGESTIONS["logs/agents/tuning-suggestions.json"]
+        PROMPTS["agents/prompts/*.md"]
+        CONFIG["didio.config.json (tuning block)"]
+    end
+
+    subgraph Output["Output"]
+        REPORT["logs/agents/tuning-report-*.json"]
+        WR_CARD["logs/warroom/cards/ (new cards)"]
+        STDOUT["Human-readable reports"]
+    end
+
+    DIDIO -->|"tune <subcmd>"| TUNE_CLI
+    TUNE_CLI --> TUNE_LIB
+
+    TUNE_LIB --> C1
+    TUNE_LIB --> C2
+    TUNE_LIB --> C3
+    TUNE_LIB --> C4
+    TUNE_LIB --> C5
+
+    TUNE_LIB --> S1
+    TUNE_LIB --> S2
+    TUNE_LIB --> S3
+    TUNE_LIB --> S4
+
+    C1 --> PIPE
+    C1 --> ANALYSIS
+    C2 --> ANALYSIS
+    C2 --> SUGGESTIONS
+    C3 --> SUGGESTIONS
+    C4 --> SUGGESTIONS
+    C5 --> SUGGESTIONS
+
+    S1 --> PIPE
+    S1 --> CONFIG
+    S2 --> SUGGESTIONS
+    S2 --> CONFIG
+    S3 --> SUGGESTIONS
+    S3 --> ANALYSIS
+    S4 --> PROMPTS
+    S4 --> SUGGESTIONS
+    S4 --> CONFIG
+
+    S1 --> REPORT
+    S2 --> REPORT
+    S3 --> REPORT
+    S4 --> REPORT
+
+    TUNE_LIB -->|"actionable findings"| WR_CARD
+    TUNE_CLI -->|"reports/history"| STDOUT

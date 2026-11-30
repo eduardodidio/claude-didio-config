@@ -646,6 +646,14 @@
     "min_quality_score": 3.0,
     "allow_publish": true
   },
+  "tuning": {
+    "enabled": false,
+    "auto_suggest": false,
+    "min_features_for_analysis": 3,
+    "declining_threshold_pct": 10,
+    "max_pending_suggestions": 20,
+    "prompt_staleness_days": 14
+  },
   "tui": {
     "enabled": true,
     "refresh_interval_seconds": 5,
@@ -653,5 +661,14 @@
     "min_terminal_width": 80,
     "min_terminal_height": 24,
     "show_help_on_start": false
+  },
+  "predictive_scheduler": {
+    "enabled": false,
+    "default_duration_minutes": { "small": 30, "medium": 60, "large": 120 },
+    "size_threshold_tasks": { "small": 3, "medium": 6 },
+    "max_parallel_features": 2,
+    "accuracy_target_pct": 20,
+    "calendar_days_ahead": 14,
+    "conflict_buffer_minutes": 10
   }
 }

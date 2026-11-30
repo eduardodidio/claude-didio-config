@@ -652,6 +652,45 @@ else:
         echo "didio routing: unknown subcommand '$RT_SUB'. Try 'didio routing help'." >&2
         exit 1 ;;
     esac ;;
+  tune)
+    shift
+    TN_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$TN_SUB" in
+      scan|suggest|apply|reject|history|analyze)  exec "$DIDIO_HOME/bin/didio-tune.sh" "$TN_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio tune <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan       Run tuning scanners (default)"
+        echo "  suggest    Generate prompt suggestions for role"
+        echo "  apply      Mark suggestion as applied"
+        echo "  reject     Mark suggestion as rejected"
+        echo "  history    Show suggestion history"
+        echo "  analyze    Analyze outcomes for role"
+        ;;
+      *)
+        echo "didio tune: unknown subcommand '$TN_SUB'. Try 'didio tune help'." >&2
+        exit 1 ;;
+    esac ;;
+  schedule)
+    shift
+    SD_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$SD_SUB" in
+      scan|plan|calendar|conflicts|accuracy)  exec "$DIDIO_HOME/bin/didio-schedule.sh" "$SD_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio schedule <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan        Run schedule scanners (default)"
+        echo "  plan        Create predicted schedule from backlog"
+        echo "  calendar    Show day-by-day calendar view"
+        echo "  conflicts   Detect scheduling conflicts"
+        echo "  accuracy    Show prediction accuracy metrics"
+        ;;
+      *)
+        echo "didio schedule: unknown subcommand '$SD_SUB'. Try 'didio schedule help'." >&2
+        exit 1 ;;
+    esac ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"
@@ -1146,6 +1185,35 @@ Usage:
       replay     Generate HTML from an existing recorded session
       list       List all recorded demo sessions
       Options: --output <dir>, --speed <1-5>
+
+  didio tune scan [OPTIONS]
+  didio tune analyze <role>
+  didio tune suggest <role>
+  didio tune apply <id>
+  didio tune reject <id>
+  didio tune history [role]
+      Self-Tuning Agents (F86). Advisory system that analyzes pipeline
+      outcomes per role and suggests prompt improvements. Scan runs all
+      4 scanners (outcomes, suggestions, effectiveness, prompts). Analyze
+      computes success rate, duration, failure patterns. Suggest generates
+      pending suggestions. Apply/reject tracks suggestion lifecycle.
+      History shows all suggestions with status.
+      Options: --dry-run, --json.
+      Configure in didio.config.json under "tuning".
+
+  didio schedule scan [OPTIONS]
+  didio schedule plan
+  didio schedule calendar
+  didio schedule conflicts
+  didio schedule accuracy
+      Predictive Scheduler (F87). Forecast-based work planning that extends
+      the proactive scheduler. Estimates pipeline durations based on task
+      count and size categories (S/M/L). Plan creates a predicted schedule
+      from backlog features, respecting parallelism limits. Calendar shows
+      a day-by-day view. Conflicts detects overlapping features. Accuracy
+      compares predictions with actual outcomes.
+      Options: --dry-run, --json.
+      Configure in didio.config.json under "predictive_scheduler".
 
   didio version
       Print framework version.

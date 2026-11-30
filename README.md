@@ -901,6 +901,43 @@ with subcommands: scan, scores, recommend, history, update. Data files:
 `routing-scores.json` and `routing-history.json` in `logs/agents/`. Configure
 in `didio.config.json` under `routing`. Routing is OFF by default. 12 E2E tests.
 
+**F86 (Self-Tuning Agents)** Advisory prompt optimization system where agents
+analyze their own pipeline outcomes and suggest prompt improvements. Library
+(`lib/self-tuning.sh`) following the echo-communications pattern with core
+functions: `tune_analyze_outcomes` (compute success rate, avg duration, failure
+patterns from pipeline states per role), `tune_suggest` (generate pending
+suggestions with reasoning and expected impact), `tune_apply`/`tune_reject`
+(track suggestion lifecycle), `tune_history` (show suggestion history filtered
+by role). Four scanners: Outcomes (per-role success rates with declining
+performance detection over last 5 features), Suggestions (pending count vs
+max threshold), Effectiveness (before/after comparison for applied suggestions,
+flags regressions), Prompts (staleness check -- flags prompts older than 14
+days with pending suggestions). Report generators: suggestions report and
+effectiveness report. CLI (`didio tune`) with subcommands: scan, analyze,
+suggest, apply, reject, history. Data files: `tuning-analysis-<role>.json`
+and `tuning-suggestions.json` in `logs/agents/`. War Room cards with
+`[Tuning]` prefix and deduplication. Self-tuning is ADVISORY only -- suggests
+changes, operator decides. Configure in `didio.config.json` under `tuning`.
+Tuning is OFF by default. 12 E2E tests.
+
+**F87 (Predictive Scheduler)** Forecast-based work planning that extends the
+proactive scheduler (F75). Estimates pipeline durations based on task count and
+size categories (small <= 3 tasks = 30min, medium 4-6 = 60min, large > 6 =
+120min) using configurable defaults. Library (`lib/predictive-scheduler.sh`)
+with core functions: `pred_estimate_duration` (task count -> size -> minutes),
+`pred_plan_schedule` (read backlog, slot-based scheduling respecting
+max_parallel_features), `pred_detect_conflicts` (find time overlaps and large
+feature contention), `pred_generate_calendar` (day-by-day view with time
+slots), `pred_compare_actual` (predicted vs actual duration with MAE and %
+within target). Four scanners: Schedule (summary + risk flags for large
+features), Conflicts (overlap detection), Accuracy (prediction quality
+metrics), Capacity (peak parallelism and utilization analysis with adjustment
+suggestions). CLI (`didio schedule`) with subcommands: scan, plan, calendar,
+conflicts, accuracy. Data file: `predicted-schedule.json` in `logs/agents/`.
+Reports: `pred-report-*.json`. War Room cards with `[PredScheduler]` prefix
+and deduplication. Configure in `didio.config.json` under
+`predictive_scheduler`. Predictive scheduling is OFF by default. 12 E2E tests.
+
 ---
 
 ## Rate-limit recovery

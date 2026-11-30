@@ -1,0 +1,28 @@
+graph LR
+    A["Operator runs<br/>didio schedule plan"] --> B["Read backlog<br/>tasks/features/"]
+    B --> C{"Has task<br/>files?"}
+    C -- Yes --> D["Count tasks<br/>Classify S/M/L"]
+    C -- No --> E["Skip feature"]
+    D --> F["Estimate duration<br/>from config defaults"]
+    F --> G["Slot-based scheduling<br/>respect max_parallel"]
+    G --> H["Write<br/>predicted-schedule.json"]
+    H --> I["Operator runs<br/>didio schedule calendar"]
+    I --> J["Day-by-day<br/>calendar view"]
+
+    H --> K["Operator runs<br/>didio schedule conflicts"]
+    K --> L{"Overlaps<br/>found?"}
+    L -- Yes --> M["Report conflicts<br/>+ severity"]
+    L -- No --> N["No conflicts"]
+
+    H --> O["Operator runs<br/>didio schedule accuracy"]
+    O --> P{"Completed<br/>features?"}
+    P -- Yes --> Q["Compare predicted<br/>vs actual duration"]
+    Q --> R["MAE + % within<br/>target report"]
+    P -- No --> S["No data yet"]
+
+    H --> T["Operator runs<br/>didio schedule scan"]
+    T --> U["Run all 4 scanners"]
+    U --> V["Write report JSON"]
+    V --> W{"Warnings<br/>found?"}
+    W -- Yes --> X["Create War Room<br/>cards (deduped)"]
+    W -- No --> Y["Clean scan"]
