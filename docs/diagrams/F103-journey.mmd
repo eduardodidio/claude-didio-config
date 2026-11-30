@@ -1,0 +1,25 @@
+graph LR
+    A["Operator opens Dashboard"] --> B["Clicks Pipeline tab"]
+    B --> C["switchView('pipeline')"]
+    C --> D["loadPipelines()"]
+    D --> E["fetch /api/pipelines"]
+    E --> F{"Pipelines exist?"}
+    F -->|No| G["Show empty state"]
+    F -->|Yes| H["Render counter cards<br/>Running / Done / Failed / Paused"]
+    H --> I["Render pipeline cards<br/>sorted by status priority"]
+    I --> J["Each card shows:<br/>Feature ID + status badge<br/>Stage labels + progress bar<br/>Elapsed time"]
+    J --> K{"User clicks card?"}
+    K -->|No| L["Auto-refresh every 10s"]
+    L --> D
+    K -->|Yes| M["openPipelineDetail(FXX)"]
+    M --> N["fetch /api/pipelines/detail/FXX"]
+    N --> O["Slide-in panel opens"]
+    O --> P["Show stage-by-stage breakdown<br/>with dot indicators + timings"]
+    P --> Q["Show metadata:<br/>started, updated, elapsed,<br/>waves, exit code, error"]
+    Q --> R{"User closes panel?"}
+    R -->|Yes| L
+    R -->|No| Q
+
+    style A fill:#58a6ff,stroke:#30363d,color:#0d1117
+    style G fill:#484f58,stroke:#30363d,color:#e6edf3
+    style O fill:#3fb950,stroke:#30363d,color:#0d1117

@@ -105,6 +105,19 @@ def get_alerts(include_all=False):
     return {"alerts": alerts, "pending_count": pending_count}
 
 
+def get_latest_india_report():
+    """Return the most recent India analytics report, or None."""
+    agents_dir = PROJECT_ROOT / "logs" / "agents"
+    reports = sorted(agents_dir.glob("india-report-*.json"), reverse=True)
+    if reports:
+        try:
+            with open(reports[0], "r", encoding="utf-8") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, OSError):
+            return None
+    return None
+
+
 def _now_iso():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -243,6 +256,37 @@ class BoardHandler(BaseHTTPRequestHandler):
                 "charlie": charlie[-1] if charlie else None,
                 "delta": delta[-1] if delta else None,
             })
+        elif path.startswith("/api/pipelines/detail/"):
+            feature_id = path.split("/")[-1]
+            state_file = PROJECT_ROOT / "logs" / "agents" / f"pipeline-{feature_id}.state.json"
+            if state_file.is_file():
+                try:
+                    with open(state_file, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    # Enrich with stage durations if stages dict present
+                    stages = data.get("stages", {})
+                    for name, stage in stages.items():
+                        if isinstance(stage, dict) and "duration_seconds" not in stage:
+                            s = stage.get("started_at")
+                            e = stage.get("ended_at")
+                            if s and e:
+                                try:
+                                    fmt = "%Y-%m-%dT%H:%M:%SZ"
+                                    dt_s = datetime.datetime.strptime(s, fmt)
+                                    dt_e = datetime.datetime.strptime(e, fmt)
+                                    stage["duration_seconds"] = (dt_e - dt_s).total_seconds()
+                                except (ValueError, TypeError):
+                                    pass
+                    self.send_json(data)
+                except (json.JSONDecodeError, OSError):
+                    self.send_json({"error": f"pipeline {feature_id} unreadable"}, 500)
+            else:
+                self.send_json({"error": f"pipeline {feature_id} not found"}, 404)
+        elif path == "/api/pipelines/history":
+            all_pipelines = get_pipelines_data()["pipelines"]
+            completed = [p for p in all_pipelines if p.get("status") == "done"]
+            completed.sort(key=lambda p: p.get("updated_at", ""), reverse=True)
+            self.send_json({"history": completed[:20], "total": len(completed)})
         elif path == "/api/scheduler/status":
             sched_path = PROJECT_ROOT / "logs" / "agents" / "scheduler-state.json"
             if sched_path.is_file():
@@ -253,6 +297,84 @@ class BoardHandler(BaseHTTPRequestHandler):
                     self.send_json({"error": "scheduler state unreadable"}, 500)
             else:
                 self.send_json({"status": "not_initialized", "queue": []})
+        # ==================== TELEMETRY & ANALYTICS (F104) ====================
+        elif path == "/api/telemetry/traces":
+            traces_dir = PROJECT_ROOT / "logs" / "telemetry" / "traces"
+            traces = []
+            if traces_dir.is_dir():
+                trace_files = sorted(traces_dir.glob("*.jsonl"), reverse=True)[:50]
+                for f in trace_files:
+                    trace_id = f.stem
+                    spans = []
+                    try:
+                        with open(f, "r", encoding="utf-8") as fh:
+                            for line in fh:
+                                line = line.strip()
+                                if line:
+                                    try:
+                                        spans.append(json.loads(line))
+                                    except json.JSONDecodeError:
+                                        pass
+                    except OSError:
+                        pass
+                    starts = [s for s in spans if s.get("type") == "span_start"]
+                    ends = [s for s in spans if s.get("type") == "span_end"]
+                    traces.append({
+                        "trace_id": trace_id,
+                        "span_count": len(starts),
+                        "has_errors": any(e.get("status") == "error" for e in ends)
+                    })
+            self.send_json({"traces": traces})
+
+        elif path.startswith("/api/telemetry/trace/"):
+            trace_id = path.split("/")[-1]
+            trace_file = PROJECT_ROOT / "logs" / "telemetry" / "traces" / f"{trace_id}.jsonl"
+            if trace_file.is_file():
+                spans = []
+                try:
+                    with open(trace_file, "r", encoding="utf-8") as fh:
+                        for line in fh:
+                            line = line.strip()
+                            if line:
+                                try:
+                                    spans.append(json.loads(line))
+                                except json.JSONDecodeError:
+                                    pass
+                except OSError:
+                    pass
+                starts = {s["span_id"]: s for s in spans if s.get("type") == "span_start"}
+                for end in spans:
+                    if end.get("type") == "span_end" and end.get("span_id") in starts:
+                        starts[end["span_id"]].update({
+                            "end_time": end.get("end_time"),
+                            "duration_ms": end.get("duration_ms"),
+                            "status": end.get("status", "ok")
+                        })
+                self.send_json({"trace_id": trace_id, "spans": list(starts.values())})
+            else:
+                self.send_json({"error": f"trace {trace_id} not found"}, 404)
+
+        elif path == "/api/analytics/velocity":
+            report = get_latest_india_report()
+            if report:
+                self.send_json({"velocity": report.get("velocity", {})})
+            else:
+                self.send_json({"velocity": None, "message": "no analytics data"})
+
+        elif path == "/api/analytics/bottlenecks":
+            report = get_latest_india_report()
+            if report:
+                self.send_json({"bottlenecks": report.get("bottlenecks", {})})
+            else:
+                self.send_json({"bottlenecks": None, "message": "no analytics data"})
+
+        elif path == "/api/analytics/trends":
+            report = get_latest_india_report()
+            if report:
+                self.send_json({"trends": report.get("trends", {})})
+            else:
+                self.send_json({"trends": None, "message": "no analytics data"})
+
         else:
             self.send_error(404, f"Not found: {path}")
 

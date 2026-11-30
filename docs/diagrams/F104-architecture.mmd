@@ -1,0 +1,46 @@
+graph TB
+    subgraph Dashboard["Dashboard (dashboard.html)"]
+        TV["Telemetry View"]
+        FC["Flame Chart (Canvas)"]
+        AV["Analytics View (SVG)"]
+        TS["Trace Selector"]
+        TT["Sub-tab Switcher"]
+        TV --> TT
+        TT --> FC
+        TT --> AV
+        FC --> TS
+    end
+
+    subgraph Server["Board Server (didio-board-server.py)"]
+        TRE["GET /api/telemetry/traces"]
+        TRD["GET /api/telemetry/trace/:id"]
+        VEL["GET /api/analytics/velocity"]
+        BOT["GET /api/analytics/bottlenecks"]
+        TND["GET /api/analytics/trends"]
+        IH["get_latest_india_report()"]
+    end
+
+    subgraph Storage["Filesystem"]
+        TF["logs/telemetry/traces/*.jsonl"]
+        IR["logs/agents/india-report-*.json"]
+    end
+
+    TS -->|fetch| TRE
+    FC -->|fetch| TRD
+    AV -->|fetch| VEL
+    AV -->|fetch| BOT
+    AV -->|fetch| TND
+
+    TRE -->|read| TF
+    TRD -->|read| TF
+    VEL --> IH
+    BOT --> IH
+    TND --> IH
+    IH -->|read| IR
+
+    classDef api fill:#1c2129,stroke:#58a6ff,color:#e6edf3
+    classDef storage fill:#1c2129,stroke:#3fb950,color:#e6edf3
+    classDef ui fill:#1c2129,stroke:#bc8cff,color:#e6edf3
+    class TRE,TRD,VEL,BOT,TND,IH api
+    class TF,IR storage
+    class TV,FC,AV,TS,TT ui

@@ -1,0 +1,30 @@
+graph TB
+    subgraph Dashboard["Dashboard (bin/dashboard.html)"]
+        NAV["Nav: Pipeline Tab"]
+        COUNTERS["Summary Counters<br/>Running | Done | Failed | Paused"]
+        CARDS["Pipeline Cards<br/>Stage progress bars"]
+        DETAIL["Detail Slide-in Panel<br/>Per-stage breakdown + timings"]
+    end
+
+    subgraph Server["Board Server (bin/didio-board-server.py)"]
+        EP1["GET /api/pipelines<br/>All pipeline summaries"]
+        EP2["GET /api/pipelines/detail/FXX<br/>Single pipeline + enriched stages"]
+        EP3["GET /api/pipelines/history<br/>Last 20 completed pipelines"]
+    end
+
+    subgraph Storage["Filesystem"]
+        STATE["logs/agents/pipeline-FXX.state.json"]
+    end
+
+    NAV -->|switchView pipeline| COUNTERS
+    COUNTERS --> CARDS
+    CARDS -->|click| DETAIL
+    CARDS -->|fetch /api/pipelines| EP1
+    DETAIL -->|fetch /api/pipelines/detail/FXX| EP2
+    EP1 -->|read_json_files| STATE
+    EP2 -->|read + enrich durations| STATE
+    EP3 -->|filter status=done, sort, limit 20| STATE
+
+    style Dashboard fill:#161b22,stroke:#30363d,color:#e6edf3
+    style Server fill:#1c2129,stroke:#30363d,color:#e6edf3
+    style Storage fill:#0d1117,stroke:#30363d,color:#e6edf3

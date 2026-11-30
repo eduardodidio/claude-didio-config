@@ -171,6 +171,81 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 
 @media(max-width:900px){.cmd-panel{display:none}}
 @media(max-width:768px){.board{flex-direction:column}.col{min-width:100%;max-width:100%}#detail.open{width:100%;right:0}.dash-nav{overflow-x:auto}}
+
+/* Telemetry View (F104) */
+.telemetry-header{display:flex;align-items:center;gap:12px;padding:8px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.telemetry-controls{margin-left:auto;display:flex;gap:8px;align-items:center}
+.telemetry-controls select{padding:5px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg);color:var(--text);font-size:12px;font-family:inherit;min-width:200px}
+.telemetry-panel{display:none;flex:1;overflow:auto;padding:20px}
+.telemetry-panel.active{display:flex;flex-direction:column}
+.flame-chart{position:relative;flex:1}
+.flame-chart canvas{width:100%;background:var(--surface);border-radius:8px;border:1px solid var(--border)}
+.flame-tooltip{display:none;position:absolute;padding:6px 10px;border-radius:4px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:11px;pointer-events:none;z-index:50;white-space:nowrap;box-shadow:0 2px 8px var(--shadow)}
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.analytics-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.analytics-card h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);margin-bottom:12px}
+.analytics-chart{min-height:120px}
+.analytics-chart svg{width:100%;overflow:visible}
+.chart-bar{transition:opacity .15s}
+.chart-bar:hover{opacity:.8}
+.chart-label{font-size:10px;fill:var(--text-muted);font-family:inherit}
+.chart-value{font-size:10px;fill:var(--text);font-family:inherit;font-weight:600}
+.trend-line{fill:none;stroke:var(--accent);stroke-width:2}
+.trend-dot{fill:var(--accent)}
+.trend-area{fill:var(--accent);opacity:.1}
+
+/* Pipeline View */
+.pipeline-view{padding:20px;display:flex;flex-direction:column;gap:16px;flex:1}
+.pipeline-counters{display:flex;gap:12px;flex-wrap:wrap}
+.pipeline-counter{flex:1;min-width:120px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.pipeline-counter[data-status="running"] .counter-value{color:var(--accent)}
+.pipeline-counter[data-status="done"] .counter-value{color:var(--green)}
+.pipeline-counter[data-status="failed"] .counter-value{color:var(--red)}
+.pipeline-counter[data-status="paused"] .counter-value{color:var(--yellow)}
+.counter-value{font-size:28px;font-weight:700;line-height:1}
+.counter-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:600}
+.pipeline-cards{display:flex;flex-direction:column;gap:10px}
+.pipeline-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;cursor:pointer;transition:border-color .15s}
+.pipeline-card:hover{border-color:var(--accent)}
+.pipeline-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pipeline-card-id{font-family:monospace;font-size:13px;font-weight:700;color:var(--accent)}
+.pipeline-card-brief{font-size:12px;color:var(--text-muted);margin-left:8px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pipeline-status-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.pipeline-status-badge.running{background:rgba(88,166,255,.15);color:var(--accent)}
+.pipeline-status-badge.done{background:rgba(63,185,80,.15);color:var(--green)}
+.pipeline-status-badge.failed{background:rgba(248,81,73,.15);color:var(--red)}
+.pipeline-status-badge.paused{background:rgba(210,153,34,.15);color:var(--yellow)}
+.pipeline-status-badge.planned{background:var(--surface2);color:var(--text-muted)}
+.stage-progress{display:flex;align-items:center;gap:0;margin-bottom:8px}
+.stage-segment{flex:1;height:6px;border-radius:3px;background:var(--surface2);margin:0 2px;position:relative;transition:background .2s}
+.stage-segment.completed{background:var(--green)}
+.stage-segment.current{background:var(--accent);animation:stagePulse 1.5s ease-in-out infinite}
+.stage-segment.failed{background:var(--red)}
+@keyframes stagePulse{0%,100%{opacity:1}50%{opacity:.5}}
+.stage-labels{display:flex;gap:0;margin-bottom:6px}
+.stage-label{flex:1;text-align:center;font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.3px;margin:0 2px}
+.stage-label.completed{color:var(--green)}
+.stage-label.current{color:var(--accent);font-weight:700}
+.stage-label.failed{color:var(--red)}
+.pipeline-card-footer{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-muted)}
+.pipeline-elapsed{font-family:monospace}
+.pipeline-detail-panel{position:fixed;top:0;right:-480px;width:480px;height:100vh;background:var(--surface);border-left:1px solid var(--border);z-index:200;transition:right .2s ease;overflow-y:auto;padding:20px}
+.pipeline-detail-panel.open{right:0}
+.pipeline-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:150;display:none}
+.pipeline-overlay.open{display:block}
+.detail-stage-list{list-style:none;padding:0;margin:12px 0}
+.detail-stage-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;margin-bottom:4px;background:var(--bg);border:1px solid var(--border)}
+.detail-stage-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.detail-stage-dot.completed{background:var(--green)}
+.detail-stage-dot.current{background:var(--accent)}
+.detail-stage-dot.failed{background:var(--red)}
+.detail-stage-dot.pending{background:var(--surface2);border:1px solid var(--border)}
+.detail-stage-name{font-size:13px;font-weight:600;flex:1}
+.detail-stage-time{font-size:11px;font-family:monospace;color:var(--text-muted)}
+.detail-section-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin:16px 0 8px}
+.detail-meta{font-size:12px;color:var(--text-muted);line-height:1.8}
+.detail-meta strong{color:var(--text)}
+.pipeline-empty{text-align:center;padding:40px;color:var(--text-dim);font-size:14px}
 </style>
 </head>
 <body>
@@ -234,21 +309,69 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 
   <!-- ==================== PIPELINE VIEW ==================== -->
   <section data-view="pipeline" class="view">
-    <div class="placeholder-view">
-      <div class="placeholder-icon">&#9881;</div>
-      <div class="placeholder-title">Pipeline View</div>
-      <div class="placeholder-desc">Real-time visualization of feature pipelines with stage-by-stage progress, logs, and retry controls.</div>
-      <span class="placeholder-badge">Coming in F103</span>
+    <div class="pipeline-view" id="pipeline-view">
+      <!-- Summary counters -->
+      <div class="pipeline-counters" id="pipeline-counters">
+        <div class="pipeline-counter" data-status="running"><span class="counter-value" id="pl-running">0</span><span class="counter-label">Running</span></div>
+        <div class="pipeline-counter" data-status="done"><span class="counter-value" id="pl-done">0</span><span class="counter-label">Done</span></div>
+        <div class="pipeline-counter" data-status="failed"><span class="counter-value" id="pl-failed">0</span><span class="counter-label">Failed</span></div>
+        <div class="pipeline-counter" data-status="paused"><span class="counter-value" id="pl-paused">0</span><span class="counter-label">Paused</span></div>
+      </div>
+      <!-- Pipeline cards list -->
+      <div class="pipeline-cards" id="pipeline-cards"></div>
     </div>
+    <!-- Pipeline detail slide-in panel -->
+    <div id="pipeline-detail" class="pipeline-detail-panel">
+      <button class="detail-close" onclick="closePipelineDetail()" aria-label="Close detail">&times;</button>
+      <div id="pipeline-detail-content"></div>
+    </div>
+    <div id="pipeline-overlay" class="pipeline-overlay" onclick="closePipelineDetail()"></div>
   </section>
 
-  <!-- ==================== TELEMETRY VIEW ==================== -->
+  <!-- ==================== TELEMETRY VIEW (F104) ==================== -->
   <section data-view="telemetry" class="view">
-    <div class="placeholder-view">
-      <div class="placeholder-icon">&#128200;</div>
-      <div class="placeholder-title">Telemetry View</div>
-      <div class="placeholder-desc">Agent token usage, latency metrics, cost tracking, and performance trends over time.</div>
-      <span class="placeholder-badge">Coming in F104</span>
+    <div class="telemetry-header">
+      <div class="tabs" role="tablist">
+        <button class="active" role="tab" onclick="switchTelemetryTab(this,'flame')" aria-label="Flame Chart">Flame Chart</button>
+        <button role="tab" onclick="switchTelemetryTab(this,'analytics')" aria-label="Analytics">Analytics</button>
+      </div>
+      <div class="telemetry-controls">
+        <select id="trace-selector" onchange="renderFlameChart(this.value)" aria-label="Select trace">
+          <option value="">-- Select trace --</option>
+        </select>
+      </div>
+    </div>
+    <div id="telemetry-flame" class="telemetry-panel active">
+      <div class="flame-chart" id="flame-chart-container">
+        <canvas id="flame-canvas" width="800" height="200"></canvas>
+        <div id="flame-tooltip" class="flame-tooltip"></div>
+        <div id="flame-empty" class="placeholder-view">
+          <div class="placeholder-icon">&#128293;</div>
+          <div class="placeholder-title">No telemetry traces</div>
+          <div class="placeholder-desc">Enable telemetry and run a pipeline to see span flame charts here.</div>
+        </div>
+      </div>
+    </div>
+    <div id="telemetry-analytics" class="telemetry-panel">
+      <div class="analytics-grid" id="analytics-grid">
+        <div class="analytics-card" id="analytics-velocity">
+          <h3>Velocity</h3>
+          <div class="analytics-chart" id="velocity-chart"></div>
+        </div>
+        <div class="analytics-card" id="analytics-bottlenecks">
+          <h3>Bottlenecks</h3>
+          <div class="analytics-chart" id="bottlenecks-chart"></div>
+        </div>
+        <div class="analytics-card" id="analytics-trends">
+          <h3>Cycle Time Trend</h3>
+          <div class="analytics-chart" id="trends-chart"></div>
+        </div>
+      </div>
+      <div id="analytics-empty" class="placeholder-view" style="display:none">
+        <div class="placeholder-icon">&#128202;</div>
+        <div class="placeholder-title">No analytics data</div>
+        <div class="placeholder-desc">Run <code>didio india scan</code> first to generate analytics reports.</div>
+      </div>
     </div>
   </section>
 
@@ -1013,6 +1136,455 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
   }
   fetchData();
   setInterval(fetchData, REFRESH);
+})();
+
+// ==================== PIPELINE VIEW ====================
+(function(){
+  var PIPELINE_STAGES = ['architect','readiness','tea','waves','techlead','qa','post_review'];
+  var PIPELINE_REFRESH = 10000;
+  var pipelineTimer = null;
+
+  function formatElapsed(startedAt, updatedAt){
+    if(!startedAt) return '--';
+    var s = new Date(startedAt).getTime();
+    var e = updatedAt ? new Date(updatedAt).getTime() : Date.now();
+    var diff = Math.max(0, Math.floor((e - s) / 1000));
+    var m = Math.floor(diff / 60);
+    var sec = diff % 60;
+    if(m > 60){
+      var h = Math.floor(m / 60);
+      m = m % 60;
+      return h + 'h ' + m + 'm';
+    }
+    return m + 'm ' + sec + 's';
+  }
+
+  function getStageState(pipeline, stageName){
+    var completed = pipeline.stages_completed || [];
+    var remaining = pipeline.stages_remaining || [];
+    var currentStage = pipeline.stage || '';
+    if(completed.indexOf(stageName) >= 0) return 'completed';
+    if(currentStage === stageName || currentStage === stageName + '_gate'){
+      return pipeline.status === 'failed' ? 'failed' : 'current';
+    }
+    if(pipeline.status === 'failed' && remaining.indexOf(stageName) < 0 && completed.indexOf(stageName) < 0){
+      // Could be the failed stage
+      if(currentStage.indexOf(stageName) >= 0) return 'failed';
+    }
+    return 'pending';
+  }
+
+  function renderPipelineCard(p){
+    var card = document.createElement('div');
+    card.className = 'pipeline-card';
+    card.onclick = function(){ openPipelineDetail(p.feature); };
+
+    var status = p.status || 'planned';
+    var brief = p.stage_detail || p.stage || '';
+
+    // Header
+    var header = '<div class="pipeline-card-header">';
+    header += '<span class="pipeline-card-id">' + (p.feature || '?') + '</span>';
+    header += '<span class="pipeline-card-brief">' + brief + '</span>';
+    header += '<span class="pipeline-status-badge ' + status + '">' + status + '</span>';
+    header += '</div>';
+
+    // Stage labels
+    var labels = '<div class="stage-labels">';
+    for(var i=0;i<PIPELINE_STAGES.length;i++){
+      var st = getStageState(p, PIPELINE_STAGES[i]);
+      labels += '<span class="stage-label ' + st + '">' + PIPELINE_STAGES[i].replace('_',' ') + '</span>';
+    }
+    labels += '</div>';
+
+    // Stage progress bar
+    var progress = '<div class="stage-progress">';
+    for(var i=0;i<PIPELINE_STAGES.length;i++){
+      var st = getStageState(p, PIPELINE_STAGES[i]);
+      progress += '<div class="stage-segment ' + st + '"></div>';
+    }
+    progress += '</div>';
+
+    // Footer
+    var footer = '<div class="pipeline-card-footer">';
+    footer += '<span class="pipeline-elapsed">Elapsed: ' + formatElapsed(p.started_at, p.updated_at) + '</span>';
+    if(p.error) footer += '<span style="color:var(--red);font-size:11px">' + p.error.substring(0,60) + '</span>';
+    footer += '</div>';
+
+    card.innerHTML = header + labels + progress + footer;
+    return card;
+  }
+
+  window.loadPipelines = function(){
+    fetch('/api/pipelines').then(function(r){ return r.json(); }).then(function(data){
+      var pipelines = data.pipelines || [];
+      var counts = data.counts || {};
+
+      // Update counters
+      document.getElementById('pl-running').textContent = counts.running || 0;
+      document.getElementById('pl-done').textContent = counts.done || 0;
+      document.getElementById('pl-failed').textContent = counts.failed || 0;
+      document.getElementById('pl-paused').textContent = counts.paused || 0;
+
+      // Render cards
+      var container = document.getElementById('pipeline-cards');
+      container.innerHTML = '';
+      if(pipelines.length === 0){
+        container.innerHTML = '<div class="pipeline-empty">No pipelines found. Run a feature pipeline to see it here.</div>';
+        return;
+      }
+      // Sort: running first, then paused, failed, planned, done last
+      var order = {running:0, paused:1, failed:2, planned:3, done:4};
+      pipelines.sort(function(a,b){
+        return (order[a.status]||3) - (order[b.status]||3);
+      });
+      for(var i=0;i<pipelines.length;i++){
+        container.appendChild(renderPipelineCard(pipelines[i]));
+      }
+    }).catch(function(e){ console.error('pipeline fetch error', e); });
+  };
+
+  window.openPipelineDetail = function(featureId){
+    var panel = document.getElementById('pipeline-detail');
+    var overlay = document.getElementById('pipeline-overlay');
+    var content = document.getElementById('pipeline-detail-content');
+    content.innerHTML = '<div style="padding:20px;color:var(--text-muted)">Loading...</div>';
+    panel.classList.add('open');
+    overlay.classList.add('open');
+
+    fetch('/api/pipelines/detail/' + featureId).then(function(r){ return r.json(); }).then(function(data){
+      if(data.error){
+        content.innerHTML = '<div style="padding:20px;color:var(--red)">' + data.error + '</div>';
+        return;
+      }
+      var html = '';
+      html += '<div class="detail-id" style="font-size:11px;font-family:monospace;color:var(--accent);margin-bottom:4px">' + (data.feature || featureId) + '</div>';
+      html += '<div style="font-size:18px;font-weight:700;margin-bottom:4px">' + (data.stage_detail || data.stage || '') + '</div>';
+      var status = data.status || 'planned';
+      html += '<span class="pipeline-status-badge ' + status + '" style="margin-bottom:12px;display:inline-block">' + status + '</span>';
+
+      // Meta
+      html += '<div class="detail-section-title">Details</div>';
+      html += '<div class="detail-meta">';
+      html += '<strong>Started:</strong> ' + (data.started_at || '--') + '<br>';
+      html += '<strong>Updated:</strong> ' + (data.updated_at || '--') + '<br>';
+      html += '<strong>Elapsed:</strong> ' + formatElapsed(data.started_at, data.updated_at) + '<br>';
+      if(data.total_waves) html += '<strong>Waves:</strong> ' + (data.current_wave || '-') + ' / ' + data.total_waves + '<br>';
+      if(data.exit_code !== undefined && data.exit_code !== null) html += '<strong>Exit code:</strong> ' + data.exit_code + '<br>';
+      if(data.error) html += '<strong>Error:</strong> <span style="color:var(--red)">' + data.error + '</span><br>';
+      html += '</div>';
+
+      // Stages breakdown
+      html += '<div class="detail-section-title">Stages</div>';
+      html += '<ul class="detail-stage-list">';
+      for(var i=0;i<PIPELINE_STAGES.length;i++){
+        var sName = PIPELINE_STAGES[i];
+        var st = 'pending';
+        var completed = data.stages_completed || [];
+        var remaining = data.stages_remaining || [];
+        if(completed.indexOf(sName) >= 0) st = 'completed';
+        else if(data.stage === sName || (data.stage || '').indexOf(sName) >= 0){
+          st = data.status === 'failed' ? 'failed' : 'current';
+        }
+        var stageData = (data.stages && data.stages[sName]) || {};
+        var timeStr = '';
+        if(stageData.duration_seconds !== undefined) timeStr = stageData.duration_seconds.toFixed(1) + 's';
+        else if(stageData.started_at) timeStr = 'started ' + stageData.started_at;
+
+        html += '<li class="detail-stage-item">';
+        html += '<span class="detail-stage-dot ' + st + '"></span>';
+        html += '<span class="detail-stage-name">' + sName.replace('_',' ') + '</span>';
+        html += '<span class="detail-stage-time">' + timeStr + '</span>';
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      content.innerHTML = html;
+    }).catch(function(e){
+      content.innerHTML = '<div style="padding:20px;color:var(--red)">Failed to load detail: ' + e + '</div>';
+    });
+  };
+
+  window.closePipelineDetail = function(){
+    document.getElementById('pipeline-detail').classList.remove('open');
+    document.getElementById('pipeline-overlay').classList.remove('open');
+  };
+
+  // Auto-refresh when pipeline view is active
+  function startPipelineRefresh(){
+    if(pipelineTimer) clearInterval(pipelineTimer);
+    loadPipelines();
+    pipelineTimer = setInterval(loadPipelines, PIPELINE_REFRESH);
+  }
+  function stopPipelineRefresh(){
+    if(pipelineTimer){ clearInterval(pipelineTimer); pipelineTimer = null; }
+  }
+
+  // Hook into view switching
+  var origSwitch = window.switchView;
+  window.switchView = function(name){
+    origSwitch(name);
+    if(name === 'pipeline') startPipelineRefresh();
+    else stopPipelineRefresh();
+  };
+})();
+
+// ==================== TELEMETRY & ANALYTICS (F104) ====================
+(function(){
+  var currentTab = 'flame';
+  var traceCache = {};
+
+  window.switchTelemetryTab = function(btn, tab){
+    currentTab = tab;
+    btn.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('telemetry-flame').classList.toggle('active', tab === 'flame');
+    document.getElementById('telemetry-analytics').classList.toggle('active', tab === 'analytics');
+    if(tab === 'analytics') loadAnalytics();
+  };
+
+  function loadTelemetryTraces(){
+    fetch('/api/telemetry/traces').then(function(r){ return r.json(); }).then(function(data){
+      var sel = document.getElementById('trace-selector');
+      var old = sel.value;
+      sel.innerHTML = '<option value="">-- Select trace --</option>';
+      var traces = data.traces || [];
+      if(traces.length === 0){
+        document.getElementById('flame-empty').style.display = '';
+        document.getElementById('flame-canvas').style.display = 'none';
+      } else {
+        document.getElementById('flame-empty').style.display = 'none';
+        document.getElementById('flame-canvas').style.display = '';
+        traces.forEach(function(t){
+          var opt = document.createElement('option');
+          opt.value = t.trace_id;
+          opt.textContent = t.trace_id + ' (' + t.span_count + ' spans' + (t.has_errors ? ', errors' : '') + ')';
+          sel.appendChild(opt);
+        });
+        if(old && sel.querySelector('option[value="' + old + '"]')) sel.value = old;
+        else if(traces.length > 0){ sel.value = traces[0].trace_id; renderFlameChart(traces[0].trace_id); }
+      }
+    }).catch(function(e){
+      console.error('telemetry traces fetch error', e);
+      document.getElementById('flame-empty').style.display = '';
+      document.getElementById('flame-canvas').style.display = 'none';
+    });
+  }
+
+  window.renderFlameChart = function(traceId){
+    if(!traceId) return;
+    if(traceCache[traceId]){ drawFlame(traceCache[traceId]); return; }
+    fetch('/api/telemetry/trace/' + encodeURIComponent(traceId)).then(function(r){ return r.json(); }).then(function(data){
+      if(data.error){ console.error(data.error); return; }
+      traceCache[traceId] = data;
+      drawFlame(data);
+    }).catch(function(e){ console.error('trace fetch error', e); });
+  };
+
+  function drawFlame(data){
+    var canvas = document.getElementById('flame-canvas');
+    var ctx = canvas.getContext('2d');
+    var spans = data.spans || [];
+    if(spans.length === 0){
+      document.getElementById('flame-empty').style.display = '';
+      canvas.style.display = 'none';
+      return;
+    }
+    document.getElementById('flame-empty').style.display = 'none';
+    canvas.style.display = '';
+
+    // Build tree: assign depth based on parent_span_id
+    var byId = {};
+    spans.forEach(function(s){ byId[s.span_id] = s; });
+    spans.forEach(function(s){
+      s._depth = 0;
+      var p = s.parent_span_id;
+      var visited = {};
+      while(p && byId[p] && !visited[p]){
+        visited[p] = true;
+        s._depth++;
+        p = byId[p].parent_span_id;
+      }
+    });
+
+    var maxDepth = 0;
+    spans.forEach(function(s){ if(s._depth > maxDepth) maxDepth = s._depth; });
+
+    var BAR_H = 24, PAD = 2, TOP_PAD = 10;
+    var totalH = (maxDepth + 1) * (BAR_H + PAD) + TOP_PAD * 2;
+    var dpr = window.devicePixelRatio || 1;
+    var cw = canvas.parentElement.clientWidth || 800;
+    canvas.width = cw * dpr;
+    canvas.height = totalH * dpr;
+    canvas.style.width = cw + 'px';
+    canvas.style.height = totalH + 'px';
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, cw, totalH);
+
+    // Find time range
+    var allStarts = spans.map(function(s){ return parseFloat(s.start_time || s.timestamp || 0); }).filter(function(v){ return v > 0; });
+    var allEnds = spans.map(function(s){ return parseFloat(s.end_time || (s.start_time || 0) + (s.duration_ms || 0)/1000); }).filter(function(v){ return v > 0; });
+    var tMin = Math.min.apply(null, allStarts);
+    var tMax = Math.max.apply(null, allEnds);
+    var tRange = tMax - tMin || 1;
+    var LEFT_MARGIN = 10, RIGHT_MARGIN = 10;
+    var drawW = cw - LEFT_MARGIN - RIGHT_MARGIN;
+
+    var spanRects = [];
+    spans.forEach(function(s){
+      var st = parseFloat(s.start_time || s.timestamp || tMin);
+      var dur = (s.duration_ms || 0) / 1000;
+      var en = s.end_time ? parseFloat(s.end_time) : st + dur;
+      var x = LEFT_MARGIN + ((st - tMin) / tRange) * drawW;
+      var w = Math.max(((en - st) / tRange) * drawW, 4);
+      var y = TOP_PAD + s._depth * (BAR_H + PAD);
+
+      var color = s.status === 'error' ? getComputedStyle(document.documentElement).getPropertyValue('--red').trim()
+                : s.status === 'ok' ? getComputedStyle(document.documentElement).getPropertyValue('--green').trim()
+                : getComputedStyle(document.documentElement).getPropertyValue('--yellow').trim();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, BAR_H, 3);
+      ctx.fill();
+
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+      ctx.font = '10px -apple-system, BlinkMacSystemFont, sans-serif';
+      var label = (s.name || s.span_id || '').substring(0, Math.floor(w / 6));
+      if(w > 30) ctx.fillText(label, x + 4, y + 15);
+
+      spanRects.push({x:x, y:y, w:w, h:BAR_H, span:s});
+    });
+
+    // Tooltip on hover
+    var tooltip = document.getElementById('flame-tooltip');
+    canvas.onmousemove = function(e){
+      var rect = canvas.getBoundingClientRect();
+      var mx = (e.clientX - rect.left);
+      var my = (e.clientY - rect.top);
+      var hit = null;
+      for(var i = spanRects.length - 1; i >= 0; i--){
+        var r = spanRects[i];
+        if(mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h){ hit = r; break; }
+      }
+      if(hit){
+        tooltip.style.display = 'block';
+        tooltip.style.left = (e.clientX - canvas.parentElement.getBoundingClientRect().left + 12) + 'px';
+        tooltip.style.top = (e.clientY - canvas.parentElement.getBoundingClientRect().top - 10) + 'px';
+        tooltip.textContent = (hit.span.name || hit.span.span_id) + ' - ' + (hit.span.duration_ms || '?') + 'ms (' + (hit.span.status || 'unknown') + ')';
+      } else {
+        tooltip.style.display = 'none';
+      }
+    };
+    canvas.onmouseleave = function(){ tooltip.style.display = 'none'; };
+  }
+
+  function loadAnalytics(){
+    Promise.all([
+      fetch('/api/analytics/velocity').then(function(r){ return r.json(); }),
+      fetch('/api/analytics/bottlenecks').then(function(r){ return r.json(); }),
+      fetch('/api/analytics/trends').then(function(r){ return r.json(); })
+    ]).then(function(res){
+      var vel = res[0].velocity;
+      var bot = res[1].bottlenecks;
+      var tre = res[2].trends;
+      if(!vel && !bot && !tre){
+        document.getElementById('analytics-grid').style.display = 'none';
+        document.getElementById('analytics-empty').style.display = '';
+        return;
+      }
+      document.getElementById('analytics-grid').style.display = '';
+      document.getElementById('analytics-empty').style.display = 'none';
+      renderVelocity(vel);
+      renderBottlenecks(bot);
+      renderTrends(tre);
+    }).catch(function(e){ console.error('analytics fetch error', e); });
+  }
+
+  function renderVelocity(vel){
+    var el = document.getElementById('velocity-chart');
+    if(!vel || !vel.windows){ el.innerHTML = '<div class="placeholder-desc">No velocity data</div>'; return; }
+    var windows = vel.windows;
+    var maxVal = 0;
+    windows.forEach(function(w){ if(w.count > maxVal) maxVal = w.count; });
+    if(maxVal === 0) maxVal = 1;
+    var barH = 28, gap = 8, labelW = 60, svgH = windows.length * (barH + gap);
+    var svg = '<svg viewBox="0 0 400 ' + svgH + '" height="' + svgH + '">';
+    windows.forEach(function(w, i){
+      var y = i * (barH + gap);
+      var bw = (w.count / maxVal) * 300;
+      svg += '<text x="0" y="' + (y + 18) + '" class="chart-label">' + esc(w.label || w.window) + '</text>';
+      svg += '<rect x="' + labelW + '" y="' + y + '" width="' + bw + '" height="' + barH + '" rx="3" fill="var(--accent)" class="chart-bar"/>';
+      svg += '<text x="' + (labelW + bw + 6) + '" y="' + (y + 18) + '" class="chart-value">' + w.count + ' features</text>';
+    });
+    svg += '</svg>';
+    el.innerHTML = svg;
+  }
+
+  function renderBottlenecks(bot){
+    var el = document.getElementById('bottlenecks-chart');
+    if(!bot || !bot.stages){ el.innerHTML = '<div class="placeholder-desc">No bottleneck data</div>'; return; }
+    var stages = bot.stages;
+    var maxVal = 0;
+    stages.forEach(function(s){ if(s.avg_duration_ms > maxVal) maxVal = s.avg_duration_ms; });
+    if(maxVal === 0) maxVal = 1;
+    var barH = 28, gap = 8, labelW = 80, svgH = stages.length * (barH + gap);
+    var svg = '<svg viewBox="0 0 400 ' + svgH + '" height="' + svgH + '">';
+    stages.forEach(function(s, i){
+      var y = i * (barH + gap);
+      var bw = (s.avg_duration_ms / maxVal) * 280;
+      var color = s.is_bottleneck ? 'var(--red)' : 'var(--green)';
+      svg += '<text x="0" y="' + (y + 18) + '" class="chart-label">' + esc(s.name) + '</text>';
+      svg += '<rect x="' + labelW + '" y="' + y + '" width="' + bw + '" height="' + barH + '" rx="3" fill="' + color + '" class="chart-bar"/>';
+      svg += '<text x="' + (labelW + bw + 6) + '" y="' + (y + 18) + '" class="chart-value">' + Math.round(s.avg_duration_ms / 1000) + 's</text>';
+    });
+    svg += '</svg>';
+    el.innerHTML = svg;
+  }
+
+  function renderTrends(tre){
+    var el = document.getElementById('trends-chart');
+    if(!tre || !tre.points || tre.points.length === 0){ el.innerHTML = '<div class="placeholder-desc">No trend data</div>'; return; }
+    var pts = tre.points;
+    var maxY = 0;
+    pts.forEach(function(p){ if(p.cycle_time_hours > maxY) maxY = p.cycle_time_hours; });
+    if(maxY === 0) maxY = 1;
+    var svgW = 400, svgH = 150, padL = 10, padR = 10, padT = 10, padB = 20;
+    var drawW = svgW - padL - padR, drawH = svgH - padT - padB;
+    var svg = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" height="' + svgH + '">';
+    var pathPts = pts.map(function(p, i){
+      var x = padL + (i / Math.max(pts.length - 1, 1)) * drawW;
+      var y = padT + drawH - (p.cycle_time_hours / maxY) * drawH;
+      return {x: x, y: y, label: p.label || ('P' + i)};
+    });
+    // Area
+    var areaPath = 'M' + pathPts[0].x + ',' + (padT + drawH);
+    pathPts.forEach(function(p){ areaPath += ' L' + p.x + ',' + p.y; });
+    areaPath += ' L' + pathPts[pathPts.length - 1].x + ',' + (padT + drawH) + ' Z';
+    svg += '<path d="' + areaPath + '" class="trend-area"/>';
+    // Line
+    var linePath = 'M' + pathPts.map(function(p){ return p.x + ',' + p.y; }).join(' L');
+    svg += '<path d="' + linePath + '" class="trend-line"/>';
+    // Dots
+    pathPts.forEach(function(p){
+      svg += '<circle cx="' + p.x + '" cy="' + p.y + '" r="3" class="trend-dot"/>';
+      svg += '<text x="' + p.x + '" y="' + (padT + drawH + 14) + '" text-anchor="middle" class="chart-label">' + esc(p.label) + '</text>';
+    });
+    svg += '</svg>';
+    el.innerHTML = svg;
+  }
+
+  function esc(s){ var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+  // Hook into view switching to load telemetry data
+  var origSwitch2 = window.switchView;
+  window.switchView = function(name){
+    origSwitch2(name);
+    if(name === 'telemetry'){
+      loadTelemetryTraces();
+      if(currentTab === 'analytics') loadAnalytics();
+    }
+  };
 })();
 </script>
 </body>

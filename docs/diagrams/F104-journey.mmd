@@ -1,0 +1,34 @@
+graph LR
+    A([Operator opens Dashboard]) --> B{Clicks Telemetry tab}
+    B --> C[loadTelemetryTraces]
+    C --> D{Traces available?}
+    D -->|No| E[Show empty state message]
+    D -->|Yes| F[Populate trace dropdown]
+    F --> G[Auto-select first trace]
+    G --> H[renderFlameChart]
+    H --> I[Fetch /api/telemetry/trace/:id]
+    I --> J[Draw spans on canvas]
+    J --> K{Hover on span?}
+    K -->|Yes| L[Show tooltip: name + duration + status]
+    K -->|No| M[Continue browsing]
+
+    B --> N{Clicks Analytics sub-tab}
+    N --> O[loadAnalytics]
+    O --> P[Fetch velocity + bottlenecks + trends]
+    P --> Q{Data available?}
+    Q -->|No| R[Show 'run didio india scan' message]
+    Q -->|Yes| S[Render velocity bar chart]
+    S --> T[Render bottleneck bar chart]
+    T --> U[Render trend line chart]
+    U --> V([Operator reviews analytics])
+
+    L --> W{Select different trace?}
+    W -->|Yes| H
+    W -->|No| V
+
+    classDef action fill:#1c2129,stroke:#58a6ff,color:#e6edf3
+    classDef decision fill:#1c2129,stroke:#d29922,color:#e6edf3
+    classDef endpoint fill:#1c2129,stroke:#3fb950,color:#e6edf3
+    class C,H,I,J,O,P,S,T,U action
+    class D,K,N,Q,W decision
+    class E,F,G,L,M,R,V endpoint
