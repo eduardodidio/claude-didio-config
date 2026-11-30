@@ -551,6 +551,32 @@
     "notify_on_heal": true,
     "healing_log_max_entries": 500
   },
+  "rbac": {
+    "enabled": false,
+    "enforce": false,
+    "default_role": "operator",
+    "roles": {
+      "operator": { "permissions": ["*"] },
+      "developer": { "permissions": ["pipeline.start", "pipeline.pause", "pipeline.resume", "card.create", "card.view", "board.view", "squad.scan", "agent.spawn"] },
+      "viewer": { "permissions": ["card.view", "board.view", "squad.scan", "report.view"] },
+      "auditor": { "permissions": ["audit.*", "report.view", "card.view", "board.view"] }
+    },
+    "users": {}
+  },
+  "sla": {
+    "enabled": false,
+    "targets_minutes": {
+      "architect": 10,
+      "developer": 30,
+      "techlead": 15,
+      "qa": 15,
+      "readiness": 5,
+      "tea": 10
+    },
+    "warning_pct": 80,
+    "compliance_window_days": 14,
+    "min_compliance_pct": 80
+  },
   "integrations": {
     "confluence": {
       "enabled": false,

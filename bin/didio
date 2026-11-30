@@ -304,6 +304,26 @@ else:
         echo "didio audit: unknown subcommand '$AU_SUB'. Try 'didio audit help'." >&2
         exit 1 ;;
     esac ;;
+  rbac)
+    shift
+    RB_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$RB_SUB" in
+      scan|assign|check|list|roles|matrix)  exec "$DIDIO_HOME/bin/didio-rbac.sh" "$RB_SUB" "$@" ;;
+      help)
+        echo "Usage: didio rbac <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan     Run RBAC scanners (default)"
+        echo "  assign   Assign role to user"
+        echo "  check    Check user permission for action"
+        echo "  list     List user-role assignments"
+        echo "  roles    List available roles"
+        echo "  matrix   Show permission matrix"
+        ;;
+      *)
+        echo "didio rbac: unknown subcommand '$RB_SUB'. Try 'didio rbac help'." >&2
+        exit 1 ;;
+    esac ;;
   cicd)
     exec "$DIDIO_HOME/bin/didio-cicd.sh" "$@"
     ;;
@@ -530,6 +550,25 @@ else:
         ;;
       *)
         echo "didio multiproject: unknown subcommand '$MP_SUB'. Try 'didio mp help'." >&2
+        exit 1 ;;
+    esac ;;
+  sla)
+    SL_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$SL_SUB" in
+      scan|report|breaches|latency)  exec "$DIDIO_HOME/bin/didio-sla.sh" "$SL_SUB" "$@" ;;
+      help)
+        echo "Usage: didio sla <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan       Run SLA scanners (default)"
+        echo "  report     Generate SLA compliance report"
+        echo "  breaches   Show current SLA breaches"
+        echo "  latency    Show P50/P90/P99 latency metrics"
+        echo ""
+        echo "Run 'didio sla scan --help' for details."
+        ;;
+      *)
+        echo "didio sla: unknown subcommand '$SL_SUB'. Try 'didio sla help'." >&2
         exit 1 ;;
     esac ;;
   overlord)
@@ -899,6 +938,37 @@ Usage:
       (integrity, activity, compliance, anomalies). Log adds a manual entry.
       Report generates a human-readable compliance report. Verify checks the
       hash chain integrity. Tail shows the last N entries (default 10).
+      Options: --dry-run, --json.
+
+  didio rbac scan [OPTIONS]
+  didio rbac assign <user> <role>
+  didio rbac check <user> <action>
+  didio rbac list
+  didio rbac roles
+  didio rbac matrix
+      Role-Based Access Control (F80). Manage user-role assignments and
+      check permissions for squad actions. Scan runs 4 scanners (assignments,
+      permissions, violations, hygiene). Assign maps a user to a role.
+      Check tests if a user can perform an action. List shows all assignments.
+      Roles shows available roles. Matrix shows the full permission matrix.
+      Roles: operator (full), developer (pipelines+boards), viewer (read-only),
+      auditor (audit+reports). RBAC is OFF by default (enabled=false, enforce=false).
+      When enforce=false, checks always pass but log the would-be result.
+      Options: --dry-run, --json.
+
+  didio sla scan [OPTIONS]
+  didio sla report
+  didio sla breaches
+  didio sla latency
+      SLA Monitor (F81). Pipeline time targets with breach alerts. Scan runs
+      4 scanners (breaches, compliance, latency, targets). Report generates a
+      human-readable SLA compliance report. Breaches shows stages exceeding
+      their time targets. Latency shows P50/P90/P99 percentile metrics per
+      pipeline stage. Warning at configurable threshold (default 80% of target),
+      critical at 100%+. Compliance tracks % of stages within target over a
+      rolling window (default 14 days). Targets scanner flags stages without
+      defined SLA targets and suggests targets from historical P90 data.
+      SLA is OFF by default (sla.enabled=false).
       Options: --dry-run, --json.
 
   didio cicd status

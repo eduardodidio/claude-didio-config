@@ -1,0 +1,59 @@
+graph TD
+    subgraph "RBAC Architecture (F80)"
+        CONFIG["didio.config.json<br/>rbac.enabled, rbac.enforce<br/>rbac.roles, rbac.users"]
+        LIB["lib/rbac.sh<br/>Core RBAC Library"]
+        CLI["bin/didio-rbac.sh<br/>CLI Interface"]
+        DIDIO["bin/didio<br/>Entry Point"]
+    end
+
+    subgraph "Core Functions"
+        CHECK["rbac_check<br/>user + action -> allow/deny"]
+        ASSIGN["rbac_assign<br/>user + role -> config update"]
+        CURRENT["rbac_current_user<br/>DIDIO_USER / whoami / default"]
+        LIST["rbac_list_roles<br/>rbac_list_users"]
+    end
+
+    subgraph "Scanner Functions"
+        S1["_rbac_scan_assignments<br/>User-role mapping health"]
+        S2["_rbac_scan_permissions<br/>Overly permissive detection"]
+        S3["_rbac_scan_violations<br/>Audit trail cross-check"]
+        S4["_rbac_scan_hygiene<br/>Stale users, empty roles"]
+    end
+
+    subgraph "Output"
+        REPORT["logs/agents/rbac-report-*.json"]
+        CARDS["logs/warroom/cards/<br/>War Room cards for findings"]
+        MATRIX["Permission Matrix Report"]
+    end
+
+    subgraph "Permission Matrix"
+        OP["operator: *"]
+        DEV["developer: pipeline.*, card.*, board.view, squad.scan, agent.spawn"]
+        VIEW["viewer: card.view, board.view, squad.scan, report.view"]
+        AUD["auditor: audit.*, report.view, card.view, board.view"]
+    end
+
+    DIDIO --> CLI
+    CLI --> LIB
+    LIB --> CONFIG
+    LIB --> CHECK
+    LIB --> ASSIGN
+    LIB --> CURRENT
+    LIB --> LIST
+    LIB --> S1
+    LIB --> S2
+    LIB --> S3
+    LIB --> S4
+    S1 --> REPORT
+    S2 --> REPORT
+    S3 --> REPORT
+    S4 --> REPORT
+    S2 --> CARDS
+    S3 --> CARDS
+    S4 --> CARDS
+    S3 -->|"reads"| AUDIT["logs/audit/audit-trail.jsonl"]
+    CHECK --> CONFIG
+    CONFIG --> OP
+    CONFIG --> DEV
+    CONFIG --> VIEW
+    CONFIG --> AUD

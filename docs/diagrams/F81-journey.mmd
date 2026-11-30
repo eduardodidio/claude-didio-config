@@ -1,0 +1,23 @@
+graph LR
+    A["Operator runs<br/>didio sla scan"] --> B["Load SLA targets<br/>from config"]
+    B --> C{"Scan pipeline<br/>state files"}
+
+    C --> D["Breach Scanner<br/>Compare duration vs target"]
+    C --> E["Compliance Scanner<br/>% within target / 14d"]
+    C --> F["Latency Scanner<br/>P50 / P90 / P99"]
+    C --> G["Targets Scanner<br/>Missing targets?"]
+
+    D --> H["Write JSON Report<br/>sla-report-*.json"]
+    E --> H
+    F --> H
+    G --> H
+
+    H --> I{"Actionable<br/>findings?"}
+    I -->|Yes| J["Create War Room<br/>[SLA] cards"]
+    I -->|No| K["Print summary"]
+    J --> K
+
+    K --> L{"Operator reviews"}
+    L -->|breaches| M["didio sla breaches"]
+    L -->|compliance| N["didio sla report"]
+    L -->|latency| O["didio sla latency"]

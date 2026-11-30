@@ -1,0 +1,39 @@
+graph TD
+    subgraph "F81 SLA Monitor"
+        CONFIG["didio.config.json<br/>sla.targets_minutes"]
+        STATES["logs/agents/<br/>pipeline-*.state.json"]
+
+        subgraph "Scanners"
+            BREACH["_sla_scan_breaches<br/>actual vs target"]
+            COMPLY["_sla_scan_compliance<br/>% within target / window"]
+            LATENCY["_sla_scan_latency<br/>P50 / P90 / P99"]
+            TARGETS["_sla_scan_targets<br/>missing target detection"]
+        end
+
+        REPORT["_sla_write_report<br/>sla-report-*.json"]
+        CARDS["_sla_create_cards<br/>[SLA] War Room cards"]
+
+        CLI["didio sla<br/>scan | report | breaches | latency"]
+    end
+
+    CONFIG --> BREACH
+    CONFIG --> COMPLY
+    CONFIG --> LATENCY
+    CONFIG --> TARGETS
+    STATES --> BREACH
+    STATES --> COMPLY
+    STATES --> LATENCY
+    STATES --> TARGETS
+
+    BREACH --> REPORT
+    COMPLY --> REPORT
+    LATENCY --> REPORT
+    TARGETS --> REPORT
+
+    REPORT --> CARDS
+    CLI --> BREACH
+    CLI --> COMPLY
+    CLI --> LATENCY
+    CLI --> TARGETS
+
+    CARDS --> WR["War Room Board"]

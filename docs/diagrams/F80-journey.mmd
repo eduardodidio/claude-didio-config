@@ -1,0 +1,39 @@
+graph LR
+    subgraph "RBAC User Journey (F80)"
+        direction LR
+
+        START((Start)) --> SETUP["Setup RBAC<br/>didio rbac assign user role"]
+        SETUP --> ENABLE["Enable in config<br/>rbac.enabled = true"]
+        ENABLE --> MODE{Enforce<br/>mode?}
+
+        MODE -->|"enforce=false"| ADVISORY["Advisory Mode<br/>Log would-be denials<br/>Always allow"]
+        MODE -->|"enforce=true"| ENFORCE["Enforcement Mode<br/>Block unauthorized actions"]
+
+        ADVISORY --> SCAN["Run scanner<br/>didio rbac scan"]
+        ENFORCE --> SCAN
+
+        SCAN --> S1["Scan assignments<br/>Invalid roles, gaps"]
+        SCAN --> S2["Scan permissions<br/>Overly permissive"]
+        SCAN --> S3["Scan violations<br/>Audit trail cross-check"]
+        SCAN --> S4["Scan hygiene<br/>Stale users, empty roles"]
+
+        S1 --> REPORT["JSON Report<br/>+ War Room Cards"]
+        S2 --> REPORT
+        S3 --> REPORT
+        S4 --> REPORT
+
+        REPORT --> REVIEW["Review findings<br/>Adjust roles"]
+        REVIEW --> ITERATE["Iterate<br/>Assign / Remove"]
+        ITERATE --> SCAN
+    end
+
+    subgraph "Runtime Check Flow"
+        ACTION["Agent action<br/>e.g. pipeline.start"] --> RBAC_CHECK["rbac_check user action"]
+        RBAC_CHECK --> ENABLED{RBAC<br/>enabled?}
+        ENABLED -->|no| ALLOW_ALL["Allow<br/>(no RBAC)"]
+        ENABLED -->|yes| ENFORCED{enforce?}
+        ENFORCED -->|no| LOG_WARN["Allow + log advisory"]
+        ENFORCED -->|yes| PERM{Has<br/>permission?}
+        PERM -->|yes| ALLOW["Allow"]
+        PERM -->|no| DENY["Deny + log"]
+    end

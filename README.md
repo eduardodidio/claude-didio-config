@@ -810,6 +810,39 @@ subcommands: `scan` (all scanners), `log` (manual entry), `report` (compliance),
 `[Audit]` prefix and deduplication. Reports capped at 50 with auto-pruning.
 Configure in `didio.config.json` under `audit`. 14 E2E tests.
 
+**F81 (SLA Monitor)** Pipeline time targets with breach alerts. Defines SLA
+targets per pipeline stage (architect, developer, qa, etc.) in
+`didio.config.json` under `sla`. Four scanners: Breaches (compares actual stage
+durations against targets -- warning at 80%, critical at 100%+), Compliance
+(computes % of stages within target over a rolling 14-day window, flags stages
+below 80% compliance), Latency (P50/P90/P99 percentile metrics per stage type,
+flags when P90 exceeds target), Targets (validates that all pipeline stages have
+defined SLA targets, suggests targets from historical P90 for stages without
+explicit targets). Library (`lib/sla-monitor.sh`) following the
+echo-communications pattern. CLI (`didio sla`) with subcommands: `scan` (all
+scanners), `report` (compliance), `breaches` (current breaches), `latency`
+(percentile metrics). War Room cards with `[SLA]` prefix and deduplication.
+Reports capped at 50 with auto-pruning. SLA is OFF by default
+(`sla.enabled=false`). 12 E2E tests.
+
+**F80 (RBAC)** Role-Based Access Control for squad actions. Four roles out of
+the box: `operator` (full access), `developer` (pipelines, cards, boards,
+agents), `viewer` (read-only), `auditor` (audit + reports). Library
+(`lib/rbac.sh`) with core functions: `rbac_check` (permission gate),
+`rbac_assign` (user-role mapping), `rbac_current_user` (identity resolution from
+`DIDIO_USER` / `whoami` / default), `rbac_list_roles`, `rbac_list_users`. Four
+scanners: Assignments (report user-role state, flag invalid roles), Permissions
+(flag overly permissive setups where everyone is operator, detect uncovered
+actions), Violations (cross-check audit trail for actions by unauthorized users),
+Hygiene (stale users never seen in audit, empty roles, missing definitions). CLI
+(`didio rbac`) with subcommands: `scan`, `assign`, `check`, `list`, `roles`,
+`matrix`. RBAC is OFF by default (`rbac.enabled=false`, `rbac.enforce=false`).
+When `enforce=false`, checks always pass but log advisory messages for would-be
+denials. War Room cards with `[RBAC]` prefix and deduplication. Reports capped
+at 50 with auto-pruning. Configure in `didio.config.json` under `rbac`. Wildcard
+permissions supported (`audit.*` matches `audit.scan`, `audit.report`, etc.).
+12 E2E tests.
+
 ---
 
 ## Rate-limit recovery
