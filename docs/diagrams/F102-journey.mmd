@@ -1,0 +1,56 @@
+%% F102 - Unified Dashboard Shell User Journey
+%% BPMN-style user flow
+
+graph LR
+    Start([User opens dashboard]) --> LoadPage["Browser loads<br/>dashboard.html"]
+    LoadPage --> ThemeRestore["Restore theme<br/>from localStorage"]
+    ThemeRestore --> HashCheck{"Read URL hash"}
+
+    HashCheck -->|"#board or empty"| ShowBoard["Show Board view"]
+    HashCheck -->|"#pipeline"| ShowPipeline["Show Pipeline<br/>placeholder"]
+    HashCheck -->|"#telemetry"| ShowTelemetry["Show Telemetry<br/>placeholder"]
+    HashCheck -->|"#health"| ShowHealth["Show Health<br/>placeholder"]
+    HashCheck -->|"#squad"| ShowSquad["Show Squad<br/>placeholder"]
+    HashCheck -->|"#cost"| ShowCost["Show Cost<br/>placeholder"]
+    HashCheck -->|"#approvals"| ShowApprovals["Show Approvals<br/>placeholder"]
+
+    ShowBoard --> FetchData["Fetch /api/warroom<br/>+ /api/pipelines<br/>+ /api/alerts"]
+    FetchData --> RenderBoard["Render columns,<br/>cards, Command Center"]
+    RenderBoard --> UserInteract{"User interaction"}
+
+    UserInteract -->|"Click nav tab"| SwitchView["switchView()<br/>Update hash + toggle sections"]
+    SwitchView --> HashCheck
+
+    UserInteract -->|"Click sub-tab"| SwitchBoard["switchBoard()<br/>War Room / Standard"]
+    SwitchBoard --> RenderBoard
+
+    UserInteract -->|"Drag card"| DragDrop["Drag & Drop<br/>API call /api/warroom/move"]
+    DragDrop --> RenderBoard
+
+    UserInteract -->|"Click card"| DetailPanel["Open detail panel"]
+    DetailPanel --> UserInteract
+
+    UserInteract -->|"Toggle theme"| ToggleTheme["Switch dark/light<br/>Save to localStorage"]
+    ToggleTheme --> UserInteract
+
+    UserInteract -->|"Wait 10s"| AutoRefresh["Auto-refresh<br/>fetchData()"]
+    AutoRefresh --> RenderBoard
+
+    ShowPipeline --> PlaceholderMsg["Display:<br/>Coming in F103"]
+    ShowTelemetry --> PlaceholderMsg2["Display:<br/>Coming in F104"]
+    ShowHealth --> PlaceholderMsg3["Display:<br/>Coming in F105"]
+    ShowSquad --> PlaceholderMsg4["Display:<br/>Coming in F106"]
+    ShowCost --> PlaceholderMsg5["Display:<br/>Coming in F107"]
+    ShowApprovals --> PlaceholderMsg6["Display:<br/>Coming in F108"]
+
+    PlaceholderMsg --> UserInteract
+    PlaceholderMsg2 --> UserInteract
+    PlaceholderMsg3 --> UserInteract
+    PlaceholderMsg4 --> UserInteract
+    PlaceholderMsg5 --> UserInteract
+    PlaceholderMsg6 --> UserInteract
+
+    style Start fill:#3fb950,color:#fff
+    style SwitchView fill:#58a6ff,color:#fff
+    style FetchData fill:#d29922,color:#fff
+    style DragDrop fill:#bc8cff,color:#fff

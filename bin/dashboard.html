@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Hawk | Dashboard</title>
+<script>
+  // Apply theme before paint to avoid flash
+  (function(){
+    var t = localStorage.getItem('didio-board-theme');
+    if (t === 'light') document.documentElement.setAttribute('data-theme','light');
+    else if (!t && window.matchMedia('(prefers-color-scheme: light)').matches)
+      document.documentElement.setAttribute('data-theme','light');
+  })();
+</script>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --surface2: #1c2129;
+  --border: #30363d; --text: #e6edf3; --text-muted: #8b949e; --text-dim: #484f58;
+  --accent: #58a6ff; --green: #3fb950; --yellow: #d29922; --orange: #db6d28;
+  --red: #f85149; --purple: #bc8cff; --cyan: #39d2c0;
+  --shadow: rgba(0,0,0,0.3);
+}
+[data-theme="light"] {
+  --bg: #ffffff; --surface: #f6f8fa; --surface2: #eaeef2;
+  --border: #d0d7de; --text: #1f2328; --text-muted: #656d76; --text-dim: #8b949e;
+  --accent: #0969da; --green: #1a7f37; --yellow: #9a6700; --orange: #bc4c00;
+  --red: #cf222e; --purple: #8250df; --cyan: #0a7d6c;
+  --shadow: rgba(0,0,0,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Top-level Navigation Header */
+.dash-header{position:sticky;top:0;z-index:110;display:flex;align-items:center;gap:12px;padding:8px 20px;background:var(--surface);border-bottom:1px solid var(--border)}
+.dash-logo{font-weight:700;font-size:16px;color:var(--accent);white-space:nowrap}
+.dash-logo span{color:var(--text-muted);font-weight:400;font-size:12px}
+.dash-nav{display:flex;gap:2px;background:var(--bg);border-radius:6px;padding:2px;margin-left:12px}
+.dash-nav button{padding:6px 14px;border:none;border-radius:5px;background:transparent;color:var(--text-muted);cursor:pointer;font-size:12px;font-weight:600;transition:all .15s;white-space:nowrap}
+.dash-nav button:hover{color:var(--text)}
+.dash-nav button.active{background:var(--accent);color:#fff}
+.dash-controls{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icon-btn{padding:4px 8px;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text-muted);cursor:pointer;font-size:14px}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+
+/* View sections */
+.view{display:none;flex:1;flex-direction:column;overflow:hidden}
+.view.active{display:flex}
+
+/* Board sub-header */
+.board-header{display:flex;align-items:center;gap:12px;padding:8px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.tabs{display:flex;gap:2px;background:var(--bg);border-radius:6px;padding:2px}
+.tabs button{padding:5px 14px;border:none;border-radius:5px;background:transparent;color:var(--text-muted);cursor:pointer;font-size:12px;font-weight:600;transition:all .15s}
+.tabs button:hover{color:var(--text)}
+.tabs button.active{background:var(--accent);color:#fff}
+.stats{margin-left:auto;display:flex;gap:10px;font-size:11px;color:var(--text-muted);align-items:center}
+.stats b{color:var(--text);font-variant-numeric:tabular-nums}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.mute-btn{font-size:16px;line-height:1}
+
+/* Layout */
+.main-area{display:flex;flex:1;overflow:hidden}
+.board-area{flex:1;padding:12px 16px;overflow-x:auto}
+.board{display:flex;gap:12px;min-height:calc(100vh - 150px)}
+.board.hidden{display:none}
+
+/* Columns */
+.col{min-width:240px;max-width:280px;flex:1;display:flex;flex-direction:column;border-radius:8px;background:var(--surface)}
+.col-h{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.col-h span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.col-cnt{background:var(--border);border-radius:8px;padding:1px 7px;font-size:10px;font-weight:600;color:var(--text-muted)}
+.col-body{padding:6px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.col-empty{padding:20px;text-align:center;color:var(--text-dim);font-size:12px;font-style:italic}
+
+/* Cards -- COMPACT */
+.card{padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.card:hover{border-color:var(--accent);box-shadow:0 2px 8px var(--shadow)}
+.card-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.card-id{font-size:10px;font-family:monospace;color:var(--accent);font-weight:600}
+.card-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{font-size:10px;color:var(--text-dim);margin-top:2px}
+.pbar{height:3px;background:var(--border);border-radius:2px;margin-top:6px}
+.pbar-fill{height:100%;border-radius:2px;transition:width .3s}
+.badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase}
+.badge-high{background:rgba(248,81,73,.15);color:var(--red)}
+.badge-medium{background:rgba(210,153,34,.15);color:var(--yellow)}
+.badge-low{background:rgba(139,148,158,.15);color:var(--text-muted)}
+.badge-max{background:rgba(248,81,73,.3);color:var(--red)}
+.badge-green{background:rgba(63,185,80,.15);color:var(--green)}
+.badge-red{background:rgba(248,81,73,.15);color:var(--red)}
+.badge-blue{background:rgba(88,166,255,.15);color:var(--accent)}
+
+/* Command Center */
+.cmd-panel{width:340px;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+.cmd-panel.collapsed{width:40px;min-width:40px}
+.cmd-header{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.cmd-header h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--orange)}
+.cmd-toggle{background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:14px}
+.cmd-body{flex:1;overflow-y:auto;padding:8px}
+.cmd-item{padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);margin-bottom:6px}
+.cmd-item-title{font-size:12px;font-weight:600;margin-bottom:4px}
+.cmd-item-desc{font-size:11px;color:var(--text-muted);margin-bottom:8px;line-height:1.4}
+.cmd-actions{display:flex;gap:4px}
+.cmd-btn{padding:4px 10px;border-radius:4px;border:1px solid var(--border);font-size:10px;font-weight:600;cursor:pointer;transition:all .12s}
+.cmd-btn-approve{background:rgba(63,185,80,.15);color:var(--green);border-color:var(--green)}
+.cmd-btn-approve:hover{background:var(--green);color:#fff}
+.cmd-btn-dismiss{background:transparent;color:var(--text-muted)}
+.cmd-btn-dismiss:hover{background:var(--surface2)}
+.cmd-input-area{padding:8px;border-top:1px solid var(--border)}
+.cmd-input-row{display:flex;gap:4px}
+.cmd-input{flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg);color:var(--text);font-size:12px;font-family:inherit}
+.cmd-input::placeholder{color:var(--text-dim)}
+.cmd-send{padding:6px 12px;border:none;border-radius:5px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.cmd-send:hover{opacity:.85}
+.cmd-empty{padding:20px;text-align:center;color:var(--text-dim);font-size:12px}
+.cmd-suggestion{font-size:10px;color:var(--cyan);margin-top:4px;font-style:italic}
+.cmd-status{font-size:10px;padding:2px 6px;border-radius:3px;margin-left:auto}
+.cmd-status-pending{background:rgba(210,153,34,.15);color:var(--yellow)}
+.cmd-status-done{background:rgba(63,185,80,.15);color:var(--green)}
+.cmd-alert-badge{display:inline-block;background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.cmd-confidence{height:4px;width:60px;background:var(--border);border-radius:2px;display:inline-block;vertical-align:middle;margin-left:6px}
+.cmd-confidence-fill{height:100%;border-radius:2px}
+
+/* Drag and Drop */
+.card[draggable="true"]{cursor:grab}
+.card[draggable="true"]:active{cursor:grabbing}
+.card.dragging{opacity:0.4;border-style:dashed}
+.col-body.drag-over{background:rgba(88,166,255,0.08);border:2px dashed var(--accent);border-radius:6px}
+.drag-ghost{position:fixed;pointer-events:none;z-index:400;opacity:0.85;transform:rotate(2deg)}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:6px;background:var(--green);color:#fff;font-size:13px;z-index:300;animation:fadeInOut 3s forwards;pointer-events:none}
+@keyframes fadeInOut{0%{opacity:0;transform:translateX(-50%) translateY(10px)}10%{opacity:1;transform:translateX(-50%) translateY(0)}80%{opacity:1}100%{opacity:0}}
+
+/* Impediment Toast (F54) */
+.imp-toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);min-width:320px;max-width:520px;padding:12px 18px;border-radius:8px;color:#fff;font-size:13px;z-index:310;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px var(--shadow);animation:impSlideIn .3s ease;pointer-events:auto}
+.imp-toast.sev-high{background:var(--red)}
+.imp-toast.sev-medium{background:var(--yellow);color:#1f2328}
+.imp-toast.sev-info{background:var(--accent)}
+.imp-toast-text{flex:1;font-weight:600}
+.imp-toast-btn{padding:4px 12px;border-radius:4px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.2);color:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.imp-toast-btn:hover{background:rgba(255,255,255,.35)}
+.imp-toast-close{background:none;border:none;color:inherit;cursor:pointer;font-size:16px;line-height:1;opacity:.7}
+.imp-toast-close:hover{opacity:1}
+@keyframes impSlideIn{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* Detail panel */
+#detail{position:fixed;top:0;right:-460px;width:460px;height:100vh;background:var(--surface);border-left:1px solid var(--border);z-index:200;transition:right .2s ease;overflow-y:auto;padding:20px}
+#detail.open{right:0}
+.detail-close{position:absolute;top:10px;right:12px;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:18px}
+.detail-id{font-size:11px;font-family:monospace;color:var(--accent);margin-bottom:4px}
+.detail-title{font-size:18px;font-weight:700;margin-bottom:12px}
+.detail-section{margin-bottom:16px}
+.detail-label{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;letter-spacing:.03em}
+.detail-value{font-size:13px;color:var(--text);line-height:1.5}
+.detail-tags{display:flex;gap:4px;flex-wrap:wrap}
+.detail-tag{padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;background:var(--surface2);color:var(--text-muted)}
+.detail-json{background:var(--bg);padding:10px;border-radius:6px;font-size:11px;font-family:monospace;white-space:pre-wrap;max-height:200px;overflow-y:auto;color:var(--text-muted);border:1px solid var(--border)}
+#overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:150;display:none}
+#overlay.open{display:block}
+
+/* Placeholder views */
+.placeholder-view{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px}
+.placeholder-icon{font-size:48px;color:var(--text-dim);line-height:1}
+.placeholder-title{font-size:20px;font-weight:700;color:var(--text)}
+.placeholder-desc{font-size:14px;color:var(--text-muted);max-width:480px;text-align:center;line-height:1.6}
+.placeholder-badge{display:inline-block;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);border:1px solid var(--border)}
+
+@media(max-width:900px){.cmd-panel{display:none}}
+@media(max-width:768px){.board{flex-direction:column}.col{min-width:100%;max-width:100%}#detail.open{width:100%;right:0}.dash-nav{overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<!-- Top-level dashboard navigation -->
+<header class="dash-header">
+  <div class="dash-logo">Black Hawk <span>| Dashboard</span></div>
+  <nav class="dash-nav" id="dash-nav" role="tablist" aria-label="Dashboard navigation">
+    <button class="active" role="tab" data-view="board" onclick="switchView('board')">Board</button>
+    <button role="tab" data-view="pipeline" onclick="switchView('pipeline')">Pipeline</button>
+    <button role="tab" data-view="telemetry" onclick="switchView('telemetry')">Telemetry</button>
+    <button role="tab" data-view="health" onclick="switchView('health')">Health</button>
+    <button role="tab" data-view="squad" onclick="switchView('squad')">Squad</button>
+    <button role="tab" data-view="cost" onclick="switchView('cost')">Cost</button>
+    <button role="tab" data-view="approvals" onclick="switchView('approvals')">Approvals</button>
+  </nav>
+  <div class="dash-controls">
+    <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle dark/light">&#9790;</button>
+  </div>
+</header>
+
+<main style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+
+  <!-- ==================== BOARD VIEW ==================== -->
+  <section data-view="board" class="view active">
+    <div class="board-header">
+      <div class="tabs" role="tablist">
+        <button class="active" role="tab" onclick="switchBoard(this,'warroom')" aria-label="War Room board">War Room</button>
+        <button role="tab" onclick="switchBoard(this,'standard')" aria-label="Standard board">Standard</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="dot" title="Auto-refresh active"></div>
+      <button class="icon-btn mute-btn" id="mute-btn" onclick="toggleMute()" aria-label="Toggle audio notifications" title="Toggle audio notifications">&#128264;</button>
+    </div>
+
+    <div class="main-area">
+      <div class="board-area">
+        <div id="board-warroom" class="board"></div>
+        <div id="board-standard" class="board hidden"></div>
+      </div>
+
+      <!-- Command Center -->
+      <div class="cmd-panel" id="cmd-panel">
+        <div class="cmd-header">
+          <h3>Command Center <span class="cmd-alert-badge" id="alert-badge" style="display:none">0</span></h3>
+          <div style="display:flex;gap:4px;align-items:center">
+            <button class="cmd-btn cmd-btn-approve" id="approve-all-btn" onclick="approveAll()" style="display:none">Approve All</button>
+            <button class="cmd-toggle" onclick="toggleCmd()" aria-label="Toggle command panel">&#9776;</button>
+          </div>
+        </div>
+        <div class="cmd-body" id="cmd-body"></div>
+        <div class="cmd-input-area">
+          <div class="cmd-input-row">
+            <input class="cmd-input" id="cmd-input" placeholder="Send command or card..." onkeydown="if(event.key==='Enter')sendCmd()">
+            <button class="cmd-send" onclick="sendCmd()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PIPELINE VIEW ==================== -->
+  <section data-view="pipeline" class="view">
+    <div class="placeholder-view">
+      <div class="placeholder-icon">&#9881;</div>
+      <div class="placeholder-title">Pipeline View</div>
+      <div class="placeholder-desc">Real-time visualization of feature pipelines with stage-by-stage progress, logs, and retry controls.</div>
+      <span class="placeholder-badge">Coming in F103</span>
+    </div>
+  </section>
+
+  <!-- ==================== TELEMETRY VIEW ==================== -->
+  <section data-view="telemetry" class="view">
+    <div class="placeholder-view">
+      <div class="placeholder-icon">&#128200;</div>
+      <div class="placeholder-title">Telemetry View</div>
+      <div class="placeholder-desc">Agent token usage, latency metrics, cost tracking, and performance trends over time.</div>
+      <span class="placeholder-badge">Coming in F104</span>
+    </div>
+  </section>
+
+  <!-- ==================== HEALTH VIEW ==================== -->
+  <section data-view="health" class="view">
+    <div class="placeholder-view">
+      <div class="placeholder-icon">&#9829;</div>
+      <div class="placeholder-title">Health View</div>
+      <div class="placeholder-desc">System health dashboard with uptime, error rates, SLA compliance, and auto-healing status.</div>
+      <span class="placeholder-badge">Coming in F105</span>
+    </div>
+  </section>
+
+  <!-- ==================== SQUAD VIEW ==================== -->
+  <section data-view="squad" class="view">
+    <div class="placeholder-view">
+      <div class="placeholder-icon">&#128101;</div>
+      <div class="placeholder-title">Squad View</div>
+      <div class="placeholder-desc">NATO phonetic agent roster with status, assignments, and cross-agent collaboration metrics.</div>
+      <span class="placeholder-badge">Coming in F106</span>
+    </div>
+  </section>
+
+  <!-- ==================== COST VIEW ==================== -->
+  <section data-view="cost" class="view">
+    <div class="placeholder-view">
+      <div class="placeholder-icon">&#128176;</div>
+      <div class="placeholder-title">Cost View</div>
+      <div class="placeholder-desc">Token budget tracking, per-feature cost breakdown, and spending alerts with burn-rate projections.</div>
+      <span class="placeholder-badge">Coming in F107</span>
+    </div>
+  </section>
+
+  <!-- ==================== APPROVALS VIEW ==================== -->
+  <section data-view="approvals" class="view">
+    <div class="placeholder-view">
+      <div class="placeholder-icon">&#9989;</div>
+      <div class="placeholder-title">Approvals View</div>
+      <div class="placeholder-desc">Centralized approval queue for scheduler items, alert actions, and governance gates.</div>
+      <span class="placeholder-badge">Coming in F108</span>
+    </div>
+  </section>
+
+</main>
+
+<div id="overlay" onclick="closeDetail()"></div>
+<div id="detail">
+  <button class="detail-close" onclick="closeDetail()" aria-label="Close">&times;</button>
+  <div id="detail-content"></div>
+</div>
+
+<script>
+// ==================== VIEW ROUTER ====================
+(function(){
+  var VIEWS = ['board','pipeline','telemetry','health','squad','cost','approvals'];
+
+  window.switchView = function(name){
+    if(VIEWS.indexOf(name) < 0) name = 'board';
+    // Update nav buttons
+    document.querySelectorAll('#dash-nav button').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-view') === name);
+    });
+    // Toggle view sections
+    document.querySelectorAll('section.view').forEach(function(s){
+      s.classList.toggle('active', s.getAttribute('data-view') === name);
+    });
+    // Update hash without triggering hashchange
+    if(window.location.hash !== '#' + name){
+      history.replaceState(null, '', '#' + name);
+    }
+  };
+
+  // Restore view from hash on load
+  function initFromHash(){
+    var hash = (window.location.hash || '').replace('#','');
+    if(VIEWS.indexOf(hash) >= 0) switchView(hash);
+    else switchView('board');
+  }
+  window.addEventListener('hashchange', function(){ initFromHash(); });
+  initFromHash();
+})();
+
+// ==================== BOARD LOGIC (full board.html JS) ====================
+(function(){
+  var P = new URLSearchParams(location.search);
+  var REFRESH = (parseInt(P.get('refresh')) || 10) * 1000;
+  var cur = 'warroom';
+  var wr = {cards:[],counts:{},total:0};
+  var pl = {pipelines:[],counts:{}};
+  var cmdItems = [];
+
+  // --- Theme ---
+  window.toggleTheme = function(){
+    var h = document.documentElement;
+    if(h.getAttribute('data-theme')==='light'){h.removeAttribute('data-theme');localStorage.setItem('didio-board-theme','dark')}
+    else{h.setAttribute('data-theme','light');localStorage.setItem('didio-board-theme','light')}
+  };
+
+  // --- Board switch ---
+  window.switchBoard = function(btn, name){
+    cur = name;
+    document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+    btn.classList.add('active');
+    document.getElementById('board-warroom').classList.toggle('hidden', name !== 'warroom');
+    document.getElementById('board-standard').classList.toggle('hidden', name !== 'standard');
+    updateStats();
+  };
+
+  // --- Helpers ---
+  function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
+  function relTime(iso){
+    if(!iso) return '';
+    var d=Date.now()-new Date(iso).getTime(), s=Math.floor(d/1000);
+    if(s<60) return s+'s';
+    var m=Math.floor(s/60); if(m<60) return m+'m';
+    var h=Math.floor(m/60); if(h<24) return h+'h';
+    return Math.floor(h/24)+'d';
+  }
+  function priBadge(p){
+    if(!p)return '';
+    var c={high:'badge-high',medium:'badge-medium',low:'badge-low',max:'badge-max'}[p]||'badge-low';
+    return '<span class="badge '+c+'">'+esc(p)+'</span>';
+  }
+
+  // --- COMPACT War Room Card ---
+  function wrCard(c){
+    var assess = c.overlord_assessment;
+    var rec = assess ? assess.recommendation : '';
+    var link = c.promoted_to ? ' <span style="color:var(--green);font-size:10px">&#10132; '+esc(c.promoted_to)+'</span>' : '';
+    var recBadge = '';
+    if(rec==='promote') recBadge='<span class="badge badge-green">promote</span>';
+    else if(rec==='defer') recBadge='<span class="badge badge-blue">defer</span>';
+    else if(rec==='needs_input') recBadge='<span class="badge badge-high">needs input</span>';
+    return '<div class="card" draggable="true" data-card-id="'+esc(c.card_id)+'" data-board="warroom" tabindex="0" role="button" onclick=\'showWrDetail("'+esc(c.card_id)+'")\' onkeydown=\'if(event.key==="Enter")showWrDetail("'+esc(c.card_id)+'")\'>'
+      +'<div class="card-row"><span class="card-id">'+esc(c.card_id)+'</span>'+priBadge(c.priority_suggestion)+'</div>'
+      +'<div class="card-title">'+esc(c.title)+'</div>'
+      +'<div class="card-row"><span>'+recBadge+link+'</span><span class="card-sub">'+relTime(c.created_at)+'</span></div>'
+      +'</div>';
+  }
+
+  // --- COMPACT Standard Card ---
+  function stdCard(p){
+    var done=(p.stages_completed||[]).length, total=done+(p.stages_remaining||[]).length;
+    var pct=total?Math.round(done/total*100):0;
+    var color=p.status==='done'?'var(--green)':p.status==='failed'?'var(--red)':'var(--accent)';
+    var sub=p.status==='done'?'<span class="badge badge-green">done</span>'
+            :p.status==='failed'?'<span class="badge badge-red">exit '+esc(''+(p.exit_code||'?'))+'</span>'
+            :'<span class="card-sub">'+esc(p.stage||'')+'</span>';
+    return '<div class="card" draggable="true" data-card-id="'+esc(p.feature)+'" data-board="standard" tabindex="0" role="button" onclick=\'showPlDetail("'+esc(p.feature)+'")\' onkeydown=\'if(event.key==="Enter")showPlDetail("'+esc(p.feature)+'")\'>'
+      +'<div class="card-row"><span class="card-id" style="font-size:13px;font-weight:700">'+esc(p.feature)+'</span>'+sub+'</div>'
+      +'<div class="card-sub">'+done+'/'+total+' stages</div>'
+      +'<div class="pbar"><div class="pbar-fill" style="width:'+pct+'%;background:'+color+'"></div></div>'
+      +'</div>';
+  }
+
+  // --- Render boards ---
+  function renderWarroom(){
+    var cols=[['incoming','Incoming','var(--text-muted)'],['triaging','Triaging','var(--yellow)'],['needs_input','Assessed','var(--accent)'],['promoted','Promoted','var(--green)'],['deferred','Deferred','var(--text-dim)'],['archived','Archived','var(--text-dim)']];
+    document.getElementById('board-warroom').innerHTML = cols.map(function(c){
+      var cards = wr.cards.filter(function(x){return(x.status||'incoming')===c[0]});
+      return '<div class="col"><div class="col-h" style="border-top:3px solid '+c[2]+'"><span>'+c[1]+'</span><span class="col-cnt">'+cards.length+'</span></div>'
+        +'<div class="col-body" data-status="'+c[0]+'" data-board="warroom">'+(cards.length?cards.map(wrCard).join(''):'<div class="col-empty">Empty</div>')+'</div></div>';
+    }).join('');
+    initDragDrop();
+  }
+
+  function renderStandard(){
+    var cols=[['planned','Planned','var(--purple)'],['running','In Progress','var(--yellow)'],['review','Review','var(--accent)'],['done','Done','var(--green)'],['failed','Failed','var(--red)'],['paused','Paused','var(--orange)']];
+    document.getElementById('board-standard').innerHTML = cols.map(function(c){
+      var pipes = pl.pipelines.filter(function(p){
+        if(p.status==='done') return c[0]==='done';
+        if(p.status==='failed') return c[0]==='failed';
+        if(p.status==='paused') return c[0]==='paused';
+        var s=(p.stage||'').toLowerCase();
+        if(['techlead','qa','post_review'].indexOf(s)>=0) return c[0]==='review';
+        if(p.status==='running'||s.indexOf('wave')===0) return c[0]==='running';
+        return c[0]==='planned';
+      });
+      return '<div class="col"><div class="col-h" style="border-top:3px solid '+c[2]+'"><span>'+c[1]+'</span><span class="col-cnt">'+pipes.length+'</span></div>'
+        +'<div class="col-body" data-status="'+c[0]+'" data-board="standard">'+(pipes.length?pipes.map(stdCard).join(''):'<div class="col-empty">Empty</div>')+'</div></div>';
+    }).join('');
+    initDragDrop();
+  }
+
+  function updateStats(){
+    var el=document.getElementById('stats');
+    if(cur==='warroom'){var c=wr.counts||{};el.innerHTML='<b>'+(c.incoming||0)+'</b> incoming &middot; <b>'+(c.promoted||0)+'</b> promoted &middot; <b>'+(c.deferred||0)+'</b> deferred &middot; <b>'+wr.total+'</b> total'}
+    else{var c=pl.counts||{};el.innerHTML='<b>'+(c.running||0)+'</b> running &middot; <b>'+(c.done||0)+'</b> done &middot; <b>'+(c.failed||0)+'</b> failed'}
+  }
+
+  // --- Detail panel ---
+  window.closeDetail = function(){
+    document.getElementById('detail').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  };
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDetail()});
+
+  window.showWrDetail = function(id){
+    var card = wr.cards.find(function(c){return c.card_id===id});
+    if(!card) return;
+    var assess = card.overlord_assessment;
+    var html = '<div class="detail-id">'+esc(card.card_id)+'</div>'
+      +'<div class="detail-title">'+esc(card.title)+'</div>'
+      +'<div class="detail-section"><div class="detail-label">Status</div><div class="detail-value">'+esc(card.status)+' '+priBadge(card.priority_suggestion)+'</div></div>'
+      +'<div class="detail-section"><div class="detail-label">Body</div><div class="detail-value">'+esc(card.body||'(no body)')+'</div></div>'
+      +'<div class="detail-section"><div class="detail-label">Source</div><div class="detail-value">'+esc(card.source||'operator')+'</div></div>';
+    if(card.tags&&card.tags.length){
+      html+='<div class="detail-section"><div class="detail-label">Tags</div><div class="detail-tags">'+card.tags.map(function(t){return '<span class="detail-tag">'+esc(t)+'</span>'}).join('')+'</div></div>';
+    }
+    if(assess){
+      html+='<div class="detail-section"><div class="detail-label">Alpha Assessment</div><div class="detail-value">'+esc(assess.recommendation)+'</div></div>';
+      if(assess.rationale) html+='<div class="detail-section"><div class="detail-label">Rationale</div><div class="detail-value">'+esc(assess.rationale)+'</div></div>';
+    }
+    if(card.promoted_to) html+='<div class="detail-section"><div class="detail-label">Promoted To</div><div class="detail-value" style="color:var(--green)">'+esc(card.promoted_to)+'</div></div>';
+    html+='<div class="detail-section"><div class="detail-label">Created</div><div class="detail-value">'+esc(card.created_at||'')+'</div></div>';
+    if(card.updated_at) html+='<div class="detail-section"><div class="detail-label">Updated</div><div class="detail-value">'+esc(card.updated_at)+'</div></div>';
+    html+='<div class="detail-section"><div class="detail-label">Raw JSON</div><div class="detail-json">'+esc(JSON.stringify(card,null,2))+'</div></div>';
+    document.getElementById('detail-content').innerHTML=html;
+    document.getElementById('detail').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+  };
+
+  window.showPlDetail = function(fid){
+    var pipe = pl.pipelines.find(function(p){return p.feature===fid});
+    if(!pipe) return;
+    var done=(pipe.stages_completed||[]).length, total=done+(pipe.stages_remaining||[]).length;
+    var html = '<div class="detail-id">Pipeline</div>'
+      +'<div class="detail-title">'+esc(pipe.feature)+'</div>'
+      +'<div class="detail-section"><div class="detail-label">Status</div><div class="detail-value">'+esc(pipe.status)+'</div></div>'
+      +'<div class="detail-section"><div class="detail-label">Stage</div><div class="detail-value">'+esc(pipe.stage||'---')+'</div></div>'
+      +'<div class="detail-section"><div class="detail-label">Progress</div><div class="detail-value">'+done+'/'+total+' stages</div></div>';
+    if(pipe.exit_code!=null) html+='<div class="detail-section"><div class="detail-label">Exit Code</div><div class="detail-value">'+pipe.exit_code+'</div></div>';
+    if(pipe.stages_completed&&pipe.stages_completed.length){
+      html+='<div class="detail-section"><div class="detail-label">Completed Stages</div><div class="detail-value">'+pipe.stages_completed.join(', ')+'</div></div>';
+    }
+    if(pipe.error) html+='<div class="detail-section"><div class="detail-label">Error</div><div class="detail-value" style="color:var(--red)">'+esc(pipe.error)+'</div></div>';
+    html+='<div class="detail-section"><div class="detail-label">Raw JSON</div><div class="detail-json">'+esc(JSON.stringify(pipe,null,2))+'</div></div>';
+    document.getElementById('detail-content').innerHTML=html;
+    document.getElementById('detail').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+  };
+
+  // --- Impediment Notification Subsystem (F54) ---
+  var lastKnownAlertIds = {};
+  var isFirstAlertLoad = true;
+  var isMuted = localStorage.getItem('didio-board-mute') === 'true';
+  var _impToastTimer = null;
+  var _audioCtx = null;
+
+  function alertSeverity(type){
+    if(type==='failed_pipeline'||type==='escalation') return 'high';
+    if(type==='low_confidence') return 'medium';
+    return 'info';
+  }
+
+  (function initMuteBtn(){
+    var btn = document.getElementById('mute-btn');
+    if(btn) btn.innerHTML = isMuted ? '&#128263;' : '&#128264;';
+  })();
+
+  window.toggleMute = function(){
+    isMuted = !isMuted;
+    localStorage.setItem('didio-board-mute', isMuted ? 'true' : 'false');
+    var btn = document.getElementById('mute-btn');
+    if(btn) btn.innerHTML = isMuted ? '&#128263;' : '&#128264;';
+  };
+
+  if(typeof Notification !== 'undefined' && Notification.permission === 'default'){
+    Notification.requestPermission();
+  }
+
+  function detectNewAlerts(alerts){
+    if(!alerts || !alerts.length) return [];
+    var pendingAlerts = alerts.filter(function(a){ return a.status === 'pending'; });
+    var currentIds = {};
+    pendingAlerts.forEach(function(a){ currentIds[a.alert_id] = true; });
+    var newAlerts = [];
+    if(!isFirstAlertLoad){
+      pendingAlerts.forEach(function(a){
+        if(!lastKnownAlertIds[a.alert_id]) newAlerts.push(a);
+      });
+    }
+    lastKnownAlertIds = currentIds;
+    isFirstAlertLoad = false;
+    return newAlerts;
+  }
+
+  function fireBrowserNotification(alert){
+    if(typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    try {
+      var n = new Notification('Black Hawk Alert', {
+        body: '[' + (alert.type||'alert') + '] ' + (alert.title||'New impediment'),
+        icon: null,
+        tag: alert.alert_id
+      });
+      n.onclick = function(){
+        window.focus();
+        var panel = document.getElementById('cmd-panel');
+        if(panel && panel.classList.contains('collapsed')) panel.classList.remove('collapsed');
+        n.close();
+      };
+    } catch(e){}
+  }
+
+  function showImpedimentToast(newAlerts){
+    var existing = document.querySelector('.imp-toast');
+    if(existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    if(_impToastTimer){ clearTimeout(_impToastTimer); _impToastTimer = null; }
+    if(!newAlerts.length) return;
+    var maxSev = 'info';
+    newAlerts.forEach(function(a){
+      var s = alertSeverity(a.type);
+      if(s === 'high') maxSev = 'high';
+      else if(s === 'medium' && maxSev !== 'high') maxSev = 'medium';
+    });
+    var sevClass = 'sev-' + maxSev;
+    var msg = newAlerts.length === 1
+      ? newAlerts[0].title
+      : newAlerts.length + ' new impediment(s) detected';
+    var toast = document.createElement('div');
+    toast.className = 'imp-toast ' + sevClass;
+    toast.innerHTML = '<span class="imp-toast-text">' + esc(msg) + '</span>'
+      + '<button class="imp-toast-btn" onclick="viewImpediments()">View</button>'
+      + '<button class="imp-toast-close" onclick="dismissImpToast()" aria-label="Dismiss">&times;</button>';
+    document.body.appendChild(toast);
+    _impToastTimer = setTimeout(function(){
+      if(toast.parentNode) toast.parentNode.removeChild(toast);
+      _impToastTimer = null;
+    }, 10000);
+  }
+
+  window.dismissImpToast = function(){
+    var t = document.querySelector('.imp-toast');
+    if(t && t.parentNode) t.parentNode.removeChild(t);
+    if(_impToastTimer){ clearTimeout(_impToastTimer); _impToastTimer = null; }
+  };
+
+  window.viewImpediments = function(){
+    dismissImpToast();
+    var panel = document.getElementById('cmd-panel');
+    if(panel && panel.classList.contains('collapsed')) panel.classList.remove('collapsed');
+  };
+
+  function playAlertBeep(){
+    if(isMuted) return;
+    try {
+      if(!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = _audioCtx.createOscillator();
+      var gain = _audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(_audioCtx.destination);
+      osc.frequency.value = 440;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.3, _audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 0.3);
+      osc.start(_audioCtx.currentTime);
+      osc.stop(_audioCtx.currentTime + 0.3);
+    } catch(e){}
+  }
+
+  function processAlertNotifications(alerts){
+    var newAlerts = detectNewAlerts(alerts);
+    if(!newAlerts.length) return;
+    var hasHigh = newAlerts.some(function(a){ return alertSeverity(a.type) === 'high'; });
+    newAlerts.forEach(function(a){ fireBrowserNotification(a); });
+    showImpedimentToast(newAlerts);
+    if(hasHigh) playAlertBeep();
+  }
+
+  // --- Command Center ---
+  var alertsAvailable = false;
+
+  window.toggleCmd = function(){
+    document.getElementById('cmd-panel').classList.toggle('collapsed');
+  };
+
+  function showToast(msg, color){
+    var t = document.createElement('div');
+    t.className = 'toast';
+    if(color) t.style.background = color;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 3200);
+  }
+
+  function fetchAlerts(){
+    fetch('/api/alerts').then(function(r){
+      if(!r.ok) throw new Error('not available');
+      return r.json();
+    }).then(function(data){
+      alertsAvailable = true;
+      renderAlerts(data.alerts, data.pending_count);
+      processAlertNotifications(data.alerts);
+    }).catch(function(){
+      alertsAvailable = false;
+      buildImpedimentsFallback();
+    });
+  }
+
+  function renderAlerts(alerts, pendingCount){
+    var badge = document.getElementById('alert-badge');
+    var approveBtn = document.getElementById('approve-all-btn');
+    if(pendingCount > 0){
+      badge.style.display = 'inline-block';
+      badge.textContent = pendingCount;
+      approveBtn.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+      approveBtn.style.display = 'none';
+    }
+    var el = document.getElementById('cmd-body');
+    if(!alerts || !alerts.length){
+      el.innerHTML = '<div class="cmd-empty">No impediments. All clear.</div>';
+      return;
+    }
+    el.innerHTML = alerts.map(function(a){
+      var typeColors = {failed_pipeline:'var(--red)', low_confidence:'var(--yellow)', needs_approval:'var(--accent)', escalation:'var(--orange)'};
+      var tc = typeColors[a.type] || 'var(--text-muted)';
+      var conf = a.confidence != null ? a.confidence : -1;
+      var confColor = conf < 0.5 ? 'var(--red)' : conf < 0.8 ? 'var(--yellow)' : 'var(--green)';
+      var confBar = conf >= 0 ? '<span class="cmd-confidence"><span class="cmd-confidence-fill" style="width:'+Math.round(conf*100)+'%;background:'+confColor+'"></span></span>' : '';
+      var suggHtml = a.suggestion ? '<div class="cmd-suggestion">Suggestion: '+esc(a.suggestion)+'</div>' : '';
+      var buttons = a.status === 'pending'
+        ? '<div class="cmd-actions" style="margin-top:6px">'
+          +'<button class="cmd-btn cmd-btn-approve" onclick="approveAlert(\''+esc(a.alert_id)+'\')">Approve</button>'
+          +'<button class="cmd-btn cmd-btn-dismiss" onclick="rejectAlert(\''+esc(a.alert_id)+'\')">Reject</button>'
+          +'</div>'
+        : '<div style="margin-top:4px"><span class="cmd-status cmd-status-done">'+esc(a.status)+'</span></div>';
+      return '<div class="cmd-item">'
+        +'<div class="card-row"><span class="cmd-item-title" style="color:'+tc+'">'+esc(a.title)+'</span>'+confBar+'</div>'
+        +'<div class="cmd-item-desc">'+esc(a.description||'')+'</div>'
+        +suggHtml
+        +buttons
+        +'</div>';
+    }).join('');
+  }
+
+  window.approveAlert = function(alertId){
+    fetch('/api/alerts/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({alert_id:alertId})})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(d.ok){
+        showToast('Alert approved'+(d.suggestion?' --- '+d.suggestion:''));
+        fetchAlerts();
+      } else { showToast('Error: '+(d.error||'unknown'),'var(--red)'); }
+    }).catch(function(e){showToast('Error: '+e.message,'var(--red)')});
+  };
+
+  window.rejectAlert = function(alertId){
+    fetch('/api/alerts/reject',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({alert_id:alertId})})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(d.ok){
+        showToast('Alert rejected','var(--yellow)');
+        fetchAlerts();
+      } else { showToast('Error: '+(d.error||'unknown'),'var(--red)'); }
+    }).catch(function(e){showToast('Error: '+e.message,'var(--red)')});
+  };
+
+  window.approveAll = function(){
+    fetch('/api/alerts/approve-all',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(d.ok){
+        showToast('Approved '+d.approved_count+' alert(s)');
+        fetchAlerts();
+      }
+    }).catch(function(e){showToast('Error: '+e.message,'var(--red)')});
+  };
+
+  function buildImpedimentsFallback(){
+    cmdItems = [];
+    pl.pipelines.forEach(function(p){
+      if(p.status==='failed'){
+        cmdItems.push({type:'failed_pipeline',id:p.feature,title:p.feature+' pipeline failed',
+          desc:'Failed at stage: '+(p.stage||'unknown')+'. Exit code: '+(p.exit_code||'?'),
+          suggestion:'didio pipeline-resume '+p.feature,sugLabel:'Resume pipeline'});
+      }
+    });
+    pl.pipelines.forEach(function(p){
+      if(p.status==='paused'||p.paused_at){
+        cmdItems.push({type:'paused_pipeline',id:p.feature,title:p.feature+' pipeline paused',
+          desc:'Paused at: '+(p.paused_at||'unknown')+'. Stage: '+(p.stage||'?'),
+          suggestion:'didio pipeline-resume '+p.feature,sugLabel:'Resume pipeline'});
+      }
+    });
+    wr.cards.forEach(function(c){
+      var assess=c.overlord_assessment;
+      if(assess&&assess.recommendation==='needs_input'){
+        cmdItems.push({type:'needs_input',id:c.card_id,title:c.title,
+          desc:'Alpha needs operator input. '+(assess.rationale||''),
+          suggestion:'didio warroom move '+c.card_id+' triaging',sugLabel:'Move to triaging'});
+      }
+    });
+    wr.cards.forEach(function(c){
+      if(c.status==='incoming'){
+        cmdItems.push({type:'incoming',id:c.card_id,title:c.title,
+          desc:'Card awaiting triage by Alpha.',
+          suggestion:'didio blackhawk triage',sugLabel:'Run triage'});
+      }
+    });
+    renderCmdFallback();
+  }
+
+  function renderCmdFallback(){
+    var badge = document.getElementById('alert-badge');
+    var approveBtn = document.getElementById('approve-all-btn');
+    badge.style.display = 'none';
+    approveBtn.style.display = 'none';
+    var el=document.getElementById('cmd-body');
+    if(!cmdItems.length){el.innerHTML='<div class="cmd-empty">No impediments. All clear.</div>';return}
+    el.innerHTML=cmdItems.map(function(it,i){
+      var typeColor={failed_pipeline:'var(--red)',paused_pipeline:'var(--orange)',needs_input:'var(--yellow)',incoming:'var(--text-muted)'}[it.type]||'var(--text-muted)';
+      return '<div class="cmd-item">'
+        +'<div class="card-row"><span class="cmd-item-title" style="color:'+typeColor+'">'+esc(it.title)+'</span></div>'
+        +'<div class="cmd-item-desc">'+esc(it.desc)+'</div>'
+        +'<div class="cmd-suggestion">Suggestion: '+esc(it.suggestion)+'</div>'
+        +'<div class="cmd-actions" style="margin-top:6px">'
+        +'<button class="cmd-btn cmd-btn-approve" onclick="approveCmdFallback('+i+')" title="Execute suggestion">Approve</button>'
+        +'<button class="cmd-btn cmd-btn-dismiss" onclick="dismissCmdFallback('+i+')" title="Dismiss">Dismiss</button>'
+        +'</div></div>';
+    }).join('');
+  }
+
+  window.approveCmdFallback = function(idx){
+    var it=cmdItems[idx];
+    if(!it)return;
+    fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:it.suggestion,type:it.type,id:it.id})})
+    .then(function(r){return r.json()})
+    .then(function(){
+      cmdItems.splice(idx,1);
+      renderCmdFallback();
+      showToast('Command queued');
+    }).catch(function(e){showToast('Error: '+e.message,'var(--red)')});
+  };
+
+  window.dismissCmdFallback = function(idx){
+    cmdItems.splice(idx,1);
+    renderCmdFallback();
+  };
+
+  window.sendCmd = function(){
+    var input=document.getElementById('cmd-input');
+    var text=input.value.trim();
+    if(!text)return;
+    if(text.startsWith('+')||text.toLowerCase().startsWith('add:')){
+      var title=text.replace(/^\+|^add:\s*/i,'').trim();
+      fetch('/api/warroom/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title,priority:'medium',tags:['operator']})})
+      .then(function(r){return r.json()})
+      .then(function(d){
+        input.value='';
+        if(d.ok) fetchData();
+      }).catch(function(e){alert('Error: '+e.message)});
+    } else {
+      fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:text})})
+      .then(function(r){return r.json()})
+      .then(function(){input.value=''})
+      .catch(function(e){alert('Error: '+e.message)});
+    }
+  };
+
+  // --- Drag and Drop (F53) ---
+  var dragState = null;
+
+  function initDragDrop(){
+    document.querySelectorAll('.card[draggable="true"]').forEach(function(card){
+      card.addEventListener('dragstart', onDragStart);
+      card.addEventListener('dragend', onDragEnd);
+      card.addEventListener('touchstart', onTouchStart, {passive:false});
+    });
+    document.querySelectorAll('.col-body[data-status]').forEach(function(col){
+      col.addEventListener('dragover', onDragOver);
+      col.addEventListener('dragleave', onDragLeave);
+      col.addEventListener('drop', onDrop);
+    });
+  }
+
+  function onDragStart(e){
+    var card = e.target.closest('.card[draggable="true"]');
+    if(!card) return;
+    var colBody = card.closest('.col-body');
+    dragState = {
+      cardEl: card, cardId: card.getAttribute('data-card-id'),
+      board: card.getAttribute('data-board'),
+      originStatus: colBody ? colBody.getAttribute('data-status') : '',
+      originCol: colBody
+    };
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragState.cardId);
+  }
+
+  function onDragEnd(e){
+    var card = e.target.closest('.card[draggable="true"]');
+    if(card) card.classList.remove('dragging');
+    document.querySelectorAll('.col-body.drag-over').forEach(function(el){ el.classList.remove('drag-over'); });
+    dragState = null;
+  }
+
+  function onDragOver(e){
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    var colBody = e.target.closest('.col-body[data-status]');
+    if(colBody) colBody.classList.add('drag-over');
+  }
+
+  function onDragLeave(e){
+    var colBody = e.target.closest('.col-body[data-status]');
+    if(colBody){
+      var related = e.relatedTarget;
+      if(!related || !colBody.contains(related)) colBody.classList.remove('drag-over');
+    }
+  }
+
+  function onDrop(e){
+    e.preventDefault();
+    var colBody = e.target.closest('.col-body[data-status]');
+    if(!colBody) return;
+    colBody.classList.remove('drag-over');
+    var newStatus = colBody.getAttribute('data-status');
+    if(!dragState) return;
+    var cardId = dragState.cardId;
+    var originStatus = dragState.originStatus;
+    var cardEl = dragState.cardEl;
+    var originCol = dragState.originCol;
+    if(newStatus === originStatus){ cardEl.classList.remove('dragging'); dragState = null; return; }
+    var emptyMsg = colBody.querySelector('.col-empty');
+    if(emptyMsg) emptyMsg.remove();
+    cardEl.classList.remove('dragging');
+    colBody.appendChild(cardEl);
+    if(originCol && originCol.children.length === 0) originCol.innerHTML = '<div class="col-empty">Empty</div>';
+    updateColCounts();
+    if(dragState.board === 'warroom'){
+      moveCardViaApi(cardId, newStatus, cardEl, originCol, originStatus);
+    } else {
+      revertCardDrag(cardEl, originCol, colBody);
+      showToast('Pipeline cards cannot be moved via drag-and-drop', 'var(--yellow)');
+    }
+    dragState = null;
+  }
+
+  function moveCardViaApi(cardId, newStatus, cardEl, originCol){
+    fetch('/api/warroom/move', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({card_id: cardId, status: newStatus})
+    }).then(function(r){
+      return r.json().then(function(d){ return {ok: r.ok, data: d}; });
+    }).then(function(result){
+      if(result.ok && result.data.ok){
+        showToast('Moved ' + cardId + ' to ' + newStatus);
+        wr.cards.forEach(function(c){ if(c.card_id === cardId) c.status = newStatus; });
+        updateStats();
+      } else {
+        revertCardDrag(cardEl, originCol, cardEl.closest('.col-body'));
+        showToast('Move failed: ' + (result.data.error || 'unknown'), 'var(--red)');
+      }
+    }).catch(function(err){
+      revertCardDrag(cardEl, originCol, cardEl.closest('.col-body'));
+      showToast('Move failed: ' + err.message, 'var(--red)');
+    });
+  }
+
+  function revertCardDrag(cardEl, originCol, currentCol){
+    if(!originCol || !cardEl) return;
+    var emptyMsg = originCol.querySelector('.col-empty');
+    if(emptyMsg) emptyMsg.remove();
+    originCol.appendChild(cardEl);
+    if(currentCol && currentCol.children.length === 0) currentCol.innerHTML = '<div class="col-empty">Empty</div>';
+    updateColCounts();
+  }
+
+  function updateColCounts(){
+    document.querySelectorAll('.col').forEach(function(col){
+      var body = col.querySelector('.col-body');
+      var cnt = col.querySelector('.col-cnt');
+      if(body && cnt) cnt.textContent = body.querySelectorAll('.card').length;
+    });
+  }
+
+  // --- Touch drag support (mobile, F53) ---
+  var touchDrag = null;
+
+  function onTouchStart(e){
+    var card = e.target.closest('.card[draggable="true"]');
+    if(!card) return;
+    var touch = e.touches[0];
+    var colBody = card.closest('.col-body');
+    var ghost = card.cloneNode(true);
+    ghost.className = 'card drag-ghost';
+    ghost.style.width = card.offsetWidth + 'px';
+    ghost.style.left = touch.clientX - card.offsetWidth/2 + 'px';
+    ghost.style.top = touch.clientY - 20 + 'px';
+    document.body.appendChild(ghost);
+    card.classList.add('dragging');
+    touchDrag = {
+      cardEl: card, ghost: ghost, cardId: card.getAttribute('data-card-id'),
+      board: card.getAttribute('data-board'),
+      originStatus: colBody ? colBody.getAttribute('data-status') : '',
+      originCol: colBody
+    };
+    document.addEventListener('touchmove', onTouchMove, {passive:false});
+    document.addEventListener('touchend', onTouchEnd);
+    e.preventDefault();
+  }
+
+  function onTouchMove(e){
+    if(!touchDrag) return;
+    e.preventDefault();
+    var touch = e.touches[0];
+    touchDrag.ghost.style.left = touch.clientX - touchDrag.ghost.offsetWidth/2 + 'px';
+    touchDrag.ghost.style.top = touch.clientY - 20 + 'px';
+    document.querySelectorAll('.col-body.drag-over').forEach(function(el){ el.classList.remove('drag-over'); });
+    touchDrag.ghost.style.display = 'none';
+    var elem = document.elementFromPoint(touch.clientX, touch.clientY);
+    touchDrag.ghost.style.display = '';
+    if(elem){
+      var cb = elem.closest('.col-body[data-status]');
+      if(cb) cb.classList.add('drag-over');
+    }
+  }
+
+  function onTouchEnd(e){
+    if(!touchDrag) return;
+    document.removeEventListener('touchmove', onTouchMove);
+    document.removeEventListener('touchend', onTouchEnd);
+    if(touchDrag.ghost.parentNode) touchDrag.ghost.parentNode.removeChild(touchDrag.ghost);
+    touchDrag.cardEl.classList.remove('dragging');
+    var touch = e.changedTouches[0];
+    var elem = document.elementFromPoint(touch.clientX, touch.clientY);
+    var colBody = elem ? elem.closest('.col-body[data-status]') : null;
+    document.querySelectorAll('.col-body.drag-over').forEach(function(el){ el.classList.remove('drag-over'); });
+    if(colBody){
+      var newStatus = colBody.getAttribute('data-status');
+      if(newStatus !== touchDrag.originStatus){
+        var emptyMsg = colBody.querySelector('.col-empty');
+        if(emptyMsg) emptyMsg.remove();
+        colBody.appendChild(touchDrag.cardEl);
+        if(touchDrag.originCol && touchDrag.originCol.children.length === 0)
+          touchDrag.originCol.innerHTML = '<div class="col-empty">Empty</div>';
+        updateColCounts();
+        if(touchDrag.board === 'warroom'){
+          moveCardViaApi(touchDrag.cardId, newStatus, touchDrag.cardEl, touchDrag.originCol);
+        } else {
+          revertCardDrag(touchDrag.cardEl, touchDrag.originCol, colBody);
+          showToast('Pipeline cards cannot be moved via drag-and-drop', 'var(--yellow)');
+        }
+      }
+    }
+    touchDrag = null;
+  }
+
+  // --- Data fetching ---
+  function fetchData(){
+    Promise.all([
+      fetch('/api/warroom').then(function(r){return r.json()}),
+      fetch('/api/pipelines').then(function(r){return r.json()})
+    ]).then(function(res){
+      wr=res[0]; pl=res[1];
+      renderWarroom(); renderStandard(); updateStats();
+      fetchAlerts();
+    }).catch(function(e){console.error('fetch error',e)});
+  }
+  fetchData();
+  setInterval(fetchData, REFRESH);
+})();
+</script>
+</body>
+</html>

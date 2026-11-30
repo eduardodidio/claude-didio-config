@@ -183,7 +183,11 @@ class BoardHandler(BaseHTTPRequestHandler):
         path = parsed.path.rstrip("/") or "/"
 
         if path == "/":
+            self.send_html(SCRIPT_DIR / "dashboard.html")
+        elif path == "/board.html":
             self.send_html(SCRIPT_DIR / "board.html")
+        elif path == "/api/views":
+            self.send_json({"views": ["board", "pipeline", "telemetry", "health", "squad", "cost", "approvals"]})
         elif path == "/api/warroom":
             self.send_json(get_warroom_data())
         elif path == "/api/pipelines":

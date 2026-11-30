@@ -1,0 +1,65 @@
+%% F102 - Unified Dashboard Shell Architecture
+%% Component and data-flow diagram
+
+graph TB
+    subgraph Browser["Browser SPA (dashboard.html)"]
+        Router["Hash Router<br/>switchView()"]
+        Nav["Top-Level Nav<br/>7 tabs"]
+
+        subgraph Views["View Sections"]
+            BoardView["Board View<br/>(War Room + Standard)"]
+            PipelineView["Pipeline View<br/>(placeholder)"]
+            TelemetryView["Telemetry View<br/>(placeholder)"]
+            HealthView["Health View<br/>(placeholder)"]
+            SquadView["Squad View<br/>(placeholder)"]
+            CostView["Cost View<br/>(placeholder)"]
+            ApprovalsView["Approvals View<br/>(placeholder)"]
+        end
+
+        subgraph BoardComponents["Board Components"]
+            SubTabs["Sub-Tabs<br/>War Room / Standard"]
+            CmdCenter["Command Center<br/>Alerts + Input"]
+            DetailPanel["Detail Panel<br/>Card/Pipeline info"]
+            DragDrop["Drag & Drop<br/>Cards between columns"]
+            ImpNotify["Impediment Notifications<br/>Toast + Audio + Browser"]
+        end
+
+        ThemeToggle["Theme Toggle<br/>Dark / Light"]
+    end
+
+    subgraph Server["didio-board-server.py"]
+        GetRoot["GET / -> dashboard.html"]
+        GetLegacy["GET /board.html -> board.html"]
+        GetViews["GET /api/views"]
+        GetWarroom["GET /api/warroom"]
+        GetPipelines["GET /api/pipelines"]
+        GetAlerts["GET /api/alerts"]
+        PostMove["POST /api/warroom/move"]
+        PostAdd["POST /api/warroom/add"]
+        PostApprove["POST /api/alerts/approve"]
+    end
+
+    subgraph Files["Filesystem"]
+        DashHTML["bin/dashboard.html"]
+        BoardHTML["bin/board.html<br/>(legacy)"]
+        Cards["logs/warroom/cards/*.json"]
+        Pipelines["logs/agents/pipeline-*.state.json"]
+        Alerts["logs/warroom/alerts/*.json"]
+    end
+
+    Nav --> Router
+    Router --> Views
+    BoardView --> BoardComponents
+
+    Browser -->|fetch| Server
+    GetRoot -->|read| DashHTML
+    GetLegacy -->|read| BoardHTML
+    GetWarroom -->|read| Cards
+    GetPipelines -->|read| Pipelines
+    GetAlerts -->|read| Alerts
+
+    style Router fill:#58a6ff,color:#fff
+    style Nav fill:#58a6ff,color:#fff
+    style BoardView fill:#3fb950,color:#fff
+    style GetViews fill:#bc8cff,color:#fff
+    style GetRoot fill:#bc8cff,color:#fff
