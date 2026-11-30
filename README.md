@@ -684,6 +684,21 @@ quality-induced slowdown. War Room cards with `[Juliet]` prefix and
 deduplication. Configure in `didio.config.json` under
 `meta_agents.blackhawk_juliet`. 12 E2E tests.
 
+**F78 (Kilo Documentation Automation Agent)** Eleventh NATO phonetic squad
+member -- Documentation specialist providing doc freshness checks, API doc
+generation, changelog generation, and doc coverage analysis. Four scanners:
+Doc Freshness (compares PRD mtimes with source lib/bin files, flags stale
+docs), API Doc Generation (inventories exported functions and CLI commands,
+flags undocumented functions), Changelog Generation (builds structured
+changelog from git history and pipeline state files grouped by feature),
+Doc Coverage (checks per-feature existence of PRD, architecture diagram,
+journey diagram, and README mention, computes coverage %). CLI (`didio kilo`)
+with subcommands: `scan` (all scanners), `changelog` (human-readable
+changelog), `api-docs` (API reference), `freshness` (staleness check).
+Squad Orchestrator correlation: stale docs + new features = documentation
+debt. War Room cards with `[Kilo]` prefix and deduplication. Configure in
+`didio.config.json` under `meta_agents.blackhawk_kilo`. 12 E2E tests.
+
 **F69 (Knowledge Mesh Live)** Extends the Knowledge Mesh (F37) from manual
 export/import to real-time cross-project sync with pattern detection. Four
 scanners: Sync Status (compares learnings file mtimes vs last sync timestamps
@@ -775,6 +790,25 @@ existing `didio demo` subcommand: `didio demo record <script>`,
 (`_demo_scan_sessions`, `_demo_scan_coverage`) for squad integration.
 Session data stored as JSON in `logs/demo-sessions/`. Configurable via
 `demo` block in `didio.config.json`. 12 E2E tests.
+
+**F79 (Audit Trail)** Enterprise-grade immutable audit trail with tamper-evident
+hash chain. Every significant framework action (pipeline start/end, card
+create/promote/defer, agent spawn/complete, config changes, approvals) is logged
+to `logs/audit/audit-trail.jsonl` as one JSON object per line. Each entry
+includes a SHA-256 hash computed from `seq + timestamp + actor + action + target
++ prev_hash`, creating a chain where any modification is detectable. Library
+(`lib/audit-trail.sh`) following the echo-communications pattern with core
+functions: `audit_log`, `audit_log_change`, `audit_verify_chain`,
+`audit_get_session_id`. Four scanners: Integrity (walks the full chain
+recomputing hashes, flags broken links), Activity (action counts per actor, top
+actions, timeline), Compliance (checks paired actions -- every pipeline.start
+needs a pipeline.end, every card.promote needs prior card.triage), Anomalies
+(unknown actors, high action rate >100/minute, off-hours actions). Report
+generators: compliance report and activity report. CLI (`didio audit`) with
+subcommands: `scan` (all scanners), `log` (manual entry), `report` (compliance),
+`verify` (hash chain check), `tail` (last N entries). War Room cards with
+`[Audit]` prefix and deduplication. Reports capped at 50 with auto-pruning.
+Configure in `didio.config.json` under `audit`. 14 E2E tests.
 
 ---
 

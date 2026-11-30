@@ -1,0 +1,72 @@
+graph TB
+    subgraph "F79 Audit Trail Architecture"
+        direction TB
+
+        subgraph "Entry Points"
+            CLI["didio audit CLI<br/>bin/didio-audit.sh"]
+            API["audit_log() API<br/>lib/audit-trail.sh"]
+            CHANGE["audit_log_change() API"]
+        end
+
+        subgraph "Core Engine"
+            LOG["Audit Logger"]
+            HASH["SHA-256 Hash Chain"]
+            SESSION["Session ID Manager"]
+        end
+
+        subgraph "Storage"
+            JSONL["logs/audit/audit-trail.jsonl<br/>(immutable JSONL)"]
+            REPORT["logs/agents/audit-report-*.json<br/>(max 50)"]
+        end
+
+        subgraph "Scanners"
+            INTEGRITY["_audit_scan_integrity<br/>Hash chain verification"]
+            ACTIVITY["_audit_scan_activity<br/>Action counts + timeline"]
+            COMPLIANCE["_audit_scan_compliance<br/>Paired action validation"]
+            ANOMALIES["_audit_scan_anomalies<br/>Unusual pattern detection"]
+        end
+
+        subgraph "Output"
+            VERIFY["audit_verify_chain<br/>Exit 0=intact, 1=broken"]
+            COMP_RPT["Compliance Report<br/>Human-readable"]
+            ACT_RPT["Activity Report<br/>Human-readable"]
+            CARDS["War Room Cards<br/>[Audit] prefix"]
+        end
+
+        CLI --> LOG
+        API --> LOG
+        CHANGE --> LOG
+        LOG --> SESSION
+        LOG --> HASH
+        HASH --> JSONL
+
+        JSONL --> INTEGRITY
+        JSONL --> ACTIVITY
+        JSONL --> COMPLIANCE
+        JSONL --> ANOMALIES
+
+        INTEGRITY --> REPORT
+        ACTIVITY --> REPORT
+        COMPLIANCE --> REPORT
+        ANOMALIES --> REPORT
+
+        INTEGRITY --> VERIFY
+        INTEGRITY --> COMP_RPT
+        COMPLIANCE --> COMP_RPT
+        ACTIVITY --> ACT_RPT
+        ANOMALIES --> ACT_RPT
+
+        INTEGRITY --> CARDS
+        COMPLIANCE --> CARDS
+        ANOMALIES --> CARDS
+    end
+
+    subgraph "Hash Chain Detail"
+        E1["Entry 1<br/>prev_hash=genesis<br/>hash=SHA256(seq+ts+actor+action+target+prev)"]
+        E2["Entry 2<br/>prev_hash=Entry1.hash<br/>hash=SHA256(...)"]
+        E3["Entry N<br/>prev_hash=EntryN-1.hash<br/>hash=SHA256(...)"]
+        E1 -->|hash| E2
+        E2 -->|hash| E3
+    end
+
+    CONFIG["didio.config.json<br/>audit block"] -.->|settings| LOG

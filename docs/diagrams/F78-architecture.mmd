@@ -1,0 +1,75 @@
+%% F78 -- Kilo Documentation Automation Agent Architecture
+%% Shows Kilo's scanner library, CLI, squad integration, and data flow
+
+flowchart TB
+    subgraph CLI["CLI Layer"]
+        DIDIO["bin/didio"]
+        KILO_CLI["bin/didio-kilo-docs.sh"]
+        SQUAD_CLI["bin/didio-squad-scan.sh"]
+    end
+
+    subgraph Libraries["Scanner Libraries"]
+        KILO_LIB["lib/kilo-documentation.sh"]
+        SQUAD_LIB["lib/squad-orchestrator.sh"]
+    end
+
+    subgraph Scanners["Kilo Scanners"]
+        S1["_kilo_scan_freshness"]
+        S2["_kilo_scan_apidoc"]
+        S3["_kilo_scan_changelog"]
+        S4["_kilo_scan_doccov"]
+    end
+
+    subgraph DataSources["Data Sources"]
+        PRDS["docs/prd/F*.md"]
+        LIBS["lib/*.sh"]
+        BINS["bin/didio"]
+        DIAGRAMS["docs/diagrams/F*-*.mmd"]
+        README["README.md"]
+        PIPE["logs/agents/pipeline-*.state.json"]
+        GIT["git log"]
+        CONFIG["didio.config.json"]
+    end
+
+    subgraph Output["Output"]
+        REPORT["logs/agents/kilo-report-*.json"]
+        WR_CARD["logs/warroom/cards/ (new cards)"]
+        CHANGELOG["Human-readable changelog"]
+        APIREF["Human-readable API reference"]
+    end
+
+    DIDIO -->|"kilo scan"| KILO_CLI
+    DIDIO -->|"squad scan"| SQUAD_CLI
+    KILO_CLI --> KILO_LIB
+    SQUAD_CLI --> SQUAD_LIB
+    SQUAD_LIB -->|"coordinated scan"| KILO_LIB
+
+    KILO_LIB --> S1
+    KILO_LIB --> S2
+    KILO_LIB --> S3
+    KILO_LIB --> S4
+
+    S1 --> PRDS
+    S1 --> LIBS
+    S1 --> BINS
+    S1 --> README
+
+    S2 --> LIBS
+    S2 --> BINS
+
+    S3 --> PIPE
+    S3 --> GIT
+
+    S4 --> PRDS
+    S4 --> DIAGRAMS
+    S4 --> README
+    S4 --> CONFIG
+
+    S1 --> REPORT
+    S2 --> REPORT
+    S3 --> REPORT
+    S4 --> REPORT
+
+    KILO_LIB -->|"actionable findings"| WR_CARD
+    KILO_CLI -->|"changelog"| CHANGELOG
+    KILO_CLI -->|"api-docs"| APIREF

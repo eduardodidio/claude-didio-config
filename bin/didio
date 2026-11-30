@@ -283,6 +283,27 @@ else:
         echo "didio pool: unknown subcommand '$PL_SUB'. Try 'didio pool help'." >&2
         exit 1 ;;
     esac ;;
+  audit)
+    shift
+    AU_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$AU_SUB" in
+      log|scan|report|verify|tail)  exec "$DIDIO_HOME/bin/didio-audit.sh" "$AU_SUB" "$@" ;;
+      help)
+        echo "Usage: didio audit <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan     Run audit trail scanners (default)"
+        echo "  log      Add an audit entry"
+        echo "  report   Generate compliance report"
+        echo "  verify   Verify hash chain integrity"
+        echo "  tail     Show recent audit entries"
+        echo ""
+        echo "Run 'didio audit scan --help' for details."
+        ;;
+      *)
+        echo "didio audit: unknown subcommand '$AU_SUB'. Try 'didio audit help'." >&2
+        exit 1 ;;
+    esac ;;
   cicd)
     exec "$DIDIO_HOME/bin/didio-cicd.sh" "$@"
     ;;
@@ -436,6 +457,25 @@ else:
         ;;
       *)
         echo "didio juliet: unknown subcommand '$JL_SUB'. Try 'didio juliet help'." >&2
+        exit 1 ;;
+    esac ;;
+  kilo)
+    KL_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$KL_SUB" in
+      scan|changelog|api-docs|freshness)  exec "$DIDIO_HOME/bin/didio-kilo-docs.sh" "$KL_SUB" "$@" ;;
+      help)
+        echo "Usage: didio kilo <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan       Run Kilo documentation scanner (default)"
+        echo "  changelog  Generate changelog from recent features"
+        echo "  api-docs   Generate API reference from source"
+        echo "  freshness  Check documentation freshness"
+        echo ""
+        echo "Run 'didio kilo scan --help' for details."
+        ;;
+      *)
+        echo "didio kilo: unknown subcommand '$KL_SUB'. Try 'didio kilo help'." >&2
         exit 1 ;;
     esac ;;
   hotel)
@@ -727,6 +767,18 @@ Usage:
       report. Posture generates a security posture report with weighted scoring.
       Options: --dry-run, --continuous, --once (default).
 
+  didio kilo scan [OPTIONS]
+  didio kilo changelog
+  didio kilo api-docs
+  didio kilo freshness
+      Black Hawk Kilo documentation automation agent. Scan runs all 4 scanners
+      (doc freshness, API doc generation, changelog generation, doc coverage).
+      Changelog generates a human-readable changelog from git/pipeline history.
+      Api-docs generates an API reference from exported functions and CLI commands.
+      Freshness checks doc staleness against source file modification times.
+      Squad Orchestrator correlation: stale docs + new features = documentation debt.
+      Options: --dry-run, --json, --once (default).
+
   didio mesh live scan [OPTIONS]
   didio mesh live sync
   didio mesh live patterns
@@ -836,6 +888,18 @@ Usage:
       Uses sidecar .confluence-meta.json files for link tracking.
       Configure in didio.config.json under integrations.confluence.
       Environment: CONFLUENCE_USER_EMAIL, CONFLUENCE_API_TOKEN or CONFLUENCE_PAT.
+
+  didio audit scan [OPTIONS]
+  didio audit log <actor> <action> <target> [detail]
+  didio audit report
+  didio audit verify
+  didio audit tail [N]
+      Immutable Audit Trail (F79). Every significant action is logged to a
+      tamper-evident JSONL file with SHA-256 hash chain. Scan runs 4 scanners
+      (integrity, activity, compliance, anomalies). Log adds a manual entry.
+      Report generates a human-readable compliance report. Verify checks the
+      hash chain integrity. Tail shows the last N entries (default 10).
+      Options: --dry-run, --json.
 
   didio cicd status
   didio cicd generate [--feature FXX]

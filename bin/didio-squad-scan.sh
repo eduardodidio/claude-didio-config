@@ -16,6 +16,7 @@ BRAVO_LIB="$(_resolve_lib lib/bravo-intelligence.sh)"
 CHARLIE_LIB="$(_resolve_lib lib/charlie-monitoring.sh)"
 DELTA_LIB="$(_resolve_lib lib/delta-security.sh)"
 ECHO_LIB="$(_resolve_lib lib/echo-communications.sh)"
+KILO_LIB="$(_resolve_lib lib/kilo-documentation.sh)"
 SQUAD_LIB="$(_resolve_lib lib/squad-orchestrator.sh)"
 
 if [[ -z "$CONFIG_LIB" ]]; then echo "[squad] config library not found" >&2; exit 2; fi
@@ -27,6 +28,7 @@ source "$CONFIG_LIB"
 [[ -n "$CHARLIE_LIB" ]] && source "$CHARLIE_LIB"
 [[ -n "$DELTA_LIB" ]] && source "$DELTA_LIB"
 [[ -n "$ECHO_LIB" ]] && source "$ECHO_LIB"
+[[ -n "$KILO_LIB" ]] && source "$KILO_LIB"
 source "$SQUAD_LIB"
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
@@ -47,6 +49,7 @@ Enable/disable per scanner in didio.config.json:
   meta_agents.blackhawk_charlie.enabled
   meta_agents.blackhawk_delta.enabled
   meta_agents.blackhawk_echo.enabled
+  meta_agents.blackhawk_kilo.enabled
 EOF
   exit 0
 fi

@@ -113,6 +113,11 @@
       "model": "sonnet",
       "fallback": "haiku",
       "effort": "medium"
+    },
+    "kilo": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
     }
   },
   "models_economy": {
@@ -185,6 +190,10 @@
       "fallback": "haiku"
     },
     "juliet": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "kilo": {
       "model": "haiku",
       "fallback": "haiku"
     }
@@ -338,6 +347,17 @@
         "min_test_count": 100
       },
       "regression_lookback_features": 5
+    },
+    "blackhawk_kilo": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 60,
+      "freshness_threshold_days": 14,
+      "changelog_max_entries": 100
     }
   },
   "research": {
@@ -512,6 +532,15 @@
     "max_sessions": 20,
     "terminal_theme": "dark",
     "typing_speed_ms": 50
+  },
+  "audit": {
+    "enabled": true,
+    "trail_file": "logs/audit/audit-trail.jsonl",
+    "max_entries": 10000,
+    "rotation_strategy": "truncate-oldest",
+    "hash_algorithm": "sha256",
+    "log_actions": ["pipeline.start", "pipeline.end", "pipeline.fail", "card.create", "card.promote", "card.defer", "card.archive", "agent.spawn", "agent.complete", "config.change", "heal.recovery", "approval.grant", "approval.deny"],
+    "compliance_check_interval_minutes": 60
   },
   "auto_healing": {
     "enabled": true,

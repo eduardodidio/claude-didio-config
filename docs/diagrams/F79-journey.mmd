@@ -1,0 +1,59 @@
+graph LR
+    subgraph "F79 Audit Trail User Journey"
+        direction LR
+
+        START((Start)) --> LOG_ACTION
+
+        subgraph "Logging Actions"
+            LOG_ACTION["Agent/Operator<br/>performs action"]
+            LOG_ACTION --> CALL_API["audit_log()<br/>called with actor,<br/>action, target"]
+            CALL_API --> READ_PREV["Read last entry<br/>from JSONL"]
+            READ_PREV --> COMPUTE_HASH["Compute SHA-256<br/>hash chain link"]
+            COMPUTE_HASH --> APPEND["Append entry<br/>to audit-trail.jsonl"]
+        end
+
+        APPEND --> VERIFY_Q{Verify<br/>chain?}
+
+        subgraph "Verification"
+            VERIFY_Q -->|Yes| RUN_VERIFY["didio audit verify"]
+            RUN_VERIFY --> CHECK_CHAIN["Walk all entries<br/>recompute hashes"]
+            CHECK_CHAIN --> INTACT{Chain<br/>intact?}
+            INTACT -->|Yes| OK_MSG["Chain intact:<br/>N entries verified"]
+            INTACT -->|No| TAMPER["TAMPER DETECTED<br/>at entry seq=X"]
+        end
+
+        VERIFY_Q -->|No| SCAN_Q{Run<br/>scan?}
+
+        subgraph "Scanning"
+            SCAN_Q -->|Yes| RUN_SCAN["didio audit scan"]
+            RUN_SCAN --> S1["Integrity Scanner"]
+            RUN_SCAN --> S2["Activity Scanner"]
+            RUN_SCAN --> S3["Compliance Scanner"]
+            RUN_SCAN --> S4["Anomaly Scanner"]
+            S1 --> MERGE["Merge findings"]
+            S2 --> MERGE
+            S3 --> MERGE
+            S4 --> MERGE
+            MERGE --> WRITE_REPORT["Write JSON report"]
+            MERGE --> CREATE_CARDS["Create War Room<br/>cards for findings"]
+        end
+
+        SCAN_Q -->|No| TAIL_Q{View<br/>recent?}
+
+        subgraph "Tail"
+            TAIL_Q -->|Yes| RUN_TAIL["didio audit tail N"]
+            RUN_TAIL --> SHOW_ENTRIES["Display last N<br/>formatted entries"]
+        end
+
+        subgraph "Compliance Report"
+            TAIL_Q -->|Report| RUN_REPORT["didio audit report"]
+            RUN_REPORT --> PRINT_INTEGRITY["Print hash chain<br/>integrity status"]
+            PRINT_INTEGRITY --> PRINT_COMPLIANCE["Print action<br/>pair compliance"]
+        end
+
+        OK_MSG --> END_OK((OK))
+        TAMPER --> END_ALERT((Alert))
+        SHOW_ENTRIES --> END_OK
+        WRITE_REPORT --> END_OK
+        PRINT_COMPLIANCE --> END_OK
+    end

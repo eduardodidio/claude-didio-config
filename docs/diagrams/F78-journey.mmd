@@ -1,0 +1,53 @@
+%% F78 -- Kilo Documentation Agent User Journey
+%% BPMN-style flow showing how operators interact with Kilo
+
+flowchart LR
+    START((Start)) --> TRIGGER{Trigger}
+
+    TRIGGER -->|"didio kilo scan"| SCAN["Run All 4 Scanners"]
+    TRIGGER -->|"didio kilo freshness"| FRESH["Run Freshness Scanner"]
+    TRIGGER -->|"didio kilo changelog"| CLOG["Generate Changelog"]
+    TRIGGER -->|"didio kilo api-docs"| APID["Generate API Reference"]
+    TRIGGER -->|"didio squad scan"| SQUAD["Squad Orchestrator"]
+
+    SQUAD --> SCAN
+
+    SCAN --> FRESH_S["Freshness Scanner"]
+    SCAN --> APIDOC_S["API Doc Scanner"]
+    SCAN --> CLOG_S["Changelog Scanner"]
+    SCAN --> DOCCOV_S["Doc Coverage Scanner"]
+
+    FRESH --> FRESH_S
+
+    FRESH_S --> CHECK_STALE{"Stale docs?"}
+    CHECK_STALE -->|Yes| WARN_STALE["Warning: Stale Docs"]
+    CHECK_STALE -->|No| OK_FRESH["OK: Docs Fresh"]
+
+    APIDOC_S --> CHECK_UNDOC{"Undocumented fns?"}
+    CHECK_UNDOC -->|Yes| WARN_UNDOC["Warning: Missing Doc Comments"]
+    CHECK_UNDOC -->|No| OK_APIDOC["OK: All Documented"]
+
+    CLOG_S --> GEN_CLOG["Generate Entries"]
+    GEN_CLOG --> CLOG_OUT["Changelog Output"]
+
+    DOCCOV_S --> CHECK_COV{"Coverage < 80%?"}
+    CHECK_COV -->|Yes| WARN_COV["Warning: Low Coverage"]
+    CHECK_COV -->|No| OK_COV["OK: Good Coverage"]
+
+    WARN_STALE --> REPORT["Write JSON Report"]
+    OK_FRESH --> REPORT
+    WARN_UNDOC --> REPORT
+    OK_APIDOC --> REPORT
+    CLOG_OUT --> REPORT
+    WARN_COV --> REPORT
+    OK_COV --> REPORT
+
+    REPORT --> CARDS{"Create War Room Cards?"}
+    CARDS -->|"--dry-run"| SKIP["Skip Card Creation"]
+    CARDS -->|Normal| CREATE["Create Cards"]
+
+    SKIP --> DONE((Done))
+    CREATE --> DONE
+
+    CLOG --> CLOG_S
+    APID --> APIDOC_S
