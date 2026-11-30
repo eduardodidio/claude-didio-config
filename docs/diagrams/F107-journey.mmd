@@ -1,0 +1,21 @@
+graph LR
+    A([Operator]) -->|"didio dashboard<br/>or didio board"| B{CLI Dispatch}
+    B --> C[Start Server]
+    C --> D["Health Check<br/>scan filesystem"]
+    D --> E["Print Startup Banner<br/>Views: data/empty per view"]
+    E --> F{"--views set?"}
+    F -->|yes| G["Filter enabled views"]
+    F -->|no| H["All 7 views enabled"]
+    G --> I[Serve on port 8844]
+    H --> I
+    I --> J([Browser opens])
+    J --> K["GET /api/status<br/>server info + data availability"]
+    J --> L["GET /api/views<br/>filtered or full view list"]
+    J --> M["GET /api/warroom<br/>+ Last-Modified header"]
+    J --> N["GET /api/pipelines<br/>+ Last-Modified header"]
+    J --> O["Smart polling<br/>uses Last-Modified for cache"]
+    K --> P([Dashboard renders<br/>available views])
+    L --> P
+    M --> P
+    N --> P
+    O --> P

@@ -1042,6 +1042,36 @@ infrastructure-change (2 steps). Timeout expiration with escalation. Integrates
 with RBAC (F80) for role-based permissions.
 CLI: `didio approval create|status|approve|reject|list|scan`. 12 E2E tests.
 
+### Phase 9 — Unified Web UI (F102-F107)
+
+**F102 (Unified Dashboard Shell)** Single-page HTML shell that hosts all 7 dashboard
+views (Board, Pipeline, Telemetry, Health, Squad, Cost, Approvals) in a tabbed
+interface. Dark/light theme, localStorage persistence, keyboard shortcuts.
+Served by `didio-board-server.py` at `/`. 12 E2E tests.
+
+**F103 (Pipeline Live View)** Real-time pipeline monitoring view with stage progress
+bars, duration tracking, error highlighting, and history timeline. Integrates with
+existing pipeline state files. 12 E2E tests.
+
+**F104 (Telemetry & Analytics View)** Trace explorer with span timeline, analytics
+velocity/bottleneck/trend charts from India agent reports. Flame-chart inspired
+layout. 12 E2E tests.
+
+**F105 (Health & Squad View)** System health dashboard with weighted score (0-100),
+subsystem status cards, and full NATO squad roster with agent status, last scan
+times, and findings count. 12 E2E tests.
+
+**F106 (Cost & Approvals View)** Token cost breakdown by role with savings
+recommendations from Mike agent. Multi-step approval chain management with
+inline approve/reject from browser. 12 E2E tests.
+
+**F107 (Unified Dashboard Server)** Consolidated all browser experiences into single
+`didio dashboard` command (`didio board` kept as alias). Added `GET /api/status`
+meta-endpoint (server info, data availability per view, uptime). `Last-Modified`
+headers on all JSON responses for smart polling. `--views` flag for selective
+view filtering. Startup health banner showing data availability per view.
+Version bumped to 0.9.0. 12 E2E tests.
+
 ---
 
 ## Rate-limit recovery

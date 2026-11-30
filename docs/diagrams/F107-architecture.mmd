@@ -1,0 +1,57 @@
+graph TB
+    subgraph CLI["CLI Layer"]
+        BOARD["didio board"]
+        DASH["didio dashboard"]
+    end
+
+    subgraph Server["Unified Dashboard Server (port 8844)"]
+        MAIN["main() — startup"]
+        HANDLER["BoardHandler"]
+        subgraph API["API Endpoints"]
+            STATUS["/api/status"]
+            VIEWS["/api/views"]
+            WARROOM["/api/warroom"]
+            PIPELINES["/api/pipelines"]
+            TELEMETRY["/api/telemetry/*"]
+            HEALTH["/api/health"]
+            SQUAD["/api/squad/*"]
+            COST["/api/cost/*"]
+            APPROVALS["/api/approvals"]
+        end
+    end
+
+    subgraph Data["Filesystem Data Sources"]
+        CARDS["logs/warroom/cards/*.json"]
+        PIPE_STATE["logs/agents/pipeline-*.state.json"]
+        TRACES["logs/telemetry/traces/*.jsonl"]
+        CONFIG["didio.config.json"]
+        MIKE["logs/agents/mike-report-*.json"]
+        AC["logs/approvals/AC-*.json"]
+    end
+
+    subgraph Features["F107 Additions"]
+        LM["Last-Modified Headers"]
+        BANNER["Startup Health Banner"]
+        VFILTER["--views Filter"]
+        ALIAS["board = dashboard alias"]
+    end
+
+    BOARD -->|alias| DASH
+    DASH --> MAIN
+    MAIN -->|"health check"| BANNER
+    MAIN -->|"--views flag"| VFILTER
+    HANDLER --> API
+    HANDLER -->|"every response"| LM
+    STATUS --> CARDS
+    STATUS --> PIPE_STATE
+    STATUS --> TRACES
+    STATUS --> MIKE
+    STATUS --> AC
+    VIEWS -->|filtered by| VFILTER
+    WARROOM --> CARDS
+    PIPELINES --> PIPE_STATE
+    TELEMETRY --> TRACES
+    HEALTH --> CONFIG
+    SQUAD --> CONFIG
+    COST --> MIKE
+    APPROVALS --> AC

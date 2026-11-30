@@ -25,6 +25,8 @@ from urllib.parse import parse_qs, urlparse
 
 PROJECT_ROOT = Path(os.environ.get("DIDIO_PROJECT_ROOT", os.getcwd()))
 SCRIPT_DIR = Path(__file__).resolve().parent
+SERVER_START_TIME = 0
+ENABLED_VIEWS = None  # None = all views enabled; set via --views flag
 
 
 def read_json_files(pattern):
@@ -254,12 +256,15 @@ class BoardHandler(BaseHTTPRequestHandler):
         print(f"[board] {args[0]}", file=sys.stderr)
 
     def send_json(self, data, status=200):
-        """Send a JSON response with CORS headers."""
+        """Send a JSON response with CORS and Last-Modified headers."""
         body = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Last-Modified",
+                         datetime.datetime.now(datetime.timezone.utc).strftime(
+                             "%a, %d %b %Y %H:%M:%S GMT"))
         self.end_headers()
         self.wfile.write(body)
 
@@ -285,8 +290,35 @@ class BoardHandler(BaseHTTPRequestHandler):
             self.send_html(SCRIPT_DIR / "dashboard.html")
         elif path == "/board.html":
             self.send_html(SCRIPT_DIR / "board.html")
+        elif path == "/api/status":
+            import time as _time
+            cards_dir = PROJECT_ROOT / "logs" / "warroom" / "cards"
+            agents_dir = PROJECT_ROOT / "logs" / "agents"
+            traces_dir = PROJECT_ROOT / "logs" / "telemetry" / "traces"
+            approvals_dir = PROJECT_ROOT / "logs" / "approvals"
+            views_with_data = {
+                "board": cards_dir.is_dir() and any(cards_dir.glob("*.json")),
+                "pipeline": agents_dir.is_dir() and any(agents_dir.glob("pipeline-*.state.json")),
+                "telemetry": traces_dir.is_dir() and any(traces_dir.glob("*.jsonl")),
+                "health": True,
+                "squad": True,
+                "cost": agents_dir.is_dir() and any(agents_dir.glob("mike-report-*.json")),
+                "approvals": approvals_dir.is_dir() and any(approvals_dir.glob("AC-*.json")),
+            }
+            self.send_json({
+                "server": "didio-dashboard",
+                "version": "0.9.0",
+                "project_root": str(PROJECT_ROOT),
+                "views": views_with_data,
+                "uptime_seconds": int(_time.time() - SERVER_START_TIME),
+            })
         elif path == "/api/views":
-            self.send_json({"views": ["board", "pipeline", "telemetry", "health", "squad", "cost", "approvals"]})
+            all_views = ["board", "pipeline", "telemetry", "health", "squad", "cost", "approvals"]
+            if ENABLED_VIEWS is not None:
+                filtered = [v for v in all_views if v in ENABLED_VIEWS]
+                self.send_json({"views": filtered})
+            else:
+                self.send_json({"views": all_views})
         elif path == "/api/warroom":
             self.send_json(get_warroom_data())
         elif path == "/api/pipelines":
@@ -753,31 +785,62 @@ class BoardHandler(BaseHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="didio board server")
+    global SERVER_START_TIME, ENABLED_VIEWS
+    import time as _time
+
+    parser = argparse.ArgumentParser(description="didio dashboard server")
     parser.add_argument("--port", type=int, default=8844,
                         help="Port to listen on (default: 8844)")
     parser.add_argument("--open", action="store_true", default=True,
                         help="Open browser automatically (default)")
     parser.add_argument("--no-open", action="store_true",
                         help="Do not open browser")
+    parser.add_argument("--views", default="",
+                        help="Comma-separated list of views to enable (default: all)")
     args = parser.parse_args()
 
     if args.no_open:
         args.open = False
 
+    # Parse --views filter
+    if args.views.strip():
+        ENABLED_VIEWS = set(v.strip() for v in args.views.split(",") if v.strip())
+    else:
+        ENABLED_VIEWS = None
+
+    SERVER_START_TIME = _time.time()
     port = args.port
     server = HTTPServer(("", port), BoardHandler)
 
     # Graceful shutdown
     def shutdown_handler(signum, frame):
-        print(f"\n[board] Shutting down...", file=sys.stderr)
+        print(f"\n[dashboard] Shutting down...", file=sys.stderr)
         threading.Thread(target=server.shutdown).start()
 
     signal.signal(signal.SIGINT, shutdown_handler)
     signal.signal(signal.SIGTERM, shutdown_handler)
 
-    print(f"[board] Serving on http://localhost:{port}", file=sys.stderr)
-    print(f"[board] Project root: {PROJECT_ROOT}", file=sys.stderr)
+    # Startup health check and banner
+    cards_dir = PROJECT_ROOT / "logs" / "warroom" / "cards"
+    agents_dir = PROJECT_ROOT / "logs" / "agents"
+    traces_dir = PROJECT_ROOT / "logs" / "telemetry" / "traces"
+    approvals_dir = PROJECT_ROOT / "logs" / "approvals"
+    has_board = cards_dir.is_dir() and any(cards_dir.glob("*.json"))
+    has_pipeline = agents_dir.is_dir() and any(agents_dir.glob("pipeline-*.state.json"))
+    has_telemetry = traces_dir.is_dir() and any(traces_dir.glob("*.jsonl"))
+    has_cost = agents_dir.is_dir() and any(agents_dir.glob("mike-report-*.json"))
+    has_approvals = approvals_dir.is_dir() and any(approvals_dir.glob("AC-*.json"))
+
+    print(f"[dashboard] Serving on http://localhost:{port}", file=sys.stderr)
+    print(f"[dashboard] Project root: {PROJECT_ROOT}", file=sys.stderr)
+    print(f"[dashboard] Views: Board={'data' if has_board else 'empty'}"
+          f" | Pipeline={'data' if has_pipeline else 'empty'}"
+          f" | Telemetry={'data' if has_telemetry else 'empty'}"
+          f" | Health=ready | Squad=ready"
+          f" | Cost={'data' if has_cost else 'empty'}"
+          f" | Approvals={'data' if has_approvals else 'empty'}", file=sys.stderr)
+    if ENABLED_VIEWS is not None:
+        print(f"[dashboard] Filtered views: {', '.join(sorted(ENABLED_VIEWS))}", file=sys.stderr)
 
     if args.open:
         threading.Timer(0.5, lambda: webbrowser.open(f"http://localhost:{port}")).start()
@@ -788,7 +851,7 @@ def main():
         pass
     finally:
         server.server_close()
-        print("[board] Server stopped.", file=sys.stderr)
+        print("[dashboard] Server stopped.", file=sys.stderr)
 
 
 if __name__ == "__main__":
