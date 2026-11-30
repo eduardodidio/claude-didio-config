@@ -6,7 +6,7 @@
 # F49: Config Validation at Startup
 
 # Known top-level keys (forward-compatible: unknown keys are WARN, not ERROR)
-_KNOWN_TOPLEVEL_KEYS='turbo economy max_parallel providers models models_economy retrospective second_brain session_guard sharding tea meta_agents research poc graphify rtk persona negotiation pipeline token_monitor blackhawk mesh dob vm cicd plugins audit auto_healing sla integrations rbac multi_project demo routing marketplace tuning tui test_runner predictive_scheduler telemetry nl_board'
+_KNOWN_TOPLEVEL_KEYS='turbo economy max_parallel providers models models_economy retrospective second_brain session_guard sharding tea meta_agents research poc graphify rtk persona negotiation pipeline token_monitor blackhawk mesh dob vm cicd plugins audit auto_healing sla integrations rbac multi_project demo routing marketplace tuning tui test_runner predictive_scheduler telemetry nl_board cost_optimizer'
 
 validate_config() {
   local config_path="${1:?validate_config requires a config file path}"

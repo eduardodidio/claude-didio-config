@@ -707,6 +707,7 @@ else:
     TM_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
     case "$TM_SUB" in
       scan|trace|waterfall|stats)  exec "$DIDIO_HOME/bin/didio-telemetry.sh" "$TM_SUB" "$@" ;;
+      viz|list|summary)  exec "$DIDIO_HOME/bin/didio-telemetry-viz.sh" "$TM_SUB" "$@" ;;
       help|--help|-h|"")
         echo "Usage: didio telemetry <subcommand> [args...]"
         echo ""
@@ -715,6 +716,9 @@ else:
         echo "  trace <id>  Show full trace details"
         echo "  waterfall <id>  Show waterfall timeline"
         echo "  stats       Show telemetry statistics"
+        echo "  viz <id>    Generate flame chart HTML"
+        echo "  list        List available traces"
+        echo "  summary     Show trace summary stats"
         echo ""
         echo "Run 'didio telemetry scan --help' for details."
         ;;
@@ -744,6 +748,20 @@ else:
         echo "didio nl: unknown subcommand '$NL_SUB'. Try 'didio nl help'." >&2
         exit 1 ;;
     esac ;;
+  lima)
+    LM_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$LM_SUB" in
+      scan)  exec "$DIDIO_HOME/bin/didio-telemetry-viz.sh" "scan" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio lima <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan   Run Lima observability scanner (default)"
+        ;;
+      *)
+        echo "didio lima: unknown subcommand '$LM_SUB'. Try 'didio lima help'." >&2
+        exit 1 ;;
+    esac ;;
   teams)
     TMS_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
     case "$TMS_SUB" in
@@ -761,6 +779,25 @@ else:
         ;;
       *)
         echo "didio teams: unknown subcommand '$TMS_SUB'. Try 'didio teams help'." >&2
+        exit 1 ;;
+    esac ;;
+  cost)
+    CS_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$CS_SUB" in
+      scan|optimize|report|savings)  exec "$DIDIO_HOME/bin/didio-mike-cost.sh" "$CS_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio cost <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan       Run cost optimization scanners (default)"
+        echo "  optimize   Generate model optimization plan"
+        echo "  report     Show cost analysis report"
+        echo "  savings    Show potential and actual savings"
+        echo ""
+        echo "Run 'didio cost scan --help' for details."
+        ;;
+      *)
+        echo "didio cost: unknown subcommand '$CS_SUB'. Try 'didio cost help'." >&2
         exit 1 ;;
     esac ;;
   overlord)

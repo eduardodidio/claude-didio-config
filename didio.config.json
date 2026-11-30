@@ -118,6 +118,16 @@
       "model": "sonnet",
       "fallback": "haiku",
       "effort": "medium"
+    },
+    "lima": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
+    },
+    "mike": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
     }
   },
   "models_economy": {
@@ -194,6 +204,14 @@
       "fallback": "haiku"
     },
     "kilo": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "lima": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "mike": {
       "model": "haiku",
       "fallback": "haiku"
     }
@@ -358,6 +376,24 @@
       "monitoring_interval_minutes": 60,
       "freshness_threshold_days": 14,
       "changelog_max_entries": 100
+    },
+    "blackhawk_lima": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 30
+    },
+    "blackhawk_mike": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 30
     }
   },
   "research": {
@@ -682,7 +718,12 @@
     "enabled": false,
     "retention_days": 7,
     "max_traces": 1000,
-    "sampling_rate": 1.0
+    "sampling_rate": 1.0,
+    "visualization": {
+      "enabled": true,
+      "max_display_spans": 200,
+      "open_browser": false
+    }
   },
   "predictive_scheduler": {
     "enabled": false,
@@ -698,5 +739,16 @@
     "fuzzy_matching": true,
     "confidence_threshold": 0.6,
     "log_interactions": true
+  },
+  "cost_optimizer": {
+    "enabled": false,
+    "complexity_threshold_opus": 150,
+    "complexity_threshold_sonnet": 50,
+    "track_savings": true,
+    "cost_rates": {
+      "opus": 0.015,
+      "sonnet": 0.003,
+      "haiku": 0.00025
+    }
   }
 }

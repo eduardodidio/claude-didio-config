@@ -1,0 +1,51 @@
+graph LR
+    subgraph "F94 - Telemetry Flame Chart User Journey"
+        direction LR
+
+        START((Start)) --> CHOOSE{Choose Action}
+
+        CHOOSE -->|"didio telemetry viz &lt;id&gt;"| VIZ_FLOW
+        CHOOSE -->|"didio telemetry list"| LIST_FLOW
+        CHOOSE -->|"didio telemetry summary"| SUMMARY_FLOW
+        CHOOSE -->|"didio lima scan"| LIMA_FLOW
+
+        subgraph VIZ_FLOW["Generate Flame Chart"]
+            V1["Load trace JSONL"] --> V2["Parse spans<br/>Build tree"]
+            V2 --> V3["Generate HTML<br/>with inline CSS/JS"]
+            V3 --> V4["Write to<br/>logs/telemetry/viz/"]
+            V4 --> V5["Output file path"]
+            V5 --> V6["Open in browser"]
+        end
+
+        subgraph LIST_FLOW["List Traces"]
+            L1["Scan traces dir"] --> L2["Parse each JSONL"]
+            L2 --> L3["Compute stats per trace"]
+            L3 --> L4["Output JSON array"]
+        end
+
+        subgraph SUMMARY_FLOW["Summary Stats"]
+            S1["Scan all traces"] --> S2["Aggregate metrics"]
+            S2 --> S3["Compute avg spans,<br/>error rate, duration"]
+            S3 --> S4["Output JSON summary"]
+        end
+
+        subgraph LIMA_FLOW["Lima Observability Scan"]
+            LM1["_lima_scan_traces<br/>Inventory"] --> LM2["_lima_scan_slow_spans<br/>Threshold check"]
+            LM2 --> LM3["_lima_scan_error_rate<br/>Per-type errors"]
+            LM3 --> LM4["_lima_scan_depth<br/>Distribution"]
+            LM4 --> LM5["Report findings"]
+        end
+
+        V6 --> END((End))
+        L4 --> END
+        S4 --> END
+        LM5 --> END
+    end
+
+    style START fill:#e94560,stroke:#e94560,color:#fff
+    style END fill:#2ecc71,stroke:#2ecc71,color:#fff
+    style CHOOSE fill:#16213e,stroke:#0f3460,color:#e0e0e0
+    style VIZ_FLOW fill:#1a1a2e,stroke:#e94560,color:#e0e0e0
+    style LIST_FLOW fill:#1a1a2e,stroke:#0f3460,color:#e0e0e0
+    style SUMMARY_FLOW fill:#1a1a2e,stroke:#0f3460,color:#e0e0e0
+    style LIMA_FLOW fill:#1a1a2e,stroke:#2ecc71,color:#e0e0e0

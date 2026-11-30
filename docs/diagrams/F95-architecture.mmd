@@ -1,0 +1,61 @@
+graph TD
+    subgraph "Mike Cost Optimizer"
+        CLI["bin/didio-mike-cost.sh<br/>CLI Entry Point"]
+        LIB["lib/mike-cost-optimizer.sh<br/>Scanner Library"]
+    end
+
+    subgraph "Scanners"
+        S1["_mike_scan_usage<br/>Per-role token breakdown"]
+        S2["_mike_scan_savings<br/>Cost savings calculation"]
+        S3["_mike_scan_complexity<br/>Task complexity scoring"]
+        S4["_mike_scan_recommendations<br/>Model downgrade suggestions"]
+    end
+
+    subgraph "Data Sources"
+        PS["logs/agents/pipeline-*.state.json<br/>Pipeline state files"]
+        TF["tasks/features/*/*.md<br/>Task files"]
+        CF["didio.config.json<br/>cost_optimizer config"]
+    end
+
+    subgraph "Outputs"
+        RPT["logs/agents/mike-report-*.json<br/>JSON report"]
+        TXT["Human-readable report<br/>(stdout)"]
+    end
+
+    subgraph "Cost Model"
+        CM["Model Tiers:<br/>opus=$0.015/1k<br/>sonnet=$0.003/1k<br/>haiku=$0.00025/1k"]
+        CX["Complexity Scoring:<br/>small: &lt;50 lines<br/>medium: 50-150 lines<br/>complex: &gt;150 lines + keywords"]
+    end
+
+    CLI --> LIB
+    LIB --> S1
+    LIB --> S2
+    LIB --> S3
+    LIB --> S4
+
+    S1 --> PS
+    S2 --> PS
+    S2 --> TF
+    S3 --> TF
+    S4 --> PS
+    S4 --> TF
+
+    S1 --> CF
+    S2 --> CF
+    S3 --> CF
+    S4 --> CF
+
+    LIB --> RPT
+    LIB --> TXT
+
+    CF --> CM
+    CF --> CX
+
+    style CLI fill:#4a9eff,color:#fff
+    style LIB fill:#4a9eff,color:#fff
+    style S1 fill:#ffa64a,color:#fff
+    style S2 fill:#ffa64a,color:#fff
+    style S3 fill:#ffa64a,color:#fff
+    style S4 fill:#ffa64a,color:#fff
+    style RPT fill:#4aff4a,color:#333
+    style TXT fill:#4aff4a,color:#333

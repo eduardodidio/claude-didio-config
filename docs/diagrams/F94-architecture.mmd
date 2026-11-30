@@ -1,0 +1,68 @@
+graph TB
+    subgraph "F94 - Telemetry Flame Chart (Lima Observability)"
+        direction TB
+
+        subgraph CLI["CLI Layer"]
+            DIDIO["bin/didio<br/>telemetry viz|list|summary<br/>lima scan"]
+            VIZCLI["bin/didio-telemetry-viz.sh<br/>CLI entry point"]
+        end
+
+        subgraph LIB["Library Layer"]
+            VIZLIB["lib/telemetry-viz.sh<br/>Visualization library"]
+            TELLIB["lib/telemetry.sh<br/>Base telemetry library"]
+        end
+
+        subgraph VIZ["Visualization Functions"]
+            GEN["telemetry_viz_generate<br/>HTML flame chart generator"]
+            LIST["telemetry_viz_list<br/>Trace listing as JSON"]
+            SUMMARY["telemetry_viz_summary<br/>Aggregate stats"]
+        end
+
+        subgraph LIMA["Lima Scanner Functions"]
+            SCAN_TRACES["_lima_scan_traces<br/>Trace inventory"]
+            SCAN_SLOW["_lima_scan_slow_spans<br/>Threshold detection"]
+            SCAN_ERR["_lima_scan_error_rate<br/>Error % per type"]
+            SCAN_DEPTH["_lima_scan_depth<br/>Depth distribution"]
+        end
+
+        subgraph DATA["Data Layer"]
+            TRACES["logs/telemetry/traces/<br/>*.jsonl"]
+            HTML["logs/telemetry/viz/<br/>*.html"]
+            CONFIG["didio.config.json<br/>telemetry.visualization"]
+        end
+
+        subgraph OUTPUT["Output"]
+            FLAMECHART["Self-contained HTML<br/>Flame Chart"]
+            JSON_OUT["JSON Reports"]
+        end
+    end
+
+    DIDIO --> VIZCLI
+    VIZCLI --> VIZLIB
+    VIZCLI --> TELLIB
+    VIZLIB --> GEN
+    VIZLIB --> LIST
+    VIZLIB --> SUMMARY
+    VIZLIB --> SCAN_TRACES
+    VIZLIB --> SCAN_SLOW
+    VIZLIB --> SCAN_ERR
+    VIZLIB --> SCAN_DEPTH
+    GEN --> TRACES
+    GEN --> HTML
+    LIST --> TRACES
+    SUMMARY --> TRACES
+    SCAN_TRACES --> TRACES
+    SCAN_SLOW --> TRACES
+    SCAN_ERR --> TRACES
+    SCAN_DEPTH --> TRACES
+    HTML --> FLAMECHART
+    LIST --> JSON_OUT
+    SUMMARY --> JSON_OUT
+    CONFIG --> VIZCLI
+
+    style CLI fill:#16213e,stroke:#0f3460,color:#e0e0e0
+    style LIB fill:#1a1a2e,stroke:#0f3460,color:#e0e0e0
+    style VIZ fill:#0f3460,stroke:#e94560,color:#e0e0e0
+    style LIMA fill:#0f3460,stroke:#2ecc71,color:#e0e0e0
+    style DATA fill:#1a1a2e,stroke:#7070a0,color:#e0e0e0
+    style OUTPUT fill:#16213e,stroke:#e94560,color:#e0e0e0

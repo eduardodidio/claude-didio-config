@@ -1,0 +1,63 @@
+graph LR
+    subgraph "Operator"
+        A1["didio cost scan"]
+        A2["didio cost optimize"]
+        A3["didio cost report"]
+        A4["didio cost savings"]
+    end
+
+    subgraph "Mike Agent"
+        B1["Read config<br/>cost_optimizer block"]
+        B2["Scan pipeline states<br/>Extract token counts"]
+        B3["Score task complexity<br/>Line count + keywords"]
+        B4["Compare actual vs optimal<br/>Model tier selection"]
+        B5["Generate recommendations<br/>Downgrade suggestions"]
+        B6["Write JSON report<br/>mike-report-*.json"]
+        B7["Print human-readable<br/>cost analysis"]
+    end
+
+    subgraph "Decision Logic"
+        C1{"Lines < 50?"}
+        C2{"Lines < 150?"}
+        C3{"Complex keywords >= 3?"}
+        C4["small -> haiku"]
+        C5["medium -> sonnet"]
+        C6["complex -> opus"]
+    end
+
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    A4 --> B1
+
+    B1 --> B2
+    B2 --> B3
+    B3 --> C1
+
+    C1 -->|Yes| C4
+    C1 -->|No| C2
+    C2 -->|Yes| C5
+    C2 -->|No| C3
+    C3 -->|Yes| C6
+    C3 -->|No| C5
+
+    C4 --> B4
+    C5 --> B4
+    C6 --> B4
+
+    B4 --> B5
+    B5 --> B6
+    B6 --> B7
+
+    A1 --> B6
+    A2 --> B5
+    A3 --> B7
+    A4 --> B4
+
+    style A1 fill:#4a9eff,color:#fff
+    style A2 fill:#4a9eff,color:#fff
+    style A3 fill:#4a9eff,color:#fff
+    style A4 fill:#4a9eff,color:#fff
+    style C4 fill:#4aff4a,color:#333
+    style C5 fill:#ffa64a,color:#fff
+    style C6 fill:#ff4a4a,color:#fff
