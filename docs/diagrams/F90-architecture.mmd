@@ -1,0 +1,64 @@
+graph TB
+    subgraph "Agent Pipeline"
+        A[Architect] --> D[Developer]
+        D --> TL[Tech Lead]
+        TL --> QA[QA]
+    end
+
+    subgraph "Telemetry Core (lib/telemetry.sh)"
+        SS[telemetry_start_span]
+        ES[telemetry_end_span]
+        AE[telemetry_add_event]
+        GT[telemetry_get_trace]
+        GW[telemetry_generate_waterfall]
+    end
+
+    subgraph "Trace Storage"
+        TR[(logs/telemetry/traces/*.jsonl)]
+    end
+
+    subgraph "Scanners"
+        ST[_telemetry_scan_traces]
+        SL[_telemetry_scan_latency]
+        SE[_telemetry_scan_errors]
+        SC[_telemetry_scan_critical_path]
+    end
+
+    subgraph "CLI (bin/didio-telemetry.sh)"
+        CMD_SCAN[didio telemetry scan]
+        CMD_TRACE[didio telemetry trace]
+        CMD_WATER[didio telemetry waterfall]
+        CMD_STATS[didio telemetry stats]
+    end
+
+    subgraph "Config"
+        CFG[didio.config.json telemetry block]
+    end
+
+    A -->|start_span| SS
+    D -->|start_span| SS
+    TL -->|start_span| SS
+    QA -->|start_span| SS
+
+    SS --> TR
+    ES --> TR
+    AE --> TR
+
+    GT --> TR
+    GW --> TR
+
+    ST --> TR
+    SL --> TR
+    SE --> TR
+    SC --> TR
+
+    CMD_SCAN --> ST
+    CMD_SCAN --> SL
+    CMD_SCAN --> SE
+    CMD_SCAN --> SC
+    CMD_TRACE --> GT
+    CMD_WATER --> GW
+    CMD_STATS --> ST
+    CMD_STATS --> SL
+
+    CFG -.->|enabled, retention, sampling| CMD_SCAN

@@ -668,6 +668,12 @@
     "fail_fast": false,
     "history_retention": 50
   },
+  "telemetry": {
+    "enabled": false,
+    "retention_days": 7,
+    "max_traces": 1000,
+    "sampling_rate": 1.0
+  },
   "predictive_scheduler": {
     "enabled": false,
     "default_duration_minutes": { "small": 30, "medium": 60, "large": 120 },
@@ -676,5 +682,11 @@
     "accuracy_target_pct": 20,
     "calendar_days_ahead": 14,
     "conflict_buffer_minutes": 10
+  },
+  "nl_board": {
+    "enabled": false,
+    "fuzzy_matching": true,
+    "confidence_threshold": 0.6,
+    "log_interactions": true
   }
 }

@@ -710,6 +710,48 @@ else:
         echo "didio test: unknown subcommand '$TS_SUB'. Try 'didio test help'." >&2
         exit 1 ;;
     esac ;;
+  telemetry)
+    shift
+    TM_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$TM_SUB" in
+      scan|trace|waterfall|stats)  exec "$DIDIO_HOME/bin/didio-telemetry.sh" "$TM_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio telemetry <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan        Run telemetry scanners (default)"
+        echo "  trace <id>  Show full trace details"
+        echo "  waterfall <id>  Show waterfall timeline"
+        echo "  stats       Show telemetry statistics"
+        echo ""
+        echo "Run 'didio telemetry scan --help' for details."
+        ;;
+      *)
+        echo "didio telemetry: unknown subcommand '$TM_SUB'. Try 'didio telemetry help'." >&2
+        exit 1 ;;
+    esac ;;
+  say)
+    exec "$DIDIO_HOME/bin/didio-nl-board.sh" "say" "$@"
+    ;;
+  nl)
+    NL_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$NL_SUB" in
+      scan|patterns|history)  exec "$DIDIO_HOME/bin/didio-nl-board.sh" "$NL_SUB" "$@" ;;
+      say)  exec "$DIDIO_HOME/bin/didio-nl-board.sh" "say" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio nl <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan       Run NL board scanners (default)"
+        echo "  patterns   Show pattern library"
+        echo "  history    Show interaction history"
+        echo ""
+        echo "Also: didio say <natural language text>"
+        ;;
+      *)
+        echo "didio nl: unknown subcommand '$NL_SUB'. Try 'didio nl help'." >&2
+        exit 1 ;;
+    esac ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"

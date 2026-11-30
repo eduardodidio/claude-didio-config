@@ -1,0 +1,79 @@
+%%{ init: { "theme": "dark" } }%%
+graph TB
+    subgraph CLI["CLI Layer"]
+        SAY["didio say &lt;text&gt;"]
+        NL["didio nl &lt;subcmd&gt;"]
+    end
+
+    subgraph ENTRY["bin/didio-nl-board.sh"]
+        PARSE_CMD["Parse subcommand<br/>say | scan | patterns | history"]
+        CONFIG_CHECK["Check nl_board.enabled"]
+    end
+
+    subgraph LIB["lib/nl-board.sh"]
+        PARSE["nlb_parse_intent()"]
+        EXEC["nlb_execute_intent()"]
+        SUGGEST["nlb_suggest_completion()"]
+        LOG["nlb_log_interaction()"]
+
+        subgraph SCANNERS["Scanners"]
+            SP["_nlb_scan_patterns"]
+            SU["_nlb_scan_usage"]
+            SF["_nlb_scan_failures"]
+            SS["_nlb_scan_suggestions"]
+        end
+    end
+
+    subgraph PATTERNS["Pattern Engine (Python3)"]
+        REGEX["Regex Matching<br/>20 patterns, 7 actions"]
+        FUZZY["Fuzzy Keyword Fallback"]
+        INTENT["Intent JSON<br/>{action, target, parameters, confidence}"]
+    end
+
+    subgraph BOARD["War Room Board APIs"]
+        CARDS["logs/warroom/cards/*.json"]
+        CREATE["Create Card"]
+        PROMOTE["Promote Card"]
+        DEFER["Defer Card"]
+        ARCHIVE["Archive Card"]
+        QUERY["Query Cards"]
+        STATUS["Board Status"]
+        PRIO["Set Priority"]
+    end
+
+    subgraph STORAGE["Storage"]
+        HISTORY["logs/agents/nl-board-history.jsonl"]
+        CONFIG["didio.config.json<br/>nl_board block"]
+    end
+
+    SAY --> PARSE_CMD
+    NL --> PARSE_CMD
+    PARSE_CMD --> CONFIG_CHECK
+    CONFIG_CHECK --> PARSE
+    PARSE --> REGEX
+    REGEX --> INTENT
+    REGEX -.->|no match| FUZZY
+    FUZZY --> INTENT
+    INTENT --> EXEC
+    EXEC --> CREATE
+    EXEC --> PROMOTE
+    EXEC --> DEFER
+    EXEC --> ARCHIVE
+    EXEC --> QUERY
+    EXEC --> STATUS
+    EXEC --> PRIO
+    CREATE --> CARDS
+    PROMOTE --> CARDS
+    DEFER --> CARDS
+    ARCHIVE --> CARDS
+    QUERY --> CARDS
+    STATUS --> CARDS
+    PRIO --> CARDS
+    PARSE --> LOG
+    EXEC --> LOG
+    LOG --> HISTORY
+    SP --> PATTERNS
+    SU --> HISTORY
+    SF --> HISTORY
+    SS --> HISTORY
+    CONFIG_CHECK --> CONFIG

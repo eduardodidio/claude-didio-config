@@ -1,0 +1,32 @@
+graph LR
+    subgraph "Pipeline Execution"
+        S1[Pipeline Start] --> S2[Start Root Span]
+        S2 --> S3[Architect Span]
+        S3 --> S4[Developer Span]
+        S4 --> S5[Tech Lead Span]
+        S5 --> S6[QA Span]
+        S6 --> S7[End Root Span]
+    end
+
+    subgraph "Span Lifecycle"
+        L1[telemetry_start_span] --> L2[Record span_start JSONL]
+        L2 --> L3[Agent executes work]
+        L3 --> L4[telemetry_add_event optional]
+        L4 --> L5[telemetry_end_span]
+        L5 --> L6[Calculate duration_ms]
+        L6 --> L7[Record span_end JSONL]
+    end
+
+    subgraph "Analysis Flow"
+        A1[Operator runs didio telemetry] --> A2{Subcommand?}
+        A2 -->|scan| A3[Run 4 scanners]
+        A2 -->|trace ID| A4[Get full trace JSON]
+        A2 -->|waterfall ID| A5[Text timeline]
+        A2 -->|stats| A6[Summary metrics]
+        A3 --> A7[Trace Stats]
+        A3 --> A8[Latency Percentiles]
+        A3 --> A9[Error Report]
+        A3 --> A10[Critical Path]
+    end
+
+    S7 --> A1

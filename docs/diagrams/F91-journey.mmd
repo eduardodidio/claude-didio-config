@@ -1,0 +1,48 @@
+%%{ init: { "theme": "dark" } }%%
+graph LR
+    START((Operator)) --> INPUT["Types natural<br/>language command"]
+
+    INPUT --> SAY{"didio say<br/>or didio nl say"}
+
+    SAY -->|"e.g. 'create a card<br/>about fixing login'"| PARSE["Parse Intent<br/>(regex + fuzzy)"]
+
+    PARSE -->|"action=create<br/>conf=0.95"| CONF{Confidence<br/>OK?}
+    PARSE -->|"action=unknown<br/>conf=0.0"| FAIL["Show error +<br/>suggest patterns"]
+
+    CONF -->|Yes| EXEC["Execute Intent<br/>via Board API"]
+    CONF -->|"--dry-run"| DRY["Show parsed<br/>intent JSON"]
+
+    EXEC -->|create| C_CARD["Create War Room<br/>card in cards/"]
+    EXEC -->|promote| C_PROM["Update card<br/>status=promoted"]
+    EXEC -->|defer| C_DEF["Update card<br/>status=deferred"]
+    EXEC -->|archive| C_ARC["Update card<br/>status=archived"]
+    EXEC -->|query| C_QRY["List matching<br/>cards"]
+    EXEC -->|status| C_STAT["Show board<br/>counts"]
+    EXEC -->|prioritize| C_PRI["Update card<br/>priority"]
+
+    C_CARD --> LOG["Log interaction<br/>to history JSONL"]
+    C_PROM --> LOG
+    C_DEF --> LOG
+    C_ARC --> LOG
+    C_QRY --> LOG
+    C_STAT --> LOG
+    C_PRI --> LOG
+    FAIL --> LOG
+
+    LOG --> DONE["Display result<br/>to operator"]
+
+    START --> SCAN{"didio nl scan"}
+    SCAN --> S1["Scan patterns"]
+    SCAN --> S2["Scan usage"]
+    SCAN --> S3["Scan failures"]
+    SCAN --> S4["Scan suggestions"]
+    S1 --> REPORT["Print scan<br/>report"]
+    S2 --> REPORT
+    S3 --> REPORT
+    S4 --> REPORT
+
+    START --> PATTERNS{"didio nl patterns"}
+    PATTERNS --> SHOW["Show pattern<br/>library"]
+
+    START --> HIST{"didio nl history"}
+    HIST --> HSHOW["Show recent<br/>interactions"]
