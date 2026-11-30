@@ -297,6 +297,42 @@ else:
         ;;
     esac
     ;;
+  foxtrot)
+    FX_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$FX_SUB" in
+      scan|health|readiness)  exec "$DIDIO_HOME/bin/didio-foxtrot-scan.sh" "$FX_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio foxtrot <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan       Run Foxtrot engineering scanner (default)"
+        echo "  health     Generate code health report"
+        echo "  readiness  Generate implementation readiness report"
+        echo ""
+        echo "Run 'didio foxtrot scan --help' for details."
+        ;;
+      *)
+        echo "didio foxtrot: unknown subcommand '$FX_SUB'. Try 'didio foxtrot help'." >&2
+        exit 1 ;;
+    esac ;;
+  golf)
+    GL_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$GL_SUB" in
+      scan|budget|cost)  exec "$DIDIO_HOME/bin/didio-golf-logistics.sh" "$GL_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio golf <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan     Run Golf logistics scanner (default)"
+        echo "  budget   Generate token budget report"
+        echo "  cost     Generate cost projection report"
+        echo ""
+        echo "Run 'didio golf scan --help' for details."
+        ;;
+      *)
+        echo "didio golf: unknown subcommand '$GL_SUB'. Try 'didio golf help'." >&2
+        exit 1 ;;
+    esac ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"
@@ -481,6 +517,24 @@ Usage:
       Black Hawk Echo communications agent. Scan runs all 4 scanners (delivery
       report, sprint summary, learnings digest, stale cards). Report generates
       a human-readable delivery report. Digest generates a learnings digest.
+      Options: --dry-run, --continuous, --once (default).
+
+  didio foxtrot scan [OPTIONS]
+  didio foxtrot health
+  didio foxtrot readiness
+      Black Hawk Foxtrot engineering agent. Scan runs all 4 scanners (quick fix
+      detection, code health, plan validation, implementation readiness). Health
+      generates a human-readable code health report. Readiness generates an
+      implementation readiness report.
+      Options: --dry-run, --continuous, --once (default).
+
+  didio golf scan [OPTIONS]
+  didio golf budget
+  didio golf cost
+      Black Hawk Golf logistics agent. Scan runs all 4 scanners (token budget,
+      resource utilization, cost projection, schedule optimization). Budget
+      generates a human-readable token budget report. Cost generates a cost
+      projection report with backlog estimates.
       Options: --dry-run, --continuous, --once (default).
 
   didio blackhawk triage [args...]

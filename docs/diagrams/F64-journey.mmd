@@ -1,0 +1,88 @@
+%% F64 -- Foxtrot Engineering Agent User Journey
+%% BPMN-style flow: Alpha delegates quick-fix -> Foxtrot scans -> reports back
+
+flowchart LR
+    subgraph Operator["Operator"]
+        A1["Run didio foxtrot scan"]
+        A2["Run didio foxtrot health"]
+        A3["Run didio foxtrot readiness"]
+        A4["Run didio squad scan"]
+    end
+
+    subgraph Foxtrot["Foxtrot Agent"]
+        B1["Load config"]
+        B2{"Foxtrot enabled?"}
+        B3["Run 4 scanners"]
+        B4["Write JSON report"]
+        B5{"Actionable findings?"}
+        B6["Create War Room cards"]
+        B7["Print summary"]
+        B8["Generate code health report"]
+        B9["Generate readiness report"]
+    end
+
+    subgraph Scanners["Scanner Detail"]
+        C1["Quick Fix Detection"]
+        C2["Code Health"]
+        C3["Plan Validation"]
+        C4["Implementation Readiness"]
+    end
+
+    subgraph Squad["Squad Orchestrator"]
+        D1["Check enabled agents"]
+        D2["Run Bravo scan"]
+        D3["Run Charlie scan"]
+        D4["Run Delta scan"]
+        D5["Run Echo scan"]
+        D6["Run Foxtrot scan"]
+        D7["Correlate findings"]
+        D8["Write squad report"]
+    end
+
+    subgraph Output["Output"]
+        E1["foxtrot-report-*.json"]
+        E2["War Room cards"]
+        E3["Human-readable text"]
+        E4["squad-report-*.json"]
+    end
+
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    B1 --> B2
+    B2 -->|No| END1["Exit: Foxtrot disabled"]
+    B2 -->|Yes, scan| B3
+    B2 -->|Yes, health| B8
+    B2 -->|Yes, readiness| B9
+    B3 --> C1
+    B3 --> C2
+    B3 --> C3
+    B3 --> C4
+    C1 --> B4
+    C2 --> B4
+    C3 --> B4
+    C4 --> B4
+    B4 --> E1
+    B4 --> B5
+    B5 -->|Yes| B6
+    B5 -->|No| B7
+    B6 --> E2
+    B6 --> B7
+    B7 --> E3
+    B8 --> E3
+    B9 --> E3
+
+    A4 --> D1
+    D1 --> D2
+    D1 --> D3
+    D1 --> D4
+    D1 --> D5
+    D1 --> D6
+    D6 -->|delegates| B3
+    D2 --> D7
+    D3 --> D7
+    D4 --> D7
+    D5 --> D7
+    D6 --> D7
+    D7 --> D8
+    D8 --> E4

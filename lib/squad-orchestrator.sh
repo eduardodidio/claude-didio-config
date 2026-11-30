@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# squad-orchestrator.sh -- Coordinated Bravo+Charlie+Delta+Echo scanning.
+# squad-orchestrator.sh -- Coordinated Bravo+Charlie+Delta+Echo+Foxtrot+Golf scanning.
 #
 # Source this file (do NOT execute directly):
 #   source "$DIDIO_HOME/lib/squad-orchestrator.sh"
@@ -44,7 +44,7 @@ _squad_correlate() {
   local root_py; root_py="$(_squad_native_path "$root")"
 
   # Combine all findings per squad member
-  local all_bravo="[]" all_charlie="[]" all_delta="[]" all_echo="[]"
+  local all_bravo="[]" all_charlie="[]" all_delta="[]" all_echo="[]" all_foxtrot="[]" all_golf="[]"
   if type _bravo_scan_pipelines &>/dev/null 2>&1; then
     all_bravo="$(python3 -c "
 import json,sys
@@ -73,6 +73,22 @@ import json,sys
 a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
 print(json.dumps(a))
 " "${_ECHO_DELIVERY_FINDINGS:-[]}" "${_ECHO_SPRINT_FINDINGS:-[]}" "${_ECHO_LEARNINGS_FINDINGS:-[]}" "${_ECHO_STALE_CARDS_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
+  fi
+
+  if type _foxtrot_scan_quickfix &>/dev/null 2>&1; then
+    all_foxtrot="$(python3 -c "
+import json,sys
+a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
+print(json.dumps(a))
+" "${_FOXTROT_QUICKFIX_FINDINGS:-[]}" "${_FOXTROT_CODEHEALTH_FINDINGS:-[]}" "${_FOXTROT_PLANVAL_FINDINGS:-[]}" "${_FOXTROT_IMPLREADY_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
+  fi
+
+  if type _golf_scan_token_budget &>/dev/null 2>&1; then
+    all_golf="$(python3 -c "
+import json,sys
+a = json.loads(sys.argv[1]) + json.loads(sys.argv[2]) + json.loads(sys.argv[3]) + json.loads(sys.argv[4])
+print(json.dumps(a))
+" "${_GOLF_TOKEN_FINDINGS:-[]}" "${_GOLF_RESOURCE_FINDINGS:-[]}" "${_GOLF_COST_FINDINGS:-[]}" "${_GOLF_SCHEDULE_FINDINGS:-[]}" 2>/dev/null || echo "[]")"
   fi
 
   python3 -c "
@@ -135,8 +151,33 @@ if 'missing_claude_md' in delta_types or 'missing_guardrails' in delta_types:
             'scanners': ['delta']
         })
 
+# Pattern 6: Quick fix items + code health issues = tech debt accumulating
+foxtrot_f = json.loads(sys.argv[4])
+foxtrot_types = {f.get('type','') for f in foxtrot_f}
+if 'quickfix_card' in foxtrot_types and 'codehealth_summary' in foxtrot_types:
+    correlations.append({
+        'type': 'tech_debt_accumulating',
+        'detail': 'Quick fix items combined with code health issues -- tech debt is accumulating',
+        'severity': 'warning',
+        'scanners': ['foxtrot']
+    })
+
+# Pattern 7: Token budget critical + multiple active pipelines = cost overrun risk
+golf_f = json.loads(sys.argv[5])
+golf_types = {f.get('type','') for f in golf_f}
+if 'token_budget_critical' in golf_types:
+    # Check if there are active pipelines (from resource scanner)
+    active = any(f.get('type') == 'resource_summary' and f.get('metrics',{}).get('active_pipelines',0) > 1 for f in golf_f)
+    if active:
+        correlations.append({
+            'type': 'cost_overrun_risk',
+            'detail': 'Token budget critical combined with multiple active pipelines -- cost overrun risk',
+            'severity': 'critical',
+            'scanners': ['golf']
+        })
+
 print(json.dumps(correlations))
-" "$all_bravo" "$all_charlie" "$all_delta"
+" "$all_bravo" "$all_charlie" "$all_delta" "$all_foxtrot" "$all_golf"
 }
 
 # ---------------------------------------------------------------------------
@@ -156,6 +197,8 @@ _squad_write_report() {
   local charlie_status="$4"
   local delta_status="$5"
   local echo_status="${6:-disabled}"
+  local foxtrot_status="${7:-disabled}"
+  local golf_status="${8:-disabled}"
 
   mkdir -p "$report_dir"
 
@@ -166,7 +209,7 @@ from datetime import datetime, timezone
 report_file = sys.argv[1]; report_dir = sys.argv[2]
 overall = sys.argv[3]; correlations = json.loads(sys.argv[4])
 bravo_s = sys.argv[5]; charlie_s = sys.argv[6]; delta_s = sys.argv[7]
-echo_s = sys.argv[8]
+echo_s = sys.argv[8]; foxtrot_s = sys.argv[9]; golf_s = sys.argv[10]
 
 now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
@@ -177,7 +220,9 @@ report = {
         'bravo': bravo_s,
         'charlie': charlie_s,
         'delta': delta_s,
-        'echo': echo_s
+        'echo': echo_s,
+        'foxtrot': foxtrot_s,
+        'golf': golf_s
     },
     'correlations': correlations,
     'overall_status': overall,
@@ -192,7 +237,7 @@ while len(reports) > 50: os.remove(reports.pop(0))
 
 print(report_file)
 " "$report_file_py" "$report_dir_py" "$overall" "$correlations" \
-  "$bravo_status" "$charlie_status" "$delta_status" "$echo_status"
+  "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status"
 }
 
 # ---------------------------------------------------------------------------
@@ -265,7 +310,7 @@ squad_scan_all() {
   local config_file="$root/didio.config.json"
 
   # Check which scanners are enabled
-  local bravo_enabled charlie_enabled delta_enabled echo_enabled
+  local bravo_enabled charlie_enabled delta_enabled echo_enabled foxtrot_enabled golf_enabled
   bravo_enabled="$(python3 -c "
 import json,sys
 try:
@@ -298,7 +343,23 @@ try:
 except: print('false')
 " "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
 
-  local bravo_status="disabled" charlie_status="disabled" delta_status="disabled" echo_status="disabled"
+  foxtrot_enabled="$(python3 -c "
+import json,sys
+try:
+    with open(sys.argv[1],'r') as f: d=json.load(f)
+    print(str(d.get('meta_agents',{}).get('blackhawk_foxtrot',{}).get('enabled',False)).lower())
+except: print('false')
+" "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
+
+  golf_enabled="$(python3 -c "
+import json,sys
+try:
+    with open(sys.argv[1],'r') as f: d=json.load(f)
+    print(str(d.get('meta_agents',{}).get('blackhawk_golf',{}).get('enabled',False)).lower())
+except: print('false')
+" "$(_squad_native_path "$config_file")" 2>/dev/null || echo "false")"
+
+  local bravo_status="disabled" charlie_status="disabled" delta_status="disabled" echo_status="disabled" foxtrot_status="disabled" golf_status="disabled"
 
   # Run enabled scanners
   if [[ "$bravo_enabled" == "true" ]] && type _bravo_scan_pipelines &>/dev/null; then
@@ -345,9 +406,31 @@ except: print('false')
     echo "[squad] Echo: disabled/unavailable"
   fi
 
+  if [[ "$foxtrot_enabled" == "true" ]] && type _foxtrot_scan_quickfix &>/dev/null; then
+    _foxtrot_scan_quickfix
+    _foxtrot_scan_codehealth
+    _foxtrot_scan_plans
+    _foxtrot_scan_readiness
+    foxtrot_status="$(_squad_worst_status "$_FOXTROT_QUICKFIX_STATUS" "$_FOXTROT_CODEHEALTH_STATUS" "$_FOXTROT_PLANVAL_STATUS" "$_FOXTROT_IMPLREADY_STATUS")"
+    echo "[squad] Foxtrot: $foxtrot_status"
+  else
+    echo "[squad] Foxtrot: disabled/unavailable"
+  fi
+
+  if [[ "$golf_enabled" == "true" ]] && type _golf_scan_token_budget &>/dev/null; then
+    _golf_scan_token_budget
+    _golf_scan_resources
+    _golf_scan_cost_projection
+    _golf_scan_schedule
+    golf_status="$(_squad_worst_status "$_GOLF_TOKEN_STATUS" "$_GOLF_RESOURCE_STATUS" "$_GOLF_COST_STATUS" "$_GOLF_SCHEDULE_STATUS")"
+    echo "[squad] Golf: $golf_status"
+  else
+    echo "[squad] Golf: disabled/unavailable"
+  fi
+
   # Correlate across scanners
   local correlations="[]"
-  if [[ "$bravo_status" != "disabled" || "$charlie_status" != "disabled" || "$delta_status" != "disabled" || "$echo_status" != "disabled" ]]; then
+  if [[ "$bravo_status" != "disabled" || "$charlie_status" != "disabled" || "$delta_status" != "disabled" || "$echo_status" != "disabled" || "$foxtrot_status" != "disabled" || "$golf_status" != "disabled" ]]; then
     correlations="$(_squad_correlate)"
   fi
 
@@ -360,11 +443,11 @@ except: print('false')
 
   # Overall = worst of all statuses + correlations
   local overall
-  overall="$(_squad_worst_status "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$correlation_status")"
+  overall="$(_squad_worst_status "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status" "$correlation_status")"
 
   # Write report
   local report_file
-  report_file="$(_squad_write_report "$overall" "$correlations" "$bravo_status" "$charlie_status" "$delta_status" "$echo_status")"
+  report_file="$(_squad_write_report "$overall" "$correlations" "$bravo_status" "$charlie_status" "$delta_status" "$echo_status" "$foxtrot_status" "$golf_status")"
 
   # Create correlation cards (unless dry-run)
   local correlation_count
@@ -376,7 +459,7 @@ except: print('false')
 
   local mode="Scan"
   [[ $dry_run -eq 1 ]] && mode="DRY RUN"
-  echo "[squad] ${mode} complete: bravo=${bravo_status} charlie=${charlie_status} delta=${delta_status} echo=${echo_status} correlations=${correlation_count} overall=${overall}"
+  echo "[squad] ${mode} complete: bravo=${bravo_status} charlie=${charlie_status} delta=${delta_status} echo=${echo_status} foxtrot=${foxtrot_status} golf=${golf_status} correlations=${correlation_count} overall=${overall}"
   if [[ -n "${report_file:-}" ]]; then
     echo "[squad] Report: ${report_file}"
   fi

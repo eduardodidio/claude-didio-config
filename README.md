@@ -630,6 +630,35 @@ with parameterized builds and artifact archiving. DOB regression gate integratio
 All tools degrade gracefully when `gh`/`curl` are unavailable. Configure in
 `didio.config.json` under `cicd`. 15 E2E tests.
 
+**F64 (Foxtrot Engineering Agent)** Sixth NATO phonetic squad member --
+Engineering specialist that merges Architect + Developer scanning for quick
+tasks, fixes, and refactoring. Four scanners: Quick Fix Detection (scans War
+Room cards + backlog for quick-fix/refactor/small items), Code Health (scans
+`lib/*.sh`, `bin/*`, `agents/prompts/*.md` for TODO/FIXME/HACK/XXX patterns),
+Plan Validation (validates architect plan.json files for missing references,
+orphan dependencies, wave structure), and Implementation Readiness (checks
+features with plans but no pipeline state, verifies prerequisites). CLI
+(`didio foxtrot`) with subcommands: `scan` (all scanners), `health` (code
+health report), `readiness` (implementation readiness report). Integrated
+into Squad Orchestrator with cross-scanner correlation: quick-fix items +
+code health issues = tech debt accumulating. Configurable patterns via
+`meta_agents.blackhawk_foxtrot.codehealth_patterns`. 12 E2E tests.
+
+**F65 (Golf Logistics Agent)** Seventh NATO phonetic squad member --
+Logistics specialist handling token budget tracking, resource scheduling,
+cost projection, and historical analytics. Four scanners: Token Budget
+(tracks usage across pipeline state files, alerts at configurable thresholds
+70%/90%), Resource Utilization (monitors parallelism vs configured capacity,
+flags under-utilization and overload), Cost Projection (projects backlog cost
+from historical token data, categorizes by feature size from DOB results or
+task count), Schedule Optimization (analyzes pipeline timing patterns, peak
+hours, recommends batching). CLI (`didio golf`) with subcommands: `scan`
+(all scanners), `budget` (human-readable token budget report), `cost`
+(cost projection report). Integrated into Squad Orchestrator with
+cross-scanner correlation: token budget critical + multiple active
+pipelines = cost overrun risk. Configurable via
+`meta_agents.blackhawk_golf`. 12 E2E tests.
+
 ---
 
 ## Rate-limit recovery

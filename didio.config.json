@@ -88,6 +88,16 @@
       "model": "sonnet",
       "fallback": "haiku",
       "effort": "medium"
+    },
+    "foxtrot": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
+    },
+    "golf": {
+      "model": "sonnet",
+      "fallback": "haiku",
+      "effort": "medium"
     }
   },
   "models_economy": {
@@ -140,6 +150,14 @@
       "fallback": "haiku"
     },
     "echo": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "foxtrot": {
+      "model": "haiku",
+      "fallback": "haiku"
+    },
+    "golf": {
       "model": "haiku",
       "fallback": "haiku"
     }
@@ -228,6 +246,30 @@
       "can_raise_cards": true,
       "monitoring_interval_minutes": 15,
       "stale_card_days": 7
+    },
+    "blackhawk_foxtrot": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 15,
+      "auto_quickfix": false,
+      "codehealth_patterns": ["TODO", "FIXME", "HACK", "XXX"]
+    },
+    "blackhawk_golf": {
+      "enabled": true,
+      "observes": [
+        "handler",
+        "gatekeeper"
+      ],
+      "can_raise_cards": true,
+      "monitoring_interval_minutes": 30,
+      "token_budget_warning_pct": 70,
+      "token_budget_critical_pct": 90,
+      "cost_per_1k_tokens": 0.015,
+      "track_historical": true
     }
   },
   "research": {

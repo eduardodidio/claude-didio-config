@@ -1,0 +1,71 @@
+%% F64 -- Foxtrot Engineering Agent Architecture
+%% Shows Foxtrot's 4 scanners and integration with Squad Orchestrator
+
+flowchart TB
+    subgraph CLI["CLI Layer"]
+        DIDIO["bin/didio"]
+        FOXTROT_CLI["bin/didio-foxtrot-scan.sh"]
+        SQUAD_CLI["bin/didio-squad-scan.sh"]
+    end
+
+    subgraph Libraries["Scanner Libraries"]
+        FOXTROT_LIB["lib/foxtrot-engineering.sh"]
+        SQUAD_LIB["lib/squad-orchestrator.sh"]
+        BRAVO["lib/bravo-intelligence.sh"]
+        CHARLIE["lib/charlie-monitoring.sh"]
+        DELTA["lib/delta-security.sh"]
+        ECHO["lib/echo-communications.sh"]
+    end
+
+    subgraph Scanners["Foxtrot Scanners"]
+        S1["_foxtrot_scan_quickfix"]
+        S2["_foxtrot_scan_codehealth"]
+        S3["_foxtrot_scan_plans"]
+        S4["_foxtrot_scan_readiness"]
+    end
+
+    subgraph DataSources["Data Sources"]
+        CARDS["logs/warroom/cards/*.json"]
+        BRIEFS["tasks/features/*/brief.md"]
+        CODE["lib/*.sh, bin/*, agents/prompts/*.md"]
+        PLANS["tasks/features/*/plan.json"]
+        PIPE["logs/agents/pipeline-*.state.json"]
+        CONFIG["didio.config.json"]
+    end
+
+    subgraph Output["Output"]
+        REPORT["logs/agents/foxtrot-report-*.json"]
+        WR_CARD["logs/warroom/cards/ (new cards)"]
+        STDOUT["Human-readable health/readiness report"]
+    end
+
+    DIDIO -->|"foxtrot scan"| FOXTROT_CLI
+    DIDIO -->|"squad scan"| SQUAD_CLI
+    FOXTROT_CLI --> FOXTROT_LIB
+    SQUAD_CLI --> SQUAD_LIB
+    SQUAD_LIB -->|"coordinated scan"| FOXTROT_LIB
+    SQUAD_LIB --> BRAVO
+    SQUAD_LIB --> CHARLIE
+    SQUAD_LIB --> DELTA
+    SQUAD_LIB --> ECHO
+
+    FOXTROT_LIB --> S1
+    FOXTROT_LIB --> S2
+    FOXTROT_LIB --> S3
+    FOXTROT_LIB --> S4
+
+    S1 --> CARDS
+    S1 --> BRIEFS
+    S2 --> CODE
+    S2 --> CONFIG
+    S3 --> PLANS
+    S4 --> PLANS
+    S4 --> PIPE
+
+    S1 --> REPORT
+    S2 --> REPORT
+    S3 --> REPORT
+    S4 --> REPORT
+
+    FOXTROT_LIB -->|"actionable findings"| WR_CARD
+    FOXTROT_CLI -->|"health/readiness"| STDOUT

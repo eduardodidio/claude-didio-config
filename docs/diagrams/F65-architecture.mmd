@@ -1,0 +1,66 @@
+flowchart TB
+    subgraph Sources["Data Sources"]
+        PS["pipeline-*.state.json"]
+        SB["session-budget.json"]
+        DC["didio.config.json"]
+        DOB["logs/dob-results/"]
+        TF["tasks/features/"]
+    end
+
+    subgraph Golf["Golf Logistics Agent"]
+        TS["Token Budget Scanner"]
+        RS["Resource Utilization Scanner"]
+        CS["Cost Projection Scanner"]
+        SS["Schedule Optimization Scanner"]
+        AGG["Findings Aggregator"]
+        RW["Report Writer"]
+        CC["Card Creator"]
+    end
+
+    subgraph Output["Output"]
+        RPT["golf-report-*.json"]
+        WRC["War Room Cards"]
+        BDG["Budget Report"]
+        CST["Cost Report"]
+    end
+
+    PS --> TS
+    SB --> TS
+    DC --> TS
+    PS --> RS
+    DC --> RS
+    PS --> CS
+    DOB --> CS
+    TF --> CS
+    DC --> CS
+    PS --> SS
+
+    TS --> AGG
+    RS --> AGG
+    CS --> AGG
+    SS --> AGG
+
+    AGG --> RW
+    AGG --> CC
+
+    RW --> RPT
+    CC --> WRC
+    TS --> BDG
+    CS --> CST
+
+    subgraph Squad["Squad Integration"]
+        SO["Squad Orchestrator"]
+        BR["Bravo"]
+        CH["Charlie"]
+        DL["Delta"]
+        EC["Echo"]
+        GL["Golf"]
+        COR["Correlation Engine"]
+    end
+
+    GL --> SO
+    BR --> SO
+    CH --> SO
+    DL --> SO
+    EC --> SO
+    SO --> COR
