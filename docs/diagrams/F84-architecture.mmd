@@ -1,0 +1,25 @@
+graph TD
+    subgraph "F84 Interactive TUI"
+        TUI[tui-dashboard.py<br/>Python curses app]
+        MGR[tui-manager.sh<br/>Scanner library]
+    end
+    subgraph "Data Sources"
+        PS[pipeline-*.state.json]
+        WR[warroom/cards/*.json]
+        SQ[squad-report-*.json]
+        SS[scheduler-state.json]
+    end
+    subgraph "Output Panels"
+        P1[Pipeline Status Bar]
+        P2[War Room Cards]
+        P3[Squad Health]
+    end
+    PS --> TUI
+    WR --> TUI
+    SQ --> TUI
+    SS --> TUI
+    TUI --> P1
+    TUI --> P2
+    TUI --> P3
+    MGR --> |scan environment| TUI
+    MGR --> |validate config| TUI

@@ -875,6 +875,32 @@ install, rate, search, info, scan. Registry at `~/.didio/marketplace-registry.js
 prefix for scanner issues. Configure in `didio.config.json` under `marketplace`.
 12 E2E tests.
 
+**F84 (Interactive TUI Dashboard)** Full-screen terminal dashboard built with
+Python curses for real-time monitoring of pipelines, War Room cards, and squad
+health directly in the terminal. Complements the browser-based board with a
+lightweight, zero-dependency alternative that works over SSH and in headless
+environments. Scanner library (`lib/tui-manager.sh`) with 4 scanners:
+Environment (python3 + curses check), Data Sources (pipeline states, cards,
+squad reports), Config (validate tui block), Sessions (active session check).
+Python curses app (`lib/tui-dashboard.py`) with tabbed panels, auto-refresh,
+dark/light themes, keyboard navigation (Tab between panels, r to refresh,
+q to quit). CLI (`didio tui`) with subcommands: launch, scan, check.
+Configure in `didio.config.json` under `tui`. 12 E2E tests.
+
+**F85 (Smart Routing)** AI-driven task routing based on agent performance
+metrics. Collects pipeline stage data (success rate, speed, rework rate) from
+`pipeline-*.state.json` files and computes a composite 0-100 score per agent
+role. Score engine uses configurable weights (default: success 40%, speed 30%,
+no-rework 30%). Recommender picks the best-performing agent for a given task
+type, with round-robin fallback when insufficient data exists. Four scanners:
+Scores (rank agents, flag underperformers below threshold), Patterns (detect
+repeated routing and recurring failures from history), Efficiency (compare
+routed vs unrouted pipeline cycle times), Fairness (check work distribution
+balance, flag agents exceeding max percentage threshold). CLI (`didio routing`)
+with subcommands: scan, scores, recommend, history, update. Data files:
+`routing-scores.json` and `routing-history.json` in `logs/agents/`. Configure
+in `didio.config.json` under `routing`. Routing is OFF by default. 12 E2E tests.
+
 ---
 
 ## Rate-limit recovery

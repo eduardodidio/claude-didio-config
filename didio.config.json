@@ -629,11 +629,29 @@
       "poll_interval_seconds": 30
     }
   },
+  "routing": {
+    "enabled": false,
+    "strategy": "performance-weighted",
+    "score_weights": { "success_rate": 40, "speed": 30, "no_rework": 30 },
+    "min_datapoints": 3,
+    "underperformer_threshold": 50,
+    "fairness_max_pct": 60,
+    "fallback": "round-robin",
+    "history_max_entries": 500
+  },
   "marketplace": {
     "enabled": false,
     "registry_path": "~/.didio/marketplace-registry.json",
     "auto_update_registry": false,
     "min_quality_score": 3.0,
     "allow_publish": true
+  },
+  "tui": {
+    "enabled": true,
+    "refresh_interval_seconds": 5,
+    "theme": "dark",
+    "min_terminal_width": 80,
+    "min_terminal_height": 24,
+    "show_help_on_start": false
   }
 }

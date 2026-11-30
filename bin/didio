@@ -369,6 +369,26 @@ else:
         echo "didio marketplace: unknown subcommand '$MK_SUB'. Try 'didio mkt help'." >&2
         exit 1 ;;
     esac ;;
+  tui)
+    shift
+    TU_SUB="${1:-launch}"; [[ $# -gt 0 ]] && shift
+    case "$TU_SUB" in
+      launch)  exec "$DIDIO_HOME/bin/didio-tui.sh" "launch" "$@" ;;
+      scan|check)  exec "$DIDIO_HOME/bin/didio-tui.sh" "$TU_SUB" "$@" ;;
+      help)
+        echo "Usage: didio tui [subcommand] [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  (default)  Launch interactive terminal dashboard"
+        echo "  scan       Check TUI environment readiness"
+        echo "  check      Verify python3 + curses available"
+        echo ""
+        echo "Options: --refresh <secs>, --theme dark|light"
+        ;;
+      *)
+        echo "didio tui: unknown subcommand '$TU_SUB'. Try 'didio tui help'." >&2
+        exit 1 ;;
+    esac ;;
   delta)
     DL_SUB="${1:-scan}"
     shift || true
@@ -611,6 +631,25 @@ else:
         ;;
       *)
         echo "didio sla: unknown subcommand '$SL_SUB'. Try 'didio sla help'." >&2
+        exit 1 ;;
+    esac ;;
+  routing)
+    shift
+    RT_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$RT_SUB" in
+      scan|scores|recommend|history|update)  exec "$DIDIO_HOME/bin/didio-routing.sh" "$RT_SUB" "$@" ;;
+      help)
+        echo "Usage: didio routing <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan        Run routing scanners (default)"
+        echo "  scores      Show agent performance scoreboard"
+        echo "  recommend   Get routing recommendation for task"
+        echo "  history     Show routing decision history"
+        echo "  update      Recompute performance scores"
+        ;;
+      *)
+        echo "didio routing: unknown subcommand '$RT_SUB'. Try 'didio routing help'." >&2
         exit 1 ;;
     esac ;;
   overlord)
@@ -1013,6 +1052,18 @@ Usage:
       SLA is OFF by default (sla.enabled=false).
       Options: --dry-run, --json.
 
+  didio routing scan/scores/recommend/history/update
+      Smart Routing (F85). AI task routing by agent performance. Collects
+      pipeline stage metrics (success rate, speed, rework rate) and computes
+      a 0-100 score per agent role. Four scanners: Scores (rank agents,
+      flag underperformers), Patterns (detect repeated routing, recurring
+      failures), Efficiency (compare routed vs unrouted pipeline times),
+      Fairness (check work distribution balance). Recommend picks the best
+      agent for a task type. Update recomputes scores from pipeline data.
+      History shows routing decision log. Configure in didio.config.json
+      under "routing". Routing is OFF by default (routing.enabled=false).
+      Options: --dry-run, --json.
+
   didio plugin create <name>
   didio plugin install <path>
   didio plugin remove <name>
@@ -1053,6 +1104,17 @@ Usage:
       installed comparison, quality signals, adoption metrics).
       Configure in didio.config.json under "marketplace".
       Alias: didio mkt
+
+  didio tui
+  didio tui scan
+  didio tui check
+      Interactive TUI Dashboard (F84). Python curses terminal dashboard
+      for monitoring pipelines, War Room cards, and squad health in real
+      time. Default subcommand launches the full-screen curses app.
+      Scan checks TUI environment readiness. Check verifies python3
+      and curses module availability.
+      Options: --refresh <secs>, --theme dark|light
+      Configure in didio.config.json under "tui".
 
   didio pool scan [OPTIONS]
   didio pool status

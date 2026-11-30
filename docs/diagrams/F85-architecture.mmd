@@ -1,0 +1,26 @@
+graph TD
+    subgraph "F85 Smart Routing"
+        SC[Score Engine]
+        REC[Recommender]
+        HIST[History Tracker]
+    end
+    subgraph "Data Sources"
+        PS[pipeline-*.state.json]
+        RS[routing-scores.json]
+        RH[routing-history.json]
+    end
+    subgraph "Scanners"
+        S1[Scores Scanner]
+        S2[Patterns Scanner]
+        S3[Efficiency Scanner]
+        S4[Fairness Scanner]
+    end
+    PS --> SC
+    SC --> RS
+    RS --> REC
+    REC --> HIST
+    HIST --> RH
+    RS --> S1
+    RH --> S2
+    PS --> S3
+    RS --> S4
