@@ -1,0 +1,29 @@
+journey
+    title Remote Agent Pool -- VM Fleet Management Journey
+    section Pipeline Queued
+      Feature enters pipeline queue: 5: Operator
+      Scheduler picks up feature: 4: Scheduler
+    section VM Allocation
+      pool_allocate_balanced called: 5: AgentPool
+      Scan running agents per VM: 4: AgentPool
+      Pick VM with lowest load ratio: 5: AgentPool
+      Agent deployed to selected VM: 5: VM Fleet
+    section Health Monitoring
+      _pool_scan_health checks state: 4: AgentPool
+      Loopback VMs always healthy: 5: AgentPool
+      Track consecutive failures: 3: AgentPool
+      Flag offline VMs past threshold: 2: AgentPool
+    section Imbalance Detection
+      _pool_scan_balance runs: 4: AgentPool
+      Compare utilization spread: 4: AgentPool
+      Detect >40% spread: 3: AgentPool
+      Recommend redistribution: 3: AgentPool
+    section Scaling Decisions
+      _pool_scan_scale evaluates: 4: AgentPool
+      Queue depth vs capacity: 4: AgentPool
+      Recommend scale-up if needed: 3: AgentPool
+      Recommend scale-down if idle: 3: AgentPool
+    section Reporting
+      Write JSON report: 5: AgentPool
+      Create War Room cards: 4: AgentPool
+      Operator reviews findings: 5: Operator

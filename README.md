@@ -632,6 +632,17 @@ table, velocity bar chart, health status grid, War Room summary, dark/light mode
 auto-refresh every 30 seconds, responsive layout. Configured via `multi_project`
 block in `didio.config.json`. 12 E2E tests.
 
+**F71 (Remote Agent Pools)** Fleet-level VM management extending F58's single-VM
+execution. Library (`lib/agent-pool.sh`) with 4 scanners: capacity tracking
+(total/used/available slots), health monitoring (healthy/degraded/offline per VM),
+balance detection (flags imbalanced agent distribution), and auto-scaling
+recommendations (scale-up when queue exceeds capacity, scale-down when idle).
+Least-loaded allocation (`pool_allocate_balanced`) replaces round-robin, picking
+the VM with the lowest running/max ratio. CLI (`didio pool`) with subcommands:
+`scan`, `status`, `capacity`, `allocate`. War Room integration creates
+`[AgentPool]` cards for actionable findings. Configure fleet behavior in
+`didio.config.json` under `vm.fleet`. 12 E2E tests.
+
 **F70 (CI/CD Pipeline Integration)** GitHub Actions and Jenkins integration for
 the didio pipeline. CLI (`didio cicd`) with subcommands: `status` (config
 summary), `generate` (create GitHub Actions workflow YAML files from templates),
@@ -719,6 +730,22 @@ audit trail. CLI (`didio heal`) with subcommands: `scan` (detect only), `heal`
 Orchestrator as a post-scan step with correlation: stuck pipelines + critical
 agent health = system degradation. Configurable via `auto_healing` block in
 `didio.config.json`. 14 E2E tests.
+
+**F74 (Video Demo Recorder)** Scriptable demo recorder for async stakeholder
+sharing. Recorder library (`lib/demo-recorder.sh`) following the
+echo-communications pattern with core functions: session init, step recording
+with stdout/stderr/timing capture, narration attachment, screenshot markers,
+session finalization with computed totals, markdown generation, and self-contained
+HTML generation. HTML replay features animated terminal typing, play/pause/speed
+controls, step navigation sidebar, dark terminal theme (green on black), and
+zero external dependencies. Pre-built demo scripts: `full-walkthrough.sh`
+(12-step comprehensive demo covering all major features) and `quick-demo.sh`
+(5-step highlights for time-constrained presentations). CLI integrated into
+existing `didio demo` subcommand: `didio demo record <script>`,
+`didio demo replay <session>`, `didio demo list`. Scanner functions
+(`_demo_scan_sessions`, `_demo_scan_coverage`) for squad integration.
+Session data stored as JSON in `logs/demo-sessions/`. Configurable via
+`demo` block in `didio.config.json`. 12 E2E tests.
 
 ---
 

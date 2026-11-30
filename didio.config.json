@@ -420,7 +420,17 @@
         "capabilities": ["loopback"],
         "max_agents": 4
       }
-    ]
+    ],
+    "fleet": {
+      "enabled": false,
+      "load_balance_strategy": "least-loaded",
+      "health_check_interval_minutes": 5,
+      "imbalance_threshold_pct": 40,
+      "scale_up_queue_multiplier": 2,
+      "scale_down_utilization_pct": 20,
+      "offline_threshold_minutes": 15,
+      "max_consecutive_failures": 3
+    }
   },
   "cicd": {
     "enabled": false,
@@ -448,6 +458,13 @@
       "include_dob_scores": true,
       "include_test_summary": true
     }
+  },
+  "demo": {
+    "sessions_dir": "logs/demo-sessions",
+    "default_speed": 2,
+    "max_sessions": 20,
+    "terminal_theme": "dark",
+    "typing_speed_ms": 50
   },
   "auto_healing": {
     "enabled": true,

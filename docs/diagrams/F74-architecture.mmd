@@ -1,0 +1,74 @@
+graph TD
+    subgraph "Demo Scripts"
+        FS[full-walkthrough.sh]
+        QS[quick-demo.sh]
+        CS[Custom scripts]
+    end
+
+    subgraph "Recorder Library<br/>lib/demo-recorder.sh"
+        INIT[demo_init_session]
+        STEP[demo_record_step]
+        NAR[demo_record_narration]
+        SHOT[demo_record_screenshot]
+        FIN[demo_finish_session]
+    end
+
+    subgraph "Session Data<br/>logs/demo-sessions/"
+        META[metadata.json]
+        S01[step-01.json]
+        S02[step-02.json]
+        SNN[step-NN.json]
+    end
+
+    subgraph "Generators"
+        GMD[demo_generate_markdown]
+        GHTML[demo_generate_html]
+    end
+
+    subgraph "Output"
+        MD[walkthrough.md]
+        HTML[walkthrough.html<br/>Self-contained replay]
+    end
+
+    subgraph "Scanners"
+        SS[_demo_scan_sessions]
+        SC[_demo_scan_coverage]
+    end
+
+    subgraph "CLI Entry"
+        REC["didio demo record"]
+        REP["didio demo replay"]
+        LST["didio demo list"]
+    end
+
+    FS --> INIT
+    QS --> INIT
+    CS --> INIT
+    INIT --> META
+    INIT --> STEP
+    STEP --> S01
+    STEP --> S02
+    STEP --> SNN
+    NAR --> S01
+    SHOT --> S01
+    FIN --> META
+
+    GMD --> MD
+    GHTML --> HTML
+    S01 --> GMD
+    S02 --> GMD
+    SNN --> GMD
+    S01 --> GHTML
+    S02 --> GHTML
+    SNN --> GHTML
+    META --> GMD
+    META --> GHTML
+
+    META --> SS
+    S01 --> SC
+    S02 --> SC
+
+    REC --> FS
+    REC --> QS
+    REP --> GHTML
+    LST --> SS

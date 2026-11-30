@@ -1,0 +1,42 @@
+graph TB
+    subgraph Config["Configuration"]
+        DC["didio.config.json<br/>vm.pool[] + vm.fleet{}"]
+    end
+
+    subgraph Scanners["Pool Scanners"]
+        SC["_pool_scan_capacity<br/>Total/Used/Available"]
+        SH["_pool_scan_health<br/>Healthy/Degraded/Offline"]
+        SB["_pool_scan_balance<br/>Distribution Analysis"]
+        SS["_pool_scan_scale<br/>Scale Up/Down Hints"]
+    end
+
+    subgraph State["State Files"]
+        PS["pipeline-*.state.json<br/>status + vm_name"]
+        PH["pool-health.json<br/>Per-VM health data"]
+    end
+
+    subgraph Output["Outputs"]
+        LB["pool_allocate_balanced<br/>Least-Loaded Allocator"]
+        RP["pool-report-*.json<br/>Scan Reports"]
+        WR["War Room Cards<br/>[AgentPool] findings"]
+        HR["Human Reports<br/>status / capacity"]
+    end
+
+    subgraph Fleet["VM Fleet"]
+        VM1["VM-1<br/>agents: 2/4"]
+        VM2["VM-2<br/>agents: 1/8"]
+        VM3["VM-3<br/>agents: 0/4"]
+    end
+
+    DC --> SC & SH & SB & SS
+    PS --> SC & SB & SS
+    PH --> SH
+
+    SC & SH & SB & SS --> RP
+    SC & SH & SB & SS --> WR
+    SC & SH --> HR
+
+    DC & PS --> LB
+    LB --> Fleet
+
+    SH --> PH

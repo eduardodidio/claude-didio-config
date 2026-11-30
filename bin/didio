@@ -193,7 +193,30 @@ else:
     exec "$DIDIO_HOME/bin/didio-approve.sh" "$@"
     ;;
   demo)
-    exec "$DIDIO_HOME/bin/didio-demo.sh" "$@"
+    DM_SUB="${1:-help}"; [[ $# -gt 0 ]] && shift
+    case "$DM_SUB" in
+      setup|start|teardown|reset|status)
+        exec "$DIDIO_HOME/bin/didio-demo.sh" "$DM_SUB" "$@" ;;
+      record)  exec "$DIDIO_HOME/bin/didio-demo-record.sh" "run" "$@" ;;
+      replay)  exec "$DIDIO_HOME/bin/didio-demo-record.sh" "replay" "$@" ;;
+      list)    exec "$DIDIO_HOME/bin/didio-demo-record.sh" "list" "$@" ;;
+      help|--help|-h)
+        echo "Usage: didio demo <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  setup      Set up demo environment (F72)"
+        echo "  start      Setup + launch board server"
+        echo "  teardown   Remove all demo data"
+        echo "  reset      Teardown + setup"
+        echo "  status     Show demo environment status"
+        echo "  record     Record a demo session from script (F74)"
+        echo "  replay     Generate HTML replay from session (F74)"
+        echo "  list       List recorded demo sessions (F74)"
+        ;;
+      *)
+        echo "didio demo: unknown subcommand '$DM_SUB'. Try 'didio demo help'." >&2
+        exit 1 ;;
+    esac
     ;;
   board)
     python3 "$DIDIO_HOME/bin/didio-board-server.py" "$@"
@@ -241,6 +264,25 @@ else:
   vm)
     exec "$DIDIO_HOME/bin/didio-vm.sh" "$@"
     ;;
+  pool)
+    PL_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$PL_SUB" in
+      scan|status|capacity|allocate)  exec "$DIDIO_HOME/bin/didio-pool.sh" "$PL_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio pool <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  scan       Scan pool health and capacity (default)"
+        echo "  status     Show VM pool status"
+        echo "  capacity   Show capacity report"
+        echo "  allocate   Allocate a VM (least-loaded)"
+        echo ""
+        echo "Run 'didio pool scan --help' for details."
+        ;;
+      *)
+        echo "didio pool: unknown subcommand '$PL_SUB'. Try 'didio pool help'." >&2
+        exit 1 ;;
+    esac ;;
   cicd)
     exec "$DIDIO_HOME/bin/didio-cicd.sh" "$@"
     ;;
@@ -745,6 +787,16 @@ Usage:
       results as PR comments. Configure in didio.config.json under "cicd".
       Requires gh CLI for PR comments, curl for Jenkins triggers.
 
+  didio pool scan [OPTIONS]
+  didio pool status
+  didio pool capacity
+  didio pool allocate [capability]
+      Remote Agent Pool fleet management (F71). Scan runs all 4 pool
+      scanners (capacity, health, balance, scale). Status shows per-VM
+      utilization and health. Capacity shows a report with scaling
+      recommendations. Allocate picks the least-loaded VM.
+      Options: --dry-run, --json, --once (default).
+
   didio demo setup|start|teardown|reset|status
       Demo environment manager for presentations. Seeds realistic sample
       data (War Room cards, pipeline states, alerts, agent reports) with
@@ -754,6 +806,17 @@ Usage:
       teardown   Remove all DEMO-* data, restore config
       reset      Teardown + setup (quick restart)
       status     Show demo environment status
+
+  didio demo record <script>
+  didio demo replay <session>
+  didio demo list
+      Video demo recorder for async sharing (F74). Record scripted
+      walkthroughs that capture terminal output step by step, then
+      generate self-contained HTML replays with animated terminal display.
+      record     Run a demo script (e.g., full-walkthrough.sh, quick-demo.sh)
+      replay     Generate HTML from an existing recorded session
+      list       List all recorded demo sessions
+      Options: --output <dir>, --speed <1-5>
 
   didio version
       Print framework version.
