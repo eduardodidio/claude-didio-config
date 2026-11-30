@@ -938,6 +938,39 @@ Reports: `pred-report-*.json`. War Room cards with `[PredScheduler]` prefix
 and deduplication. Configure in `didio.config.json` under
 `predictive_scheduler`. Predictive scheduling is OFF by default. 12 E2E tests.
 
+### Phase 7 — Polish & Intelligence (F88-F93)
+
+**F88 (Presentation Package v3)** Updated presentation covering all 62 features
+across Phases 0-6. Includes 34-slide deck (`docs/presentation/slides-v3.md`),
+executive summary, 15-step demo script, full feature matrix (64 entries),
+squad roster (11 agents + cross-cutting systems), and ROI calculator.
+Master architecture diagram showing all layers. 12 E2E tests.
+
+**F89 (Full Regression Test Suite)** Master test runner that discovers and executes
+all `tests/F*-*.sh` files in batch. Library (`lib/test-runner.sh`): discover,
+run_one, run_all, generate_report (JSON + TAP), compare_history (detect regressions).
+Scanners: coverage, history trends, flaky test detection, duration analysis.
+CLI: `didio test all|report|history|coverage`. Config: `test_runner` block. 12 E2E tests.
+
+**F90 (Agent Telemetry)** OpenTelemetry-style tracing across pipeline stages.
+Every agent action produces a span with timing, parent-child relationships.
+Library (`lib/telemetry.sh`): start/end span, events, trace retrieval,
+waterfall view. Scanners: trace stats, P50/P90/P99 latency, errors, critical path.
+CLI: `didio telemetry scan|trace|waterfall|stats`. Config: `telemetry` block. 12 E2E tests.
+
+**F91 (Natural Language Board)** Create War Room cards and interact with the board
+via natural language. 20 regex patterns across 7 action types (create, promote,
+defer, archive, query, status, prioritize). Fuzzy keyword fallback. Library
+(`lib/nl-board.sh`): parse_intent, execute_intent, suggest_completion.
+CLI: `didio say <text>`, `didio nl scan|patterns|history`. Config: `nl_board` block.
+12 E2E tests.
+
+**F93 (Microsoft Teams MCP)** MCP connector for Microsoft Teams following the Slack
+pattern (F62). Send messages and Adaptive Cards to channels, poll for @blackhawk
+mentions. Mock server for testing. 3 Adaptive Card templates (alert, status, summary).
+Scanners: config validation, connectivity, message stats, errors.
+CLI: `didio teams send|scan|status|test`. Config: `integrations.teams` block. 12 E2E tests.
+
 ---
 
 ## Rate-limit recovery

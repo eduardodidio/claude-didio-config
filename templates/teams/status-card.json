@@ -1,0 +1,80 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Pipeline Status: {{title}}",
+      "size": "Large",
+      "weight": "Bolder",
+      "wrap": true
+    },
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "1",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Feature",
+              "weight": "Bolder"
+            },
+            {
+              "type": "TextBlock",
+              "text": "{{feature_id}}"
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "1",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Stage",
+              "weight": "Bolder"
+            },
+            {
+              "type": "TextBlock",
+              "text": "{{stage}}"
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "1",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Status",
+              "weight": "Bolder"
+            },
+            {
+              "type": "TextBlock",
+              "text": "{{status}}",
+              "color": "{{status_color}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        { "title": "Started:", "value": "{{started_at}}" },
+        { "title": "Duration:", "value": "{{duration}}" },
+        { "title": "Agent:", "value": "{{agent}}" }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "{{body}}",
+      "wrap": true,
+      "spacing": "Medium",
+      "isSubtle": true
+    }
+  ]
+}

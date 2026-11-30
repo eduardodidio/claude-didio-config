@@ -1,0 +1,40 @@
+graph LR
+    subgraph "Alert Flow"
+        A1([Pipeline Event]) --> A2{Alert Engine<br/>detects event}
+        A2 -->|notify_on match| A3[Format Adaptive Card<br/>from template]
+        A3 --> A4[teams_send_card<br/>via webhook]
+        A4 --> A5[Message appears<br/>in Teams channel]
+        A5 --> A6{User clicks<br/>Approve/Dismiss}
+        A6 -->|Approve| A7[Action.Submit<br/>back to Bot]
+        A6 -->|Dismiss| A8[Alert dismissed]
+    end
+
+    subgraph "Command Flow"
+        B1([User types<br/>@blackhawk scan]) --> B2[teams_poll_mentions]
+        B2 --> B3[teams_parse_command<br/>extracts 'scan']
+        B3 --> B4{Route command}
+        B4 -->|scan| B5[didio squad scan]
+        B4 -->|status| B6[didio status]
+        B4 -->|approve FXX| B7[didio approve FXX]
+        B5 --> B8[Send result<br/>back to Teams]
+        B6 --> B8
+        B7 --> B8
+    end
+
+    subgraph "CLI Flow"
+        C1([Operator runs<br/>didio teams send]) --> C2[Resolve config]
+        C2 --> C3{Enabled?}
+        C3 -->|yes| C4[teams_send_message]
+        C3 -->|no| C5[Show disabled msg]
+        C4 --> C6[Webhook POST]
+        C6 --> C7[Message in channel]
+
+        D1([Operator runs<br/>didio teams scan]) --> D2[Run 4 scanners]
+        D2 --> D3[config / connectivity<br/>messages / errors]
+        D3 --> D4[JSON report]
+    end
+
+    style A4 fill:#2196F3,color:#fff
+    style A5 fill:#6264A7,color:#fff
+    style B8 fill:#6264A7,color:#fff
+    style C7 fill:#6264A7,color:#fff

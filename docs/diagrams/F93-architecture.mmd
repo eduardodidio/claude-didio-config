@@ -1,0 +1,67 @@
+graph TB
+    subgraph "Black Hawk Alpha"
+        BHA[Black Hawk Alpha]
+        AE[Alert Engine]
+        PS[Proactive Scheduler]
+    end
+
+    subgraph "Teams Connector (lib/teams-connector.sh)"
+        TC_CONFIG[Config Reader<br/>_tc_config]
+        TC_SEND[teams_send_message]
+        TC_CARD[teams_send_card]
+        TC_POLL[teams_poll_mentions]
+        TC_PARSE[teams_parse_command]
+        TC_SCAN[Scanner Functions<br/>config / connectivity / messages / errors]
+    end
+
+    subgraph "CLI Layer (bin/didio-teams.sh)"
+        CLI_STATUS[didio teams status]
+        CLI_SEND[didio teams send]
+        CLI_TEST[didio teams test]
+        CLI_SCAN[didio teams scan]
+    end
+
+    subgraph "Templates (templates/teams/)"
+        TPL_ALERT[alert-card.json]
+        TPL_STATUS[status-card.json]
+        TPL_SUMMARY[summary-card.json]
+    end
+
+    subgraph "Microsoft Teams"
+        WEBHOOK[Incoming Webhook]
+        BOT_FW[Bot Framework API]
+        CHANNEL[Teams Channel]
+    end
+
+    subgraph "Config"
+        CFG[didio.config.json<br/>integrations.teams]
+    end
+
+    BHA --> AE
+    BHA --> PS
+    AE -->|alert| TC_SEND
+    AE -->|rich alert| TC_CARD
+    PS -->|status update| TC_CARD
+
+    TC_CONFIG --> CFG
+    TC_SEND --> WEBHOOK
+    TC_CARD --> WEBHOOK
+    TC_POLL --> BOT_FW
+    TC_PARSE -->|extract cmd| TC_POLL
+    WEBHOOK --> CHANNEL
+    BOT_FW --> CHANNEL
+
+    CLI_STATUS --> TC_CONFIG
+    CLI_SEND --> TC_SEND
+    CLI_TEST --> TC_SEND
+    CLI_SCAN --> TC_SCAN
+
+    TC_CARD -.->|uses| TPL_ALERT
+    TC_CARD -.->|uses| TPL_STATUS
+    TC_CARD -.->|uses| TPL_SUMMARY
+
+    style TC_SEND fill:#2196F3,color:#fff
+    style TC_CARD fill:#2196F3,color:#fff
+    style WEBHOOK fill:#6264A7,color:#fff
+    style BOT_FW fill:#6264A7,color:#fff
+    style CHANNEL fill:#6264A7,color:#fff

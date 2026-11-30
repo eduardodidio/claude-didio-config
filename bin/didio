@@ -752,6 +752,25 @@ else:
         echo "didio nl: unknown subcommand '$NL_SUB'. Try 'didio nl help'." >&2
         exit 1 ;;
     esac ;;
+  teams)
+    TMS_SUB="${1:-scan}"; [[ $# -gt 0 ]] && shift
+    case "$TMS_SUB" in
+      send|scan|status|test)  exec "$DIDIO_HOME/bin/didio-teams.sh" "$TMS_SUB" "$@" ;;
+      help|--help|-h|"")
+        echo "Usage: didio teams <subcommand> [args...]"
+        echo ""
+        echo "Subcommands:"
+        echo "  send <channel> <message>  Send message to Teams channel"
+        echo "  scan       Run Teams connector scanners"
+        echo "  status     Show Teams integration status"
+        echo "  test       Send test message to alerts channel"
+        echo ""
+        echo "Run 'didio teams send --help' for details."
+        ;;
+      *)
+        echo "didio teams: unknown subcommand '$TMS_SUB'. Try 'didio teams help'." >&2
+        exit 1 ;;
+    esac ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"

@@ -627,6 +627,16 @@
       "mention_prefix": "@blackhawk",
       "notify_on": ["failed_pipeline", "escalation", "low_confidence"],
       "poll_interval_seconds": 30
+    },
+    "teams": {
+      "enabled": false,
+      "webhook_url": "",
+      "bot_token": "",
+      "channel_alerts": "General",
+      "channel_commands": "BlackHawk",
+      "mention_prefix": "@blackhawk",
+      "notify_on": ["failed_pipeline", "escalation", "low_confidence"],
+      "poll_interval_seconds": 30
     }
   },
   "routing": {
