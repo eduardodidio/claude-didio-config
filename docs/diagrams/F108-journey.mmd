@@ -1,0 +1,28 @@
+graph LR
+    A[Operator opens<br/>Command Center URL] --> B{Authenticated?}
+    B -->|No| C[Redirect to /login]
+    C --> D[Sign in with Google]
+    D --> E{Email whitelisted?}
+    E -->|No| F[Access Denied]
+    E -->|Yes| G[Dashboard Home]
+    B -->|Yes| G
+
+    G --> H[View Projects List]
+    H --> I[Select Project]
+    I --> J[Project Overview]
+    J --> K[Health Score]
+    J --> L[Pipeline Status]
+    J --> M[War Room Cards]
+    J --> N[Squad Agents]
+
+    G --> O[Command Palette]
+    O --> P[Send Action]
+    P --> Q[Action Queued]
+    Q --> R[Agent Papa Polls]
+    R --> S[Action Executed Locally]
+    S --> T[Voice: Result Narrated]
+
+    subgraph "Background Sync"
+        U[Agent Papa] -->|Every N min| V[POST Snapshot]
+        V --> W[Command Center Updates]
+    end

@@ -1,0 +1,31 @@
+graph TB
+    subgraph "Local Machine"
+        CDC[claude-didio-config<br/>Pipeline Orchestrator]
+        PAPA[Agent Papa<br/>Sync Agent]
+        BOARD[didio-board-server<br/>:8844 local]
+    end
+
+    subgraph "Render Cloud"
+        CC[didio-command-center<br/>Next.js 14]
+        AUTH[Google OAuth<br/>Single User]
+        DATA[Persistent Disk<br/>/data JSON files]
+        API[REST API<br/>sync, projects, state]
+    end
+
+    subgraph "Mobile Device"
+        PWA[PWA Command Center<br/>Mobile-first UI]
+        VOICE[Web Speech API<br/>TTS Feedback]
+        CMD[Command Palette<br/>Actions Queue]
+    end
+
+    CDC -->|filesystem| BOARD
+    CDC -->|snapshot| PAPA
+    PAPA -->|POST /api/sync| API
+    API --> DATA
+    CC --> AUTH
+    CC --> API
+    PWA -->|HTTPS| CC
+    PWA --> VOICE
+    PWA --> CMD
+    CMD -->|POST /api/actions| API
+    PAPA -->|GET /api/actions| API

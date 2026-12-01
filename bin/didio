@@ -82,6 +82,8 @@ case "$SUBCMD" in
   dob-regression)    exec "$DIDIO_HOME/bin/didio-dob-regression.sh" "$@" ;;
   dob-multi)         exec "$DIDIO_HOME/bin/didio-dob-multi.sh" "$@" ;;
   dob-chart)         exec "$DIDIO_HOME/bin/didio-dob-chart.sh" "$@" ;;
+  papa)              exec bash "$DIDIO_HOME/lib/agent-papa.sh" "$@" ;;
+  sync-command-center) exec bash "$DIDIO_HOME/lib/agent-papa.sh" sync "$@" ;;
   blackhawk)
     BH_SUB="${1:-}"
     shift || true
