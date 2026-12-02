@@ -242,4 +242,7 @@ fi
 echo ""
 echo "1..$TESTS"
 echo "TAP: $((TESTS - FAILURES))/$TESTS passed"
+if [[ $FAILURES -eq 0 ]]; then
+  echo "# PASS: all F112 recovery tests passed"
+fi
 exit $FAILURES

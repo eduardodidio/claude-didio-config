@@ -1147,9 +1147,26 @@ New CLI: `didio token-report`, `didio autonomy-check`, `didio learnings scan`,
   `didio pre-review` runs automated guardrail + diagram + anti-pattern gate
   before TechLead review.
 
-New CLI: `didio install-hooks`, `didio guardrail-scan`, `didio pre-review`.
+New CLI: `didio install-hooks`, `didio guardrail-scan`, `didio pre-review`, `didio whitelabel`, `didio command-center`.
 DOB score: 97.0 → 100.0/120 (83.3%). 37 TAP tests. Full benchmark report at
 `docs/dob-benchmark-report.md`.
+
+**F114 (White-Label Configuration)** Two-theme system selectable at install:
+`military` (default — Black Hawk, NATO agents, War Room) and `corporate`
+(Didio Orchestrator, business roles, Inbox, Sprint Board). Themes stored in
+`lib/whitelabel-themes.json`, resolved via `lib/whitelabel.sh` library.
+`didio whitelabel show|themes|set <theme>`.
+
+**F115 (System Tray Mini-Panel)** Desktop bot refined from 400x600 chat window
+to compact system tray popup (280x400). Click tray icon to open, click outside
+to close. Shows status (green/red), pending approvals with inline approve,
+active alerts, and dashboard links that open the browser. Whitelabel-aware
+labels via `useWhitelabel` hook.
+
+**F116 (Remote Personal Use Guard)** Command Center remote access requires
+double opt-in: `command_center.enabled` and `personal_use_acknowledged` must
+both be `true`. Guard blocks Agent Papa sync if not acknowledged. Yellow
+"Personal" badge in mini-panel when active. `didio command-center acknowledge|status`.
 
 **DOB Benchmark Summary (v1 → v3):**
 
