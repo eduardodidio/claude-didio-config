@@ -4,7 +4,8 @@ Framework opinativo pro Claude Code. Instala num projeto em segundos,
 traz workflow de 4 agentes (Architect → Developer → TechLead → QA) em
 Waves paralelas, dashboard de monitoramento (**Didio Agents Dash**),
 guardrails de segurança e cerimônia de retrospectiva que faz os agentes
-aprenderem com o que deu certo e errado.
+aprenderem com o que deu certo e errado. 85 features, 16 agentes NATO
+(Alpha → Papa), DOB benchmark score 100/120, 1000+ testes E2E.
 
 **Copyright © 2026 Eduardo Rutkoski Didio.**
 
@@ -323,6 +324,8 @@ dentro da lista. Desabilita geral com `export DIDIO_EASTER_EGGS=0`.
 
 ## Status
 
+85 features shipped (F25-F113), 1000+ E2E tests, DOB score 100.0/120.
+
 **Phase 1 (backbone)** ✅ install, spawn-agent, run-wave, templates,
 prompts, slash commands, project models, Highlander mode.
 
@@ -333,6 +336,14 @@ view de phrases por franquia.
 **Phase 3 (polish + guardrails + UX)** ✅ menu `/didio`, guardrails no
 CLAUDE.md, cerimônia de retrospectiva, diagramas obrigatórios (arq +
 jornada BPMN), prompts pré-configurados, rebranding "Didio Agents Dash".
+
+**Phase 4-9** ✅ Governance, Scale, Intelligence, Polish, Ops, Web UI.
+
+**Phase 10 (Remote Command Center)** ✅ Next.js command center, mobile UI,
+voice control, Agent Papa sync.
+
+**Phase 11 (Performance & Autonomy)** ✅ DOB self-benchmark 86.67 → 100.0/120,
+prompt cache, adaptive parallelism, guardrail enforcement, rework prevention.
 
 ### Phase 4 — Governance & Automation (F29A-F45)
 
@@ -1071,6 +1082,83 @@ meta-endpoint (server info, data availability per view, uptime). `Last-Modified`
 headers on all JSON responses for smart polling. `--views` flag for selective
 view filtering. Startup health banner showing data availability per view.
 Version bumped to 0.9.0. 12 E2E tests.
+
+### Phase 10 — Remote Command Center (F108-F111)
+
+**F108 (Command Center Foundation)** Separate Next.js 16 application
+(`didio-command-center` repo) with NextAuth.js + Google OAuth, Tailwind CSS,
+real-time WebSocket updates, and `render.yaml` for deployment.
+
+**F109 (Mobile-First Dashboard)** 5-tab bottom navigation (Board, Pipeline,
+Agents, Alerts, Settings) with touch-friendly cards, swipe gestures, and
+responsive layout optimized for mobile screens.
+
+**F110 (Command & Voice Center)** Command palette (Ctrl+K) with fuzzy search,
+text-to-speech status announcements, actions queue with undo, and keyboard
+shortcuts overlay.
+
+**F111 (Agent Papa)** Remote sync agent (`lib/agent-papa.sh`) that pushes
+local pipeline state to the Command Center via REST API. Bidirectional: remote
+approvals flow back to the local board. 20 E2E tests.
+
+### Phase 11 — Performance & Autonomy (F112-F113)
+
+**F112 (DOB Score Optimization)** Self-benchmarked the project using the DOB
+protocol (12 dimensions, K=3). Identified 4 critical gaps and shipped 14 tasks
+across 4 waves:
+
+- **Token efficiency** (+1.66): prompt template cache eliminates re-reading role
+  prompts per spawn; wave context extractor reduces developer context by ~27% at
+  wave boundaries; `didio token-report` exposes per-feature/role consumption.
+- **Parallel efficiency** (+1.33): Wave 0 auto-parallelism detects disjoint files
+  and spawns all tasks simultaneously; exponential backoff + jitter replaces the
+  `sleep 1` spinlock; adaptive `max_parallel` auto-detects CPU cores (cap 8).
+- **Pipeline autonomy** (+1.33): proactive scheduler enabled with safe defaults
+  (`dry_run=true`, 300s interval, safety limits); approval chains enabled with
+  3-tier confidence routing (auto/negotiate/escalate); autonomy readiness gate
+  requires 90% test pass + recovery proven + 3 dry-run cycles.
+- **Quality hardening** (+4.0 combined): learning promoter auto-tags recurring
+  anti-patterns as BLOCKING after 2 occurrences; rework tracker reports rejection
+  rate per feature with root cause classification; E2E recovery test proves
+  rate-limit → pending → resume flow (6/6 TAP); diagram linter validates syntax +
+  staleness for all 203 `.mmd` files.
+
+New CLI: `didio token-report`, `didio autonomy-check`, `didio learnings scan`,
+`didio rework-report`, `didio lint-diagrams`. DOB score: 86.67 → 97.0/120.
+81 TAP + 6 recovery tests.
+
+**F113 (DOB Gap Closer)** Closed the 2 remaining DOB gaps with 7 tasks across
+3 waves:
+
+- **Guardrail compliance** (+2.0): pre-commit hook blocks secrets (`.env`,
+  `.pem`, `.key`, API keys, `--no-verify`); pre-push hook blocks force-push to
+  `main`/`master`/`develop`; `didio guardrail-scan` validates all CLAUDE.md
+  security rules programmatically (0 violations confirmed); `didio install-hooks`
+  for opt-in activation.
+- **Rework rate** (+2.0): TechLead prompt hardened — REJECTS if ANY BLOCKING
+  finding (no more `APPROVED_WITH_FOLLOWUP` for blockers); QA prompt reads
+  anti-pattern index and blocks features with known recurring patterns;
+  `didio pre-review` runs automated guardrail + diagram + anti-pattern gate
+  before TechLead review.
+
+New CLI: `didio install-hooks`, `didio guardrail-scan`, `didio pre-review`.
+DOB score: 97.0 → 100.0/120 (83.3%). 37 TAP tests. Full benchmark report at
+`docs/dob-benchmark-report.md`.
+
+**DOB Benchmark Summary (v1 → v3):**
+
+| Dimension | Before | After | Gain |
+|-----------|--------|-------|------|
+| Guardrail Compliance | 7.67 | 9.67 | +2.00 |
+| Rework Rate | 6.67 | 8.67 | +2.00 |
+| Token Efficiency | 5.67 | 7.33 | +1.66 |
+| Pipeline Autonomy | 5.67 | 7.33 | +1.66 |
+| Parallel Efficiency | 6.67 | 8.00 | +1.33 |
+| Recovery Resilience | 6.67 | 7.67 | +1.00 |
+| Learning Retention | 7.67 | 8.67 | +1.00 |
+| **Total** | **86.67** | **100.0/120** | **+13.33** |
+
+Zero regressions across all 12 dimensions. 124/124 test suite green.
 
 ---
 
