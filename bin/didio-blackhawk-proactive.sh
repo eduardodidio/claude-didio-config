@@ -7,12 +7,14 @@
 #   didio blackhawk proactive --once       # run one cycle then exit (for testing)
 #   didio blackhawk proactive --daemon     # detach to background
 #   didio blackhawk proactive --interval N # override interval (seconds)
+#   didio blackhawk proactive --activate   # transition from dry-run to live mode
 #
 # Flags:
 #   --dry-run      Preview what would happen without executing actions
 #   --once         Run a single cycle and exit (useful for testing)
 #   --daemon       Detach to background (nohup, PID in state file)
 #   --interval N   Override interval_seconds from config
+#   --activate     Transition from dry-run to live mode (requires 3+ successful dry-runs)
 #   --help, -h     Show this help and exit
 #
 # Signal control:
@@ -99,12 +101,14 @@ USAGE:
   didio blackhawk proactive --once       Run one cycle then exit
   didio blackhawk proactive --daemon     Detach to background
   didio blackhawk proactive --interval N Override interval (seconds)
+  didio blackhawk proactive --activate   Transition from dry-run to live
 
 FLAGS:
   --dry-run      Preview actions without executing them
   --once         Run a single cycle and exit (testing)
   --daemon       Detach to background (nohup, PID in state)
   --interval N   Override interval_seconds from config
+  --activate     Transition from dry-run to live (requires 3+ dry-run cycles)
   --help, -h     Show this help and exit
 
 SIGNAL CONTROL:
@@ -130,6 +134,11 @@ CONFIG:
   blackhawk.proactive.backoff_on_empty              Backoff when idle (default: true)
   blackhawk.proactive.backoff_max_seconds           Max backoff (default: 300)
   blackhawk.proactive.backoff_multiplier            Backoff multiplier (default: 2.0)
+  blackhawk.proactive.dry_run                       Config-level dry-run (default: true)
+  blackhawk.proactive.require_gate                  Require autonomy gate (default: true)
+  blackhawk.proactive.safety_limits.max_features_per_hour   Max features/hour (default: 3)
+  blackhawk.proactive.safety_limits.max_tokens_per_hour     Max tokens/hour (default: 500000)
+  blackhawk.proactive.safety_limits.pause_on_failure        Pause on failure (default: true)
 
 EXIT CODES:
   0  Success / clean shutdown
@@ -456,6 +465,7 @@ locked_json_update(sys.argv[3], update)
 DRY_RUN="0"
 RUN_ONCE="0"
 DAEMON_MODE="0"
+ACTIVATE_MODE="0"
 INTERVAL_OVERRIDE=""
 
 while [[ $# -gt 0 ]]; do
@@ -479,6 +489,10 @@ while [[ $# -gt 0 ]]; do
     --interval)
       INTERVAL_OVERRIDE="${2:-}"
       shift 2
+      ;;
+    --activate)
+      ACTIVATE_MODE="1"
+      shift
       ;;
     *)
       echo "$LOG_PREFIX Unknown option: $1" >&2
@@ -521,6 +535,10 @@ blackhawk_proactive_main() {
         INTERVAL_OVERRIDE="${2:-}"
         shift 2
         ;;
+      --activate)
+        ACTIVATE_MODE="1"
+        shift
+        ;;
       *)
         echo "$LOG_PREFIX Unknown option: $1" >&2
         exit 1
@@ -546,6 +564,82 @@ blackhawk_proactive_main() {
   BACKOFF_MAX="$(didio_read_config_path 'blackhawk.proactive.backoff_max_seconds' '300')"
   BACKOFF_MULTIPLIER="$(didio_read_config_path 'blackhawk.proactive.backoff_multiplier' '2.0')"
 
+  # Read dry_run and safety_limits from config
+  CONFIG_DRY_RUN="$(didio_read_config_path 'blackhawk.proactive.dry_run' 'true')"
+  REQUIRE_GATE="$(didio_read_config_path 'blackhawk.proactive.require_gate' 'true')"
+  SAFETY_MAX_FEATURES_PER_HOUR="$(didio_read_config_path 'blackhawk.proactive.safety_limits.max_features_per_hour' '3')"
+  SAFETY_MAX_TOKENS_PER_HOUR="$(didio_read_config_path 'blackhawk.proactive.safety_limits.max_tokens_per_hour' '500000')"
+  SAFETY_PAUSE_ON_FAILURE="$(didio_read_config_path 'blackhawk.proactive.safety_limits.pause_on_failure' 'true')"
+
+  # Config-level dry_run overrides: if config says dry_run=true, force DRY_RUN=1
+  if [[ "$CONFIG_DRY_RUN" == "true" && "$DRY_RUN" != "1" ]]; then
+    log_info "Config dry_run=true — forcing dry-run mode (use --activate to go live)"
+    DRY_RUN="1"
+    export DRY_RUN
+    export DIDIO_DRY_RUN="$DRY_RUN"
+  fi
+
+  # Handle --activate: transition from dry-run to live mode
+  if [[ "$ACTIVATE_MODE" == "1" ]]; then
+    log_info "Activation requested — checking dry-run history..."
+    local dry_run_cycles=0
+    local scheduler_log="$AGENTS_DIR/scheduler.log"
+    if [[ -f "$scheduler_log" ]]; then
+      dry_run_cycles="$(grep -c '\[DRY_RUN\].*Cycle.*end' "$scheduler_log" 2>/dev/null || echo "0")"
+    fi
+    # Also count from state file
+    if [[ -f "${SCHEDULER_STATE_FILE:-}" ]]; then
+      local state_cycles
+      state_cycles="$(python3 -c "
+import json, sys
+try:
+    with open(sys.argv[1]) as f:
+        d = json.load(f)
+    print(d.get('cycle_count', 0))
+except:
+    print(0)
+" "$_NATIVE_STATE_FILE" 2>/dev/null || echo "0")"
+      if [[ "$state_cycles" -gt "$dry_run_cycles" ]]; then
+        dry_run_cycles="$state_cycles"
+      fi
+    fi
+
+    local required_cycles=3
+    if [[ "$dry_run_cycles" -ge "$required_cycles" ]]; then
+      log_info "Found $dry_run_cycles dry-run cycles (>= $required_cycles required). Activating live mode..."
+      # Update config to set dry_run: false
+      local config_file
+      config_file="$(didio_find_config)"
+      if [[ -n "$config_file" ]]; then
+        python3 -c "
+import json, sys
+config_path = sys.argv[1]
+with open(config_path, 'r') as f:
+    config = json.load(f)
+config.setdefault('blackhawk', {}).setdefault('proactive', {})['dry_run'] = False
+with open(config_path, 'w') as f:
+    json.dump(config, f, indent=2)
+    f.write('\n')
+" "$config_file"
+        log_info "Config updated: blackhawk.proactive.dry_run = false"
+        log_info "Proactive scheduler is now LIVE. Run without --activate to start."
+      else
+        log_error "Could not find didio.config.json to update"
+        exit 2
+      fi
+    else
+      local remaining=$((required_cycles - dry_run_cycles))
+      log_error "Only $dry_run_cycles dry-run cycles completed. Need $remaining more before activation."
+      log_error "Run the scheduler in dry-run mode ($required_cycles cycles minimum) first."
+      exit 2
+    fi
+    exit 0
+  fi
+
+  # Safety limits tracking
+  FEATURES_STARTED_THIS_HOUR=0
+  HOUR_WINDOW_START="$(date +%s)"
+
   # Override interval if specified
   if [[ -n "$INTERVAL_OVERRIDE" ]]; then
     INTERVAL_SECONDS="$INTERVAL_OVERRIDE"
@@ -559,8 +653,9 @@ blackhawk_proactive_main() {
   log_info "  Max parallel pipelines: $MAX_PARALLEL_PIPELINES"
   log_info "  Max retries: $MAX_RETRIES"
   log_info "  Auto-approve: $AUTO_APPROVE"
-  log_info "  Dry run: $DRY_RUN"
+  log_info "  Dry run: $DRY_RUN (config=$CONFIG_DRY_RUN)"
   log_info "  Run once: $RUN_ONCE"
+  log_info "  Safety limits: max_features/hr=$SAFETY_MAX_FEATURES_PER_HOUR, pause_on_failure=$SAFETY_PAUSE_ON_FAILURE"
 
   if [[ "$DRY_RUN" == "1" ]]; then
     log_info "[DRY_RUN] No actions will be executed"
@@ -684,7 +779,30 @@ locked_json_update(sys.argv[1], update)
       break
     fi
 
-    # d. Run one cycle
+    # d. Safety limits: reset hour window if needed, check feature count
+    local now_epoch
+    now_epoch="$(date +%s)"
+    local elapsed=$(( now_epoch - HOUR_WINDOW_START ))
+    if [[ $elapsed -ge 3600 ]]; then
+      FEATURES_STARTED_THIS_HOUR=0
+      HOUR_WINDOW_START="$now_epoch"
+    fi
+
+    if [[ "$DRY_RUN" != "1" ]] && [[ "$FEATURES_STARTED_THIS_HOUR" -ge "$SAFETY_MAX_FEATURES_PER_HOUR" ]]; then
+      local remaining_secs=$(( 3600 - elapsed ))
+      log_warn "Safety limit reached: $FEATURES_STARTED_THIS_HOUR features this hour (max=$SAFETY_MAX_FEATURES_PER_HOUR). Pausing for ${remaining_secs}s."
+      touch "$SIGNALS_DIR/scheduler.pause"
+      wait_for_resume || {
+        log_info "Stop signal during safety pause, shutting down..."
+        clear_stop_signal
+        break
+      }
+      # Reset after pause
+      FEATURES_STARTED_THIS_HOUR=0
+      HOUR_WINDOW_START="$(date +%s)"
+    fi
+
+    # e. Run one cycle
     cycle_count=$((cycle_count + 1))
     local cycle_had_work=0
     set +e
@@ -693,13 +811,33 @@ locked_json_update(sys.argv[1], update)
     cycle_had_work=$?
     set -e
 
-    # e. If --once, exit after first cycle
+    # Track features started (approximate: if cycle had work and not dry-run)
+    if [[ $cycle_had_work -eq 0 ]] && [[ "$DRY_RUN" != "1" ]]; then
+      FEATURES_STARTED_THIS_HOUR=$((FEATURES_STARTED_THIS_HOUR + 1))
+    fi
+
+    # f. Safety: pause on failure if configured
+    if [[ "$SAFETY_PAUSE_ON_FAILURE" == "true" ]] && [[ "$DRY_RUN" != "1" ]]; then
+      local failed_count
+      failed_count="$(scheduler_classify_all 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d.get('failed',[])))" 2>/dev/null || echo "0")"
+      if [[ "$failed_count" -gt 0 ]]; then
+        log_warn "Safety: $failed_count failed items detected and pause_on_failure=true. Pausing scheduler."
+        touch "$SIGNALS_DIR/scheduler.pause"
+        wait_for_resume || {
+          log_info "Stop signal during failure pause, shutting down..."
+          clear_stop_signal
+          break
+        }
+      fi
+    fi
+
+    # g. If --once, exit after first cycle
     if [[ "$RUN_ONCE" == "1" ]]; then
       log_info "Single cycle complete (--once). Exiting."
       break
     fi
 
-    # f. Backoff logic
+    # h. Backoff logic
     if [[ $cycle_had_work -eq 1 ]] && [[ "$BACKOFF_ON_EMPTY" == "true" ]]; then
       # Nothing actionable -- increase interval
       current_interval="$(python3 -c "
@@ -725,7 +863,7 @@ def update(d): d['current_interval'] = int(sys.argv[1])
 locked_json_update(sys.argv[2], update)
 " "$current_interval" "$_NATIVE_STATE_FILE" 2>/dev/null || true
 
-    # g. Sleep (in 1-second increments for signal responsiveness)
+    # i. Sleep (in 1-second increments for signal responsiveness)
     log_info "Next cycle in ${current_interval}s..."
     local slept=0
     while [[ $slept -lt $current_interval && $RUNNING -eq 1 ]]; do

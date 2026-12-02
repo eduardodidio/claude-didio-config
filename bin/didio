@@ -68,6 +68,7 @@ case "$SUBCMD" in
   flag)              exec "$DIDIO_HOME/bin/didio-flag.sh" "$@" ;;
   warroom)           exec "$DIDIO_HOME/bin/didio-warroom.sh" "$@" ;;
   token-monitor)     exec "$DIDIO_HOME/bin/didio-token-monitor.sh" "$@" ;;
+  token-report)      exec bash "$DIDIO_HOME/lib/didio-token-tracker.sh" "$@" ;;
   pipeline-status)   exec "$DIDIO_HOME/bin/didio-pipeline-status.sh" "$@" ;;
   pipeline-pause)    exec "$DIDIO_HOME/bin/didio-pipeline-pause.sh" "$@" ;;
   pipeline-resume)   exec "$DIDIO_HOME/bin/didio-pipeline-resume.sh" "$@" ;;
@@ -76,6 +77,12 @@ case "$SUBCMD" in
   learnings-export)  exec "$DIDIO_HOME/bin/didio-learnings-export.sh" "$@" ;;
   learnings-import)  exec "$DIDIO_HOME/bin/didio-learnings-import.sh" "$@" ;;
   learnings-sync)    exec "$DIDIO_HOME/bin/didio-learnings-sync.sh" "$@" ;;
+  learnings)
+    case "${1:-}" in
+      scan) shift; exec bash "$DIDIO_HOME/lib/learning-promoter.sh" "$@" ;;
+      *) echo "Usage: didio learnings scan [--verbose]" >&2; exit 1 ;;
+    esac
+    ;;
   machine-scan)      exec "$DIDIO_HOME/bin/didio-machine-scan.sh" "$@" ;;
   dob-run)           exec "$DIDIO_HOME/bin/didio-dob-runner.sh" "$@" ;;
   dob-score)         exec "$DIDIO_HOME/bin/didio-dob-scorer.sh" "$@" ;;
@@ -84,6 +91,9 @@ case "$SUBCMD" in
   dob-chart)         exec "$DIDIO_HOME/bin/didio-dob-chart.sh" "$@" ;;
   papa)              exec bash "$DIDIO_HOME/lib/agent-papa.sh" "$@" ;;
   sync-command-center) exec bash "$DIDIO_HOME/lib/agent-papa.sh" sync "$@" ;;
+  autonomy-check)    exec bash "$DIDIO_HOME/lib/autonomy-gate.sh" "$@" ;;
+  rework-report)     exec bash "$DIDIO_HOME/lib/rework-tracker.sh" "$@" ;;
+  lint-diagrams)     exec bash "$DIDIO_HOME/lib/diagram-linter.sh" "$@" ;;
   blackhawk)
     BH_SUB="${1:-}"
     shift || true

@@ -1,0 +1,46 @@
+graph TD
+    subgraph "F112 DOB Score Optimization Pipeline"
+        DOB_V1["DOB Self-Assessment v1<br/>86.67/120 (72.2%)"]
+
+        subgraph "Wave 0: Token Efficiency"
+            T01["T01: Prompt Cache<br/>spawn-agent.sh"]
+            T02["T02: Wave Context Extractor<br/>wave-context-extractor.sh"]
+            T03["T03: Token Dashboard<br/>didio-token-tracker.sh"]
+        end
+
+        subgraph "Wave 1: Parallel Efficiency"
+            T04["T04: Wave 0 Auto-Parallel<br/>file overlap detection"]
+            T05["T05: Exponential Backoff<br/>replaces sleep 1 spinlock"]
+            T06["T06: Adaptive max_parallel<br/>CPU core detection"]
+        end
+
+        subgraph "Wave 2: Pipeline Autonomy"
+            T07["T07: Proactive Scheduler<br/>enabled + dry_run + safety"]
+            T08["T08: Approval Chains<br/>confidence routing"]
+            T09["T09: Autonomy Gate<br/>3-check readiness"]
+        end
+
+        subgraph "Wave 3: Quality Hardening"
+            T10["T10: Learning Promoter<br/>anti-pattern index"]
+            T11["T11: Rework Tracker<br/>rejection rate metrics"]
+            T12["T12: Recovery E2E Test<br/>6 TAP tests"]
+            T13["T13: Diagram Linter<br/>syntax + staleness"]
+        end
+
+        T14["T14: DOB Re-Assessment v2<br/>97.0/120 (80.8%)"]
+
+        DOB_V1 --> T01 & T02 & T03
+        T01 & T02 & T03 --> T04 & T05 & T06
+        T04 & T05 & T06 --> T07 & T08
+        T07 & T08 --> T09
+        T09 --> T10 & T11 & T12 & T13
+        T10 & T11 & T12 & T13 --> T14
+    end
+
+    subgraph "Key Data Flows"
+        PC["Prompt Cache<br/>.prompt-cache/role.md"] -.-> T01
+        WCE["Wave Context<br/>uncompleted ACs only"] -.-> T02
+        TR["Token Report<br/>tokens/role, tokens/LOC"] -.-> T03
+        ACR["Approval Router<br/>auto/negotiate/escalate"] -.-> T08
+        API["Anti-Pattern Index<br/>6 BLOCKING patterns"] -.-> T10
+    end

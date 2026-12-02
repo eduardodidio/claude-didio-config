@@ -1,0 +1,59 @@
+{
+  "name": "self-assessment-v1",
+  "description": "DOB self-assessment of claude-didio-config at v0.9.0 (81 features, F25-F107). Scores based on thorough codebase analysis of 186+ files, agent prompts, test suites, diagrams, learnings, and git history.",
+  "version": "1.0.0",
+  "feature": "full-project",
+  "source": "real-world",
+  "assessed_at": "2026-12-02",
+  "scope": "81 features (F25-F107), 878+ E2E tests, 205 diagrams, 141 test files",
+  "metrics": {
+    "task_decomposition": {
+      "values": [8, 8, 7],
+      "rationale": "Clear wave structures with disjoint files enforced. Architect prompt is 196 lines with strict rules (Wave 0 front-loaded, <15min tasks, dependency graphs). F36 shows 10 tasks across 3 waves with parallel-safe scanners. Gaps: wave manifest parsed via loose regex, no automated AC-to-test validator, sharding complexity."
+    },
+    "parallel_efficiency": {
+      "values": [7, 7, 6],
+      "rationale": "Real parallelism via didio-run-wave.sh with semaphore and worktree isolation. F46-F59 ran 4 architects in parallel. Gaps: Wave 0 often sequential when it shouldn't be, spinlock polling (sleep 1 loop) causes thundering herd under 50+ threads, no adaptive scaling based on system load, between-wave TechLead gate adds artificial bottleneck."
+    },
+    "context_isolation": {
+      "values": [9, 9, 8],
+      "rationale": "Excellent stateless spawning: each agent gets fresh bash process, unset CLAUDECODE prevents nesting, per-role model config. No cross-agent state sharing. Gaps: brief shard boundary not hardware-enforced (developer could read full brief), config mutable mid-run with no snapshot, wave summaries carry forward by design."
+    },
+    "token_efficiency": {
+      "values": [6, 6, 5],
+      "rationale": "WEAKEST DIMENSION. Model selection per-role (opus/sonnet/haiku) and second-brain integration help. But: every spawn loads full 100+ line role prompt (no dedup across 10 developers in same feature), brief+task carryover can exceed 10KB per call, no prompt template caching, test suite token cost untracked. Estimated 30-40% waste in repeated prompt transmission."
+    },
+    "test_coverage_delta": {
+      "values": [8, 8, 7],
+      "rationale": "878+ TAP tests across 141 test files. Every feature mandated to have tests. Synthetic fixtures avoid live API costs. F36 has 18 tests covering happy path, edge cases, error scenarios. Gaps: no coverage percentage tool (istanbul/nyc), structural vs behavioral test ratio unknown, no stress/load tests, regression suite added late (F89)."
+    },
+    "diagram_accuracy": {
+      "values": [8, 7, 7],
+      "rationale": "205 Mermaid diagrams (~2.5/feature). F36 architecture diagram exactly matches bravo-intelligence.sh code flow. INDEX.md tracks all diagrams with automated grep check. Gaps: no automated diagram-vs-code validation, older features may have stale diagrams, detail level varies significantly, no visual rendering comparison."
+    },
+    "guardrail_compliance": {
+      "values": [8, 8, 7],
+      "rationale": "Explicit guardrails in CLAUDE.md (Portuguese). No force-push violations in git log, no secrets committed. Rate-limit library implements proper retry classification. .claude/settings.json has permission whitelisting. Gaps: enforcement is convention-based not hook-enforced, approval chains shipped disabled, no pre-spawn secret scan."
+    },
+    "recovery_resilience": {
+      "values": [7, 7, 6],
+      "rationale": "Rate-limit library fully implemented with classification, reset-time parsing, pending-job persistence. Rollback engine (F98) uses git revert safely. Auto-healing (F67) implements stuck detection + recovery. Gaps: no end-to-end recovery test, no evidence of real production recovery runs in logs, conservative defaults may not match high-load scenarios."
+    },
+    "learning_retention": {
+      "values": [8, 8, 7],
+      "rationale": "618 lines of substantive learnings across 12 agent roles. Developer learnings (173 lines) show INDEX.md staleness caught across F03-F17 and hardened. TAP helper consolidation in F46-F59 eliminated 132 duplicate lines. Second-brain integration via {{USE_SECOND_BRAIN}}. Gaps: specialized agents (Bravo/Charlie/Delta) have 1-line learnings, no anti-pattern search index."
+    },
+    "pipeline_autonomy": {
+      "values": [6, 6, 5],
+      "rationale": "SECOND WEAKEST. F45 autonomy (confidence threshold 0.8) and F75 proactive scheduler are BUILT but DISABLED (enabled: false). Approval chains (F101) also disabled. auto_advance is true but only for card movement, not feature planning. No evidence of autonomous batch planning in logs. Pipeline still requires operator triggering for all substantive work."
+    },
+    "time_to_feature": {
+      "values": [9, 9, 8],
+      "rationale": "STRONGEST DIMENSION. 81 features in ~6 months. Session 2026-11-29: 16 features. Session 2026-11-30: 33 features. Git log confirms batch commits. Wave structure + worktree isolation enable true parallel development. Gaps: Phase 10 (separate repo) slower, no WIP limits documented, no batch closure criteria."
+    },
+    "rework_rate": {
+      "values": [7, 7, 6],
+      "rationale": "APPROVED_WITH_FOLLOWUP is common verdict (F06, F12, F13, F25, F26, F34). Some REJECTED verdicts exist (F09, F15 had 3 review cycles). QA fixes issues directly during pass. 81 features delivered suggests good first-pass rate overall. Gaps: no rejection rate metric tracked, INDEX.md staleness recurred 7 times before BLOCKING, specialized agent QA unclear."
+    }
+  }
+}

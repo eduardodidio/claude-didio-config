@@ -501,16 +501,23 @@
       "position": "bottom-right"
     },
     "proactive": {
-      "enabled": false,
-      "interval_seconds": 60,
-      "max_parallel_plans": 3,
-      "max_parallel_pipelines": 2,
+      "enabled": true,
+      "interval_seconds": 300,
+      "max_parallel_plans": 1,
+      "max_parallel_pipelines": 1,
       "max_retries": 2,
       "auto_approve_plans": false,
       "auto_approve_confidence_threshold": 0.9,
       "backoff_on_empty": true,
       "backoff_max_seconds": 300,
-      "backoff_multiplier": 2.0
+      "backoff_multiplier": 2.0,
+      "dry_run": true,
+      "require_gate": true,
+      "safety_limits": {
+        "max_features_per_hour": 3,
+        "max_tokens_per_hour": 500000,
+        "pause_on_failure": true
+      }
     }
   },
   "mesh": {
@@ -824,7 +831,7 @@
     "stale_days": 30
   },
   "approval_chains": {
-    "enabled": false,
+    "enabled": true,
     "default_timeout_minutes": 60,
     "escalation_on_timeout": true,
     "chains": {

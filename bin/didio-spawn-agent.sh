@@ -28,6 +28,7 @@ FLAGS:
                            Default: wait (interactive),
                            fail-fast (when DIDIO_CI=1 or CI=1).
   --max-retries=<N>        Max retry attempts on rate-limit. Default: 3.
+  --no-prompt-cache        Disable prompt template caching for this run.
   --help, -h               Show this help and exit.
 
 ENV VARS:
@@ -74,10 +75,12 @@ if [[ -z "${DIDIO_ON_RATE_LIMIT:-}" ]]; then
     DIDIO_ON_RATE_LIMIT='wait'
   fi
 fi
-# Also accept --on-rate-limit=<mode> anywhere in argv (overrides env)
+# Also accept --on-rate-limit=<mode> and --no-prompt-cache anywhere in argv
+DIDIO_NO_PROMPT_CACHE="${DIDIO_NO_PROMPT_CACHE:-0}"
 for _arg in "$@"; do
   case "$_arg" in
-    --on-rate-limit=*) DIDIO_ON_RATE_LIMIT="${_arg#--on-rate-limit=}" ; break ;;
+    --on-rate-limit=*) DIDIO_ON_RATE_LIMIT="${_arg#--on-rate-limit=}" ;;
+    --no-prompt-cache) DIDIO_NO_PROMPT_CACHE=1 ;;
   esac
 done
 unset _arg
@@ -101,6 +104,11 @@ if [[ ! -f "$TASK_FILE" ]]; then
 fi
 
 mkdir -p "$LOG_DIR"
+
+# F112 — prompt template cache: reuse compiled prompts across spawns
+PROMPT_CACHE_DIR="$LOG_DIR/$FEATURE/.prompt-cache"
+PROMPT_CACHE_FILE="$PROMPT_CACHE_DIR/${ROLE}.md"
+PROMPT_CACHED=false
 
 # F22 — source rate-limit lib (defines didio_rl_* helpers)
 RL_LIB="${DIDIO_HOME:-$HOME/.claude-didio-config}/bin/didio-rate-limit-lib.sh"
@@ -170,6 +178,9 @@ if declare -F didio_effort_for_role >/dev/null 2>&1; then
 fi
 
 # Meta header for dashboard consumption
+# F112 — compute prompt_bytes after FULL_PROMPT is composed (deferred to after
+# prompt composition below); write a preliminary meta now, update with prompt
+# stats after composition.
 cat > "$META_FILE" <<EOF
 {
   "feature": "$FEATURE",
@@ -188,29 +199,57 @@ cat > "$META_FILE" <<EOF
 EOF
 
 # Compose the prompt: role instructions + task body + optional extra
-ROLE_PROMPT="$(cat "$PROMPT_FILE")"
 TASK_BODY="$(cat "$TASK_FILE")"
 
-# Substitute the {{USE_SECOND_BRAIN}} sentinel based on second_brain.enabled.
-# Helpers return "true"/"false"; if unavailable (older config-lib installed),
-# default to "false" so the prompt falls back to the local learnings file.
-SB_ENABLED="false"
-if declare -F didio_second_brain_enabled >/dev/null 2>&1; then
-  SB_ENABLED="$(didio_second_brain_enabled 2>/dev/null || echo "false")"
-fi
-ROLE_PROMPT="${ROLE_PROMPT//\{\{USE_SECOND_BRAIN\}\}/$SB_ENABLED}"
+# F112 — prompt cache: portable mtime helper (Linux stat -c %Y, macOS/MINGW stat -f %m)
+_file_mtime() {
+  stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || echo 0
+}
 
-# Substitute {{DIDIO_CHECKPOINT}} with the shared checkpointing block when
-# session_guard is enabled; otherwise strip the sentinel.
-CKPT_BLOCK=""
-if declare -F didio_read_config_path >/dev/null 2>&1; then
-  SG_ENABLED="$(didio_read_config_path session_guard.enabled false 2>/dev/null || echo "false")"
-  if [[ "$SG_ENABLED" == "true" ]]; then
-    CKPT_PATH="$PROJECT_ROOT/templates/agents/prompts/_checkpoint-block.md"
-    [[ -f "$CKPT_PATH" ]] && CKPT_BLOCK="$(cat "$CKPT_PATH")"
+# F112 — check prompt cache before reading/substituting the role prompt
+_use_cache=false
+if [[ "$DIDIO_NO_PROMPT_CACHE" != "1" && -f "$PROMPT_CACHE_FILE" ]]; then
+  SRC_MTIME="$(_file_mtime "$PROMPT_FILE")"
+  CACHE_MTIME="$(_file_mtime "$PROMPT_CACHE_FILE")"
+  if [[ "$SRC_MTIME" -le "$CACHE_MTIME" ]]; then
+    _use_cache=true
   fi
 fi
-ROLE_PROMPT="${ROLE_PROMPT//\{\{DIDIO_CHECKPOINT\}\}/$CKPT_BLOCK}"
+
+if [[ "$_use_cache" == "true" ]]; then
+  ROLE_PROMPT="$(cat "$PROMPT_CACHE_FILE")"
+  PROMPT_CACHED=true
+else
+  ROLE_PROMPT="$(cat "$PROMPT_FILE")"
+
+  # Substitute the {{USE_SECOND_BRAIN}} sentinel based on second_brain.enabled.
+  # Helpers return "true"/"false"; if unavailable (older config-lib installed),
+  # default to "false" so the prompt falls back to the local learnings file.
+  SB_ENABLED="false"
+  if declare -F didio_second_brain_enabled >/dev/null 2>&1; then
+    SB_ENABLED="$(didio_second_brain_enabled 2>/dev/null || echo "false")"
+  fi
+  ROLE_PROMPT="${ROLE_PROMPT//\{\{USE_SECOND_BRAIN\}\}/$SB_ENABLED}"
+
+  # Substitute {{DIDIO_CHECKPOINT}} with the shared checkpointing block when
+  # session_guard is enabled; otherwise strip the sentinel.
+  CKPT_BLOCK=""
+  if declare -F didio_read_config_path >/dev/null 2>&1; then
+    SG_ENABLED="$(didio_read_config_path session_guard.enabled false 2>/dev/null || echo "false")"
+    if [[ "$SG_ENABLED" == "true" ]]; then
+      CKPT_PATH="$PROJECT_ROOT/templates/agents/prompts/_checkpoint-block.md"
+      [[ -f "$CKPT_PATH" ]] && CKPT_BLOCK="$(cat "$CKPT_PATH")"
+    fi
+  fi
+  ROLE_PROMPT="${ROLE_PROMPT//\{\{DIDIO_CHECKPOINT\}\}/$CKPT_BLOCK}"
+
+  # Write compiled prompt to cache (unless caching is disabled)
+  if [[ "$DIDIO_NO_PROMPT_CACHE" != "1" ]]; then
+    mkdir -p "$PROMPT_CACHE_DIR"
+    printf '%s' "$ROLE_PROMPT" > "$PROMPT_CACHE_FILE"
+  fi
+  PROMPT_CACHED=false
+fi
 
 FULL_PROMPT=$(cat <<PROMPT
 $ROLE_PROMPT
@@ -235,6 +274,19 @@ Constraints:
 - When done, print a one-line summary starting with "DIDIO_DONE:".
 PROMPT
 )
+
+# F112 — append prompt cache stats to meta JSON
+PROMPT_BYTES=${#FULL_PROMPT}
+python3 - "$META_FILE" "$PROMPT_CACHED" "$PROMPT_BYTES" <<'PY' || true
+import json, sys
+path, cached, pbytes = sys.argv[1], sys.argv[2] == "true", int(sys.argv[3])
+with open(path) as f:
+    m = json.load(f)
+m["prompt_cached"] = cached
+m["prompt_bytes"] = pbytes
+with open(path, "w") as f:
+    json.dump(m, f, indent=2)
+PY
 
 RUN_ID="$(basename "$LOG_FILE" .jsonl)"
 export DIDIO_RUN_ID="$RUN_ID"
