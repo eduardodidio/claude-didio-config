@@ -1,6 +1,6 @@
 # Anti-Pattern Index
 
-Generated: 2026-12-02T10:57:19Z
+Generated: 2026-12-02T11:29:20Z
 
 Total patterns detected: 6
 
