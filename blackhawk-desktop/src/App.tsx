@@ -1,92 +1,131 @@
-import { MessageSquare, LayoutDashboard, Bell, Settings, Shield } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
-import { Avatar } from "@/components/Avatar";
-import { Chat } from "@/views/Chat";
-import { BoardMini } from "@/views/BoardMini";
-import { Alerts } from "@/views/Alerts";
-import { Settings as SettingsView } from "@/views/Settings";
-import { SquadHealth } from "@/views/SquadHealth";
+import { CheckCircle, ExternalLink, AlertTriangle } from "lucide-react";
 import { useAlerts } from "@/hooks/useAlerts";
+import { useBoardState } from "@/hooks/useBoardState";
+import { executeAction, openInBrowser } from "@/lib/tauriBridge";
 
 function App() {
   const { activeAlerts } = useAlerts();
+  const { board } = useBoardState();
+
+  const pendingCards = board.cards.filter(
+    (c) => c.column === "REVIEW" || c.column === "PLANNING"
+  );
+
+  const runningCards = board.cards.filter(
+    (c) => c.column === "RUNNING"
+  );
+
+  const handleOpenInBrowser = async (path: string) => {
+    try {
+      await openInBrowser(`http://localhost:7777${path}`);
+    } catch {
+      window.open(`http://localhost:7777${path}`, "_blank");
+    }
+  };
+
+  const handleApprove = async (feature: string) => {
+    try {
+      await executeAction(
+        `bash -c "cd $(cat /tmp/.didio-project-root 2>/dev/null || echo .) && didio approve ${feature} 2>&1"`
+      );
+    } catch (e) {
+      console.error("Approve failed:", e);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* Header */}
-      <header className="flex items-center gap-2 px-4 py-3 border-b border-border">
-        <Avatar size="sm" className="didio-glow-pulse" />
-        <h1 className="text-sm font-semibold tracking-tight">Black Hawk Desktop</h1>
-        <div className="ml-auto flex items-center gap-1.5">
-          {activeAlerts.length > 0 ? (
-            <>
-              <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
-              <span className="text-[10px] text-destructive font-mono">{activeAlerts.length}</span>
-            </>
-          ) : (
-            <>
-              <div className="w-2 h-2 rounded-full bg-[hsl(var(--status-active))]" />
-              <span className="text-[10px] text-muted-foreground">OK</span>
-            </>
-          )}
-        </div>
-      </header>
+    <div className="h-screen bg-[#0d1117] text-[#c9d1d9] flex flex-col overflow-hidden select-none">
+      {/* Status Bar */}
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-[#30363d] bg-[#161b22]">
+        <div
+          className={`w-2.5 h-2.5 rounded-full ${
+            activeAlerts.length > 0
+              ? "bg-[#f85149] animate-pulse"
+              : "bg-[#3fb950]"
+          }`}
+        />
+        <span className="text-xs font-medium flex-1">
+          {activeAlerts.length > 0
+            ? `${activeAlerts.length} alert${activeAlerts.length > 1 ? "s" : ""}`
+            : "All clear"}
+        </span>
+        {runningCards.length > 0 && (
+          <span className="text-[10px] text-[#8b949e] bg-[#0d1117] px-1.5 py-0.5 rounded">
+            {runningCards.length} running
+          </span>
+        )}
+      </div>
 
-      {/* Main content with tabs */}
-      <Tabs defaultValue="chat" className="flex-1 flex flex-col">
-        <div className="px-2 pt-2">
-          <TabsList className="w-full grid grid-cols-5">
-            <TabsTrigger value="chat" className="gap-1 text-xs">
-              <MessageSquare className="h-3.5 w-3.5" />
-              Chat
-            </TabsTrigger>
-            <TabsTrigger value="board" className="gap-1 text-xs">
-              <LayoutDashboard className="h-3.5 w-3.5" />
-              Board
-            </TabsTrigger>
-            <TabsTrigger value="alerts" className="gap-1 text-xs relative">
-              <Bell className="h-3.5 w-3.5" />
-              Alerts
-              {activeAlerts.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive text-[9px] text-destructive-foreground flex items-center justify-center font-bold">
-                  {activeAlerts.length}
+      {/* Pending Approvals */}
+      <div className="flex-1 overflow-y-auto">
+        {pendingCards.length > 0 ? (
+          <div className="p-2">
+            <div className="text-[10px] uppercase tracking-wider text-[#8b949e] px-1 pb-1">
+              Pending
+            </div>
+            {pendingCards.map((card) => (
+              <div
+                key={card.feature}
+                className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[#161b22] group"
+              >
+                <span className="text-xs font-mono flex-1 truncate">
+                  {card.feature}
                 </span>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="squad" className="gap-1 text-xs">
-              <Shield className="h-3.5 w-3.5" />
-              Squad
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="gap-1 text-xs">
-              <Settings className="h-3.5 w-3.5" />
-              Config
-            </TabsTrigger>
-          </TabsList>
-        </div>
+                <span className="text-[10px] text-[#8b949e]">
+                  {card.column}
+                </span>
+                <button
+                  onClick={() => handleApprove(card.feature)}
+                  className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-[#238636] transition-all"
+                  title="Approve"
+                >
+                  <CheckCircle className="w-3.5 h-3.5 text-[#3fb950]" />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex items-center justify-center h-full text-[#484f58] text-xs">
+            No pending items
+          </div>
+        )}
 
-        <Separator className="mt-2" />
+        {/* Active Alerts */}
+        {activeAlerts.length > 0 && (
+          <div className="p-2 border-t border-[#30363d]">
+            <div className="text-[10px] uppercase tracking-wider text-[#8b949e] px-1 pb-1">
+              Alerts
+            </div>
+            {activeAlerts.slice(0, 3).map((alert) => (
+              <div
+                key={alert.id}
+                className="flex items-center gap-2 px-2 py-1 text-xs"
+              >
+                <AlertTriangle className="w-3 h-3 text-[#d29922] shrink-0" />
+                <span className="truncate text-[#c9d1d9]">{alert.message}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
-        <TabsContent value="chat" className="flex-1 m-0">
-          <Chat />
-        </TabsContent>
-
-        <TabsContent value="board" className="flex-1 m-0">
-          <BoardMini />
-        </TabsContent>
-
-        <TabsContent value="alerts" className="flex-1 m-0">
-          <Alerts />
-        </TabsContent>
-
-        <TabsContent value="squad" className="flex-1 m-0">
-          <SquadHealth />
-        </TabsContent>
-
-        <TabsContent value="settings" className="flex-1 m-0 overflow-y-auto">
-          <SettingsView />
-        </TabsContent>
-      </Tabs>
+      {/* Dashboard Links */}
+      <div className="border-t border-[#30363d] bg-[#161b22] p-2 grid grid-cols-3 gap-1">
+        {[
+          { label: "Dashboard", path: "/" },
+          { label: "Board", path: "/#board" },
+          { label: "Pipeline", path: "/#pipeline" },
+        ].map((link) => (
+          <button
+            key={link.path}
+            onClick={() => handleOpenInBrowser(link.path)}
+            className="flex items-center justify-center gap-1 px-2 py-1.5 text-[10px] rounded bg-[#0d1117] hover:bg-[#30363d] text-[#58a6ff] transition-colors"
+          >
+            <ExternalLink className="w-3 h-3" />
+            {link.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

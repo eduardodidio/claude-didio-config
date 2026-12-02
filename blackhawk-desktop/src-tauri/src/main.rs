@@ -30,7 +30,7 @@ fn main() {
             *state.app_handle.lock().unwrap() = Some(app.handle().clone());
 
             // Build the system tray menu
-            let quit_i = MenuItem::with_id(app, "quit", "Quit Black Hawk", true, None::<&str>)?;
+            let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let show_i = MenuItem::with_id(app, "show", "Show Window", true, None::<&str>)?;
             let silent_i = MenuItem::with_id(app, "silent", "Toggle Silent Mode", true, None::<&str>)?;
             let triage_i = MenuItem::with_id(app, "triage", "Run Triage", true, None::<&str>)?;
@@ -41,7 +41,7 @@ fn main() {
                 .icon(app.default_window_icon().unwrap().clone())
                 .menu(&menu)
                 .show_menu_on_left_click(false)
-                .tooltip("Black Hawk Desktop")
+                .tooltip("Didio Agent")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "quit" => {
                         app.exit(0);
@@ -96,6 +96,7 @@ fn main() {
                     if let TrayIconEvent::Click {
                         button: MouseButton::Left,
                         button_state: MouseButtonState::Up,
+                        position,
                         ..
                     } = event
                     {
@@ -104,6 +105,13 @@ fn main() {
                             if window.is_visible().unwrap_or(false) {
                                 let _ = window.hide();
                             } else {
+                                // Position popup near the tray icon
+                                let _ = window.set_position(tauri::Position::Physical(
+                                    tauri::PhysicalPosition {
+                                        x: (position.x as i32) - 140, // center horizontally
+                                        y: (position.y as i32) - 410, // above the tray
+                                    },
+                                ));
                                 let _ = window.show();
                                 let _ = window.set_focus();
                             }
@@ -111,6 +119,18 @@ fn main() {
                     }
                 })
                 .build(app)?;
+
+            // Auto-hide popup when it loses focus
+            let app_handle = app.handle().clone();
+            if let Some(window) = app.get_webview_window("main") {
+                window.on_window_event(move |event| {
+                    if let tauri::WindowEvent::Focused(false) = event {
+                        if let Some(w) = app_handle.get_webview_window("main") {
+                            let _ = w.hide();
+                        }
+                    }
+                });
+            }
 
             // Start file watchers
             let project_root = std::env::var("DIDIO_PROJECT_ROOT")
@@ -133,6 +153,7 @@ fn main() {
             commands::get_chat_history,
             commands::set_silent_mode,
             commands::get_squad_report,
+            commands::open_in_browser,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Black Hawk Desktop");

@@ -1101,6 +1101,12 @@ shortcuts overlay.
 local pipeline state to the Command Center via REST API. Bidirectional: remote
 approvals flow back to the local board. 20 E2E tests.
 
+> **Personal Use Only:** The Remote Command Center exposes pipeline data
+> externally. It is NOT recommended for corporate environments where data
+> security policies apply. Enable only for personal/home-lab use by setting
+> `command_center.personal_use_acknowledged: true` in `didio.config.json`.
+> See `didio command-center status` for details.
+
 ### Phase 11 — Performance & Autonomy (F112-F113)
 
 **F112 (DOB Score Optimization)** Self-benchmarked the project using the DOB

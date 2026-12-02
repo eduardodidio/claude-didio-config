@@ -589,6 +589,13 @@ pub async fn set_silent_mode(enabled: bool, state: State<'_, AppState>) -> Resul
     Ok(())
 }
 
+// ---- Browser helper ----
+
+#[tauri::command]
+pub async fn open_in_browser(url: String) -> Result<(), String> {
+    open::that(&url).map_err(|e| format!("Failed to open browser: {}", e))
+}
+
 // ---- Squad health ----
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

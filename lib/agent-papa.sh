@@ -265,6 +265,17 @@ cmd_loop() {
   done
 }
 
+# --- F116: Personal use guard ---
+_CC_GUARD="${DIDIO_HOME:-$HOME/.claude-didio-config}/lib/command-center-guard.sh"
+[[ ! -f "$_CC_GUARD" ]] && _CC_GUARD="${DIDIO_PROJECT_ROOT:-$(pwd)}/lib/command-center-guard.sh"
+if [[ -f "$_CC_GUARD" ]]; then
+  source "$_CC_GUARD"
+  if ! cc_guard_check; then
+    echo "[agent-papa] Sync blocked: Command Center guard check failed." >&2
+    exit 1
+  fi
+fi
+
 # --- Main ---
 case "${1:-help}" in
   sync)  cmd_sync ;;

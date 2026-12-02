@@ -13,11 +13,14 @@
     "windows": [
       {
         "title": "Black Hawk",
-        "width": 400,
-        "height": 600,
-        "resizable": true,
-        "decorations": true,
-        "transparent": false
+        "width": 280,
+        "height": 400,
+        "resizable": false,
+        "decorations": false,
+        "transparent": false,
+        "visible": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true
       }
     ],
     "trayIcon": {

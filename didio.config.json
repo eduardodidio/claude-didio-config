@@ -648,6 +648,13 @@
     "terminal_theme": "dark",
     "typing_speed_ms": 50
   },
+  "command_center": {
+    "enabled": false,
+    "personal_use_acknowledged": false,
+    "deploy_target": "local",
+    "sync_url": "",
+    "disclaimer": "Remote Command Center exposes pipeline data externally. NOT recommended for corporate environments. For personal use only."
+  },
   "plugins": {
     "enabled": false,
     "dir": "plugins",

@@ -92,6 +92,15 @@ case "$SUBCMD" in
   dob-chart)         exec "$DIDIO_HOME/bin/didio-dob-chart.sh" "$@" ;;
   papa)              exec bash "$DIDIO_HOME/lib/agent-papa.sh" "$@" ;;
   sync-command-center) exec bash "$DIDIO_HOME/lib/agent-papa.sh" sync "$@" ;;
+  command-center)
+    CC_SUB="${1:-}"
+    shift || true
+    case "$CC_SUB" in
+      acknowledge) source "$DIDIO_HOME/lib/command-center-guard.sh" 2>/dev/null || source lib/command-center-guard.sh; cc_guard_acknowledge ;;
+      status)      source "$DIDIO_HOME/lib/command-center-guard.sh" 2>/dev/null || source lib/command-center-guard.sh; cc_guard_check || true ;;
+      *)           echo "Usage: didio command-center acknowledge|status" >&2; exit 1 ;;
+    esac
+    ;;
   autonomy-check)    exec bash "$DIDIO_HOME/lib/autonomy-gate.sh" "$@" ;;
   rework-report)     exec bash "$DIDIO_HOME/lib/rework-tracker.sh" "$@" ;;
   lint-diagrams)     exec bash "$DIDIO_HOME/lib/diagram-linter.sh" "$@" ;;

@@ -55,6 +55,10 @@ export async function getSquadReport(): Promise<SquadReport | null> {
   }
 }
 
+export async function openInBrowser(url: string): Promise<void> {
+  return invoke<void>('open_in_browser', { url });
+}
+
 export async function triggerSquadScan(): Promise<string> {
   return invoke<string>('execute_action', { command: 'didio squad scan --once' });
 }
