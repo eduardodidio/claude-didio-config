@@ -1,0 +1,126 @@
+{
+  "military": {
+    "meta": {
+      "name": "Military Operations",
+      "description": "Special operations terminology with NATO phonetic alphabet"
+    },
+    "system": {
+      "name": "Black Hawk",
+      "assistant": "Black Hawk Alpha",
+      "short": "BH"
+    },
+    "agents": {
+      "primary": "Alpha",
+      "bravo": "Bravo",
+      "charlie": "Charlie",
+      "delta": "Delta",
+      "echo": "Echo",
+      "foxtrot": "Foxtrot",
+      "golf": "Golf",
+      "hotel": "Hotel",
+      "india": "India",
+      "juliet": "Juliet",
+      "kilo": "Kilo",
+      "lima": "Lima",
+      "mike": "Mike",
+      "november": "November",
+      "oscar": "Oscar",
+      "papa": "Papa"
+    },
+    "roles": {
+      "handler": "Handler",
+      "gatekeeper": "GateKeeper",
+      "architect": "Architect",
+      "developer": "Developer",
+      "techlead": "Tech Lead",
+      "qa": "QA"
+    },
+    "boards": {
+      "tactical": "War Room",
+      "strategic": "Standard Board",
+      "tactical_desc": "Tactical incoming cards for triage",
+      "strategic_desc": "Prioritized Kanban for execution"
+    },
+    "concepts": {
+      "squad": "Squad",
+      "mission": "Mission",
+      "briefing": "Briefing",
+      "deployment": "Deployment",
+      "recon": "Reconnaissance",
+      "sitrep": "Situation Report",
+      "ops": "Operations",
+      "hq": "HQ"
+    },
+    "ui": {
+      "approve_action": "Execute",
+      "reject_action": "Abort",
+      "defer_action": "Stand Down",
+      "promote_action": "Promote to Ops",
+      "status_ok": "Green / All Clear",
+      "status_warn": "Yellow / Caution",
+      "status_error": "Red / Alert"
+    }
+  },
+  "corporate": {
+    "meta": {
+      "name": "Corporate Standard",
+      "description": "Professional business terminology for enterprise environments"
+    },
+    "system": {
+      "name": "Didio Orchestrator",
+      "assistant": "Assistant",
+      "short": "DO"
+    },
+    "agents": {
+      "primary": "Lead",
+      "bravo": "CI Analyst",
+      "charlie": "Framework Monitor",
+      "delta": "Security Auditor",
+      "echo": "Communications",
+      "foxtrot": "Code Health",
+      "golf": "Budget Tracker",
+      "hotel": "Security Advanced",
+      "india": "Analytics",
+      "juliet": "Quality Assurance",
+      "kilo": "Documentation",
+      "lima": "Observability",
+      "mike": "Cost Optimizer",
+      "november": "Knowledge Manager",
+      "oscar": "Health Monitor",
+      "papa": "Remote Sync"
+    },
+    "roles": {
+      "handler": "Decision Manager",
+      "gatekeeper": "Compliance Reviewer",
+      "architect": "Solution Architect",
+      "developer": "Developer",
+      "techlead": "Technical Reviewer",
+      "qa": "Quality Analyst"
+    },
+    "boards": {
+      "tactical": "Inbox",
+      "strategic": "Sprint Board",
+      "tactical_desc": "Incoming items for triage and prioritization",
+      "strategic_desc": "Prioritized backlog for sprint execution"
+    },
+    "concepts": {
+      "squad": "Team",
+      "mission": "Objective",
+      "briefing": "Requirements Brief",
+      "deployment": "Release",
+      "recon": "Research",
+      "sitrep": "Status Update",
+      "ops": "Workflow",
+      "hq": "Dashboard"
+    },
+    "ui": {
+      "approve_action": "Approve",
+      "reject_action": "Reject",
+      "defer_action": "Defer",
+      "promote_action": "Move to Sprint",
+      "status_ok": "Healthy",
+      "status_warn": "Warning",
+      "status_error": "Critical"
+    }
+  }
+}

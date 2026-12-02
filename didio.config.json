@@ -328,7 +328,12 @@
       "can_raise_cards": true,
       "monitoring_interval_minutes": 15,
       "auto_quickfix": false,
-      "codehealth_patterns": ["TODO", "FIXME", "HACK", "XXX"]
+      "codehealth_patterns": [
+        "TODO",
+        "FIXME",
+        "HACK",
+        "XXX"
+      ]
     },
     "blackhawk_golf": {
       "enabled": true,
@@ -351,8 +356,22 @@
       ],
       "can_raise_cards": true,
       "scan_interval_minutes": 30,
-      "owasp_categories": ["A1", "A2", "A3", "A5", "A6", "A7", "A9", "A10"],
-      "posture_weights": { "secrets": 30, "shell": 20, "owasp": 30, "deps": 20 },
+      "owasp_categories": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "A7",
+        "A9",
+        "A10"
+      ],
+      "posture_weights": {
+        "secrets": 30,
+        "shell": 20,
+        "owasp": 30,
+        "deps": 20
+      },
       "remediation_enabled": true
     },
     "blackhawk_india": {
@@ -363,7 +382,11 @@
       ],
       "can_raise_cards": true,
       "monitoring_interval_minutes": 30,
-      "velocity_windows_days": [7, 14, 30],
+      "velocity_windows_days": [
+        7,
+        14,
+        30
+      ],
       "bottleneck_threshold_multiplier": 2.0,
       "trend_min_datapoints": 5,
       "forecast_sprint_days": 7
@@ -455,6 +478,10 @@
     "theme": "default",
     "handler_name": "Handler",
     "gatekeeper_name": "GateKeeper"
+  },
+  "whitelabel": {
+    "theme": "military",
+    "custom_overrides": {}
   },
   "negotiation": {
     "max_rounds": 3,
@@ -556,14 +583,21 @@
   "vm": {
     "enabled": false,
     "default_user": "didio",
-    "sync_excludes": [".git", "node_modules", "Python/", "logs/"],
+    "sync_excludes": [
+      ".git",
+      "node_modules",
+      "Python/",
+      "logs/"
+    ],
     "pool": [
       {
         "name": "localhost-loopback",
         "host": "127.0.0.1",
         "user": "didio",
         "port": 22,
-        "capabilities": ["loopback"],
+        "capabilities": [
+          "loopback"
+        ],
         "max_agents": 4
       }
     ],
@@ -583,7 +617,9 @@
     "github_actions": {
       "enabled": false,
       "workflow_dir": ".github/workflows",
-      "trigger_on": ["pull_request"],
+      "trigger_on": [
+        "pull_request"
+      ],
       "runner": "ubuntu-latest",
       "claude_model": "sonnet",
       "timeout_minutes": 30,
@@ -625,7 +661,21 @@
     "max_entries": 10000,
     "rotation_strategy": "truncate-oldest",
     "hash_algorithm": "sha256",
-    "log_actions": ["pipeline.start", "pipeline.end", "pipeline.fail", "card.create", "card.promote", "card.defer", "card.archive", "agent.spawn", "agent.complete", "config.change", "heal.recovery", "approval.grant", "approval.deny"],
+    "log_actions": [
+      "pipeline.start",
+      "pipeline.end",
+      "pipeline.fail",
+      "card.create",
+      "card.promote",
+      "card.defer",
+      "card.archive",
+      "agent.spawn",
+      "agent.complete",
+      "config.change",
+      "heal.recovery",
+      "approval.grant",
+      "approval.deny"
+    ],
     "compliance_check_interval_minutes": 60
   },
   "auto_healing": {
@@ -642,10 +692,39 @@
     "enforce": false,
     "default_role": "operator",
     "roles": {
-      "operator": { "permissions": ["*"] },
-      "developer": { "permissions": ["pipeline.start", "pipeline.pause", "pipeline.resume", "card.create", "card.view", "board.view", "squad.scan", "agent.spawn"] },
-      "viewer": { "permissions": ["card.view", "board.view", "squad.scan", "report.view"] },
-      "auditor": { "permissions": ["audit.*", "report.view", "card.view", "board.view"] }
+      "operator": {
+        "permissions": [
+          "*"
+        ]
+      },
+      "developer": {
+        "permissions": [
+          "pipeline.start",
+          "pipeline.pause",
+          "pipeline.resume",
+          "card.create",
+          "card.view",
+          "board.view",
+          "squad.scan",
+          "agent.spawn"
+        ]
+      },
+      "viewer": {
+        "permissions": [
+          "card.view",
+          "board.view",
+          "squad.scan",
+          "report.view"
+        ]
+      },
+      "auditor": {
+        "permissions": [
+          "audit.*",
+          "report.view",
+          "card.view",
+          "board.view"
+        ]
+      }
     },
     "users": {}
   },
@@ -670,7 +749,10 @@
       "space_key": "",
       "auth_method": "token",
       "parent_page_id": "",
-      "sync_dirs": ["docs/adr", "docs/prd"],
+      "sync_dirs": [
+        "docs/adr",
+        "docs/prd"
+      ],
       "sync_interval_minutes": 15,
       "page_prefix": "didio-"
     },
@@ -704,7 +786,11 @@
       "channel_alerts": "#blackhawk-alerts",
       "channel_commands": "#blackhawk-commands",
       "mention_prefix": "@blackhawk",
-      "notify_on": ["failed_pipeline", "escalation", "low_confidence"],
+      "notify_on": [
+        "failed_pipeline",
+        "escalation",
+        "low_confidence"
+      ],
       "poll_interval_seconds": 30
     },
     "teams": {
@@ -714,14 +800,22 @@
       "channel_alerts": "General",
       "channel_commands": "BlackHawk",
       "mention_prefix": "@blackhawk",
-      "notify_on": ["failed_pipeline", "escalation", "low_confidence"],
+      "notify_on": [
+        "failed_pipeline",
+        "escalation",
+        "low_confidence"
+      ],
       "poll_interval_seconds": 30
     }
   },
   "routing": {
     "enabled": false,
     "strategy": "performance-weighted",
-    "score_weights": { "success_rate": 40, "speed": 30, "no_rework": 30 },
+    "score_weights": {
+      "success_rate": 40,
+      "speed": 30,
+      "no_rework": 30
+    },
     "min_datapoints": 3,
     "underperformer_threshold": 50,
     "fairness_max_pct": 60,
@@ -770,8 +864,15 @@
   },
   "predictive_scheduler": {
     "enabled": false,
-    "default_duration_minutes": { "small": 30, "medium": 60, "large": 120 },
-    "size_threshold_tasks": { "small": 3, "medium": 6 },
+    "default_duration_minutes": {
+      "small": 30,
+      "medium": 60,
+      "large": 120
+    },
+    "size_threshold_tasks": {
+      "small": 3,
+      "medium": 6
+    },
     "max_parallel_features": 2,
     "accuracy_target_pct": 20,
     "calendar_days_ahead": 14,
@@ -837,21 +938,42 @@
     "chains": {
       "production-deploy": {
         "steps": [
-          {"role": "techlead", "timeout_minutes": 30},
-          {"role": "hotel", "timeout_minutes": 30},
-          {"role": "operator", "timeout_minutes": 60}
+          {
+            "role": "techlead",
+            "timeout_minutes": 30
+          },
+          {
+            "role": "hotel",
+            "timeout_minutes": 30
+          },
+          {
+            "role": "operator",
+            "timeout_minutes": 60
+          }
         ]
       },
       "security-change": {
         "steps": [
-          {"role": "hotel", "timeout_minutes": 30},
-          {"role": "operator", "timeout_minutes": 60}
+          {
+            "role": "hotel",
+            "timeout_minutes": 30
+          },
+          {
+            "role": "operator",
+            "timeout_minutes": 60
+          }
         ]
       },
       "infrastructure-change": {
         "steps": [
-          {"role": "techlead", "timeout_minutes": 30},
-          {"role": "operator", "timeout_minutes": 60}
+          {
+            "role": "techlead",
+            "timeout_minutes": 30
+          },
+          {
+            "role": "operator",
+            "timeout_minutes": 60
+          }
         ]
       }
     }

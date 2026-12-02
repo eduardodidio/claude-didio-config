@@ -950,6 +950,7 @@ else:
         echo "didio approval: unknown subcommand '$AP_SUB'. Try 'didio approval help'." >&2
         exit 1 ;;
     esac ;;
+  whitelabel)    exec bash "$DIDIO_HOME/lib/whitelabel-cli.sh" "$@" ;;
   overlord)
     # Backward-compat alias: overlord -> blackhawk
     exec "$0" blackhawk "$@"
