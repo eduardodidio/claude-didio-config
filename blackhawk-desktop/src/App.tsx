@@ -1,11 +1,19 @@
+import { useState, useEffect } from "react";
 import { CheckCircle, ExternalLink, AlertTriangle } from "lucide-react";
 import { useAlerts } from "@/hooks/useAlerts";
 import { useBoardState } from "@/hooks/useBoardState";
-import { executeAction, openInBrowser } from "@/lib/tauriBridge";
+import { executeAction, openInBrowser, getCommandCenterStatus } from "@/lib/tauriBridge";
+import { useWhitelabel } from "@/hooks/useWhitelabel";
 
 function App() {
   const { activeAlerts } = useAlerts();
   const { board } = useBoardState();
+  const [ccActive, setCcActive] = useState(false);
+  const { get: wl } = useWhitelabel();
+
+  useEffect(() => {
+    getCommandCenterStatus().then(s => setCcActive(s.active)).catch(() => {});
+  }, []);
 
   const pendingCards = board.cards.filter(
     (c) => c.column === "REVIEW" || c.column === "PLANNING"
@@ -47,11 +55,16 @@ function App() {
         <span className="text-xs font-medium flex-1">
           {activeAlerts.length > 0
             ? `${activeAlerts.length} alert${activeAlerts.length > 1 ? "s" : ""}`
-            : "All clear"}
+            : wl("ui.status_ok")}
         </span>
         {runningCards.length > 0 && (
           <span className="text-[10px] text-[#8b949e] bg-[#0d1117] px-1.5 py-0.5 rounded">
             {runningCards.length} running
+          </span>
+        )}
+        {ccActive && (
+          <span className="text-[9px] text-[#d29922] bg-[#0d1117] px-1.5 py-0.5 rounded border border-[#d29922]">
+            Personal
           </span>
         )}
       </div>
@@ -77,7 +90,7 @@ function App() {
                 <button
                   onClick={() => handleApprove(card.feature)}
                   className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-[#238636] transition-all"
-                  title="Approve"
+                  title={wl("ui.approve_action")}
                 >
                   <CheckCircle className="w-3.5 h-3.5 text-[#3fb950]" />
                 </button>
@@ -112,9 +125,9 @@ function App() {
       {/* Dashboard Links */}
       <div className="border-t border-[#30363d] bg-[#161b22] p-2 grid grid-cols-3 gap-1">
         {[
-          { label: "Dashboard", path: "/" },
-          { label: "Board", path: "/#board" },
-          { label: "Pipeline", path: "/#pipeline" },
+          { label: wl("concepts.hq"), path: "/" },
+          { label: wl("boards.tactical"), path: "/#board" },
+          { label: wl("concepts.ops"), path: "/#pipeline" },
         ].map((link) => (
           <button
             key={link.path}

@@ -154,6 +154,8 @@ fn main() {
             commands::set_silent_mode,
             commands::get_squad_report,
             commands::open_in_browser,
+            commands::get_command_center_status,
+            commands::get_whitelabel_labels,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Black Hawk Desktop");

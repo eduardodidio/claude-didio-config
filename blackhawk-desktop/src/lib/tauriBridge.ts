@@ -59,6 +59,27 @@ export async function openInBrowser(url: string): Promise<void> {
   return invoke<void>('open_in_browser', { url });
 }
 
+export async function getCommandCenterStatus(): Promise<{enabled: boolean; acknowledged: boolean; active: boolean}> {
+  try {
+    return await invoke("get_command_center_status");
+  } catch {
+    return { enabled: false, acknowledged: false, active: false };
+  }
+}
+
+export async function getWhitelabelLabels(): Promise<Record<string, any>> {
+  try {
+    return await invoke<Record<string, any>>('get_whitelabel_labels');
+  } catch {
+    return {
+      system: { name: "Black Hawk", assistant: "Black Hawk Alpha", short: "BH" },
+      boards: { tactical: "War Room", strategic: "Standard Board" },
+      concepts: { squad: "Squad", ops: "Operations", hq: "HQ" },
+      ui: { approve_action: "Execute", status_ok: "All clear" },
+    };
+  }
+}
+
 export async function triggerSquadScan(): Promise<string> {
   return invoke<string>('execute_action', { command: 'didio squad scan --once' });
 }

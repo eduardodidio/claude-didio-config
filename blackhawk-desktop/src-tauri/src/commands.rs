@@ -596,6 +596,47 @@ pub async fn open_in_browser(url: String) -> Result<(), String> {
     open::that(&url).map_err(|e| format!("Failed to open browser: {}", e))
 }
 
+// ---- Whitelabel labels ----
+
+#[tauri::command]
+pub async fn get_whitelabel_labels() -> Result<serde_json::Value, String> {
+    let root = project_root();
+    let config_path = root.join("didio.config.json");
+    let themes_path = root.join("lib").join("whitelabel-themes.json");
+
+    // Read current theme from config (default: military)
+    let theme_name = if config_path.exists() {
+        let content = fs::read_to_string(&config_path).map_err(|e| e.to_string())?;
+        let config: serde_json::Value = serde_json::from_str(&content).unwrap_or_default();
+        config["whitelabel"]["theme"]
+            .as_str()
+            .unwrap_or("military")
+            .to_string()
+    } else {
+        "military".to_string()
+    };
+
+    // Read theme labels from whitelabel-themes.json
+    if themes_path.exists() {
+        let content = fs::read_to_string(&themes_path).map_err(|e| e.to_string())?;
+        let themes: serde_json::Value = serde_json::from_str(&content).unwrap_or_default();
+        if themes[&theme_name].is_object() {
+            Ok(themes[&theme_name].clone())
+        } else {
+            // Theme not found, fall back to military
+            Ok(themes["military"].clone())
+        }
+    } else {
+        // Fallback: return minimal military labels
+        Ok(serde_json::json!({
+            "system": {"name": "Black Hawk", "assistant": "Black Hawk Alpha", "short": "BH"},
+            "boards": {"tactical": "War Room", "strategic": "Standard Board"},
+            "concepts": {"squad": "Squad", "ops": "Operations", "hq": "HQ"},
+            "ui": {"approve_action": "Execute", "status_ok": "Green / All Clear"}
+        }))
+    }
+}
+
 // ---- Squad health ----
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -671,5 +712,26 @@ pub async fn get_squad_report() -> Result<Option<SquadReport>, String> {
             Ok(Some(report))
         }
         None => Ok(None),
+    }
+}
+
+// ---- Command Center status ----
+
+#[tauri::command]
+pub async fn get_command_center_status() -> Result<serde_json::Value, String> {
+    let root = project_root();
+    let config_path = root.join("didio.config.json");
+
+    if config_path.exists() {
+        let content = fs::read_to_string(&config_path).map_err(|e| e.to_string())?;
+        let config: serde_json::Value = serde_json::from_str(&content).unwrap_or_default();
+        let cc = &config["command_center"];
+        Ok(serde_json::json!({
+            "enabled": cc["enabled"].as_bool().unwrap_or(false),
+            "acknowledged": cc["personal_use_acknowledged"].as_bool().unwrap_or(false),
+            "active": cc["enabled"].as_bool().unwrap_or(false) && cc["personal_use_acknowledged"].as_bool().unwrap_or(false)
+        }))
+    } else {
+        Ok(serde_json::json!({"enabled": false, "acknowledged": false, "active": false}))
     }
 }
