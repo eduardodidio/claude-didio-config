@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# pre-commit — Block secrets, force-push patterns, and guardrail violations
+# Install: git config core.hooksPath .githooks
+# Or:      didio install-hooks
+set -euo pipefail
+
+ERRORS=0
+
+# Check 1: Block secret patterns in staged files
+SECRET_PATTERNS='(ANTHROPIC_API_KEY|OPENAI_API_KEY|GEMINI_API_KEY|sk-[a-zA-Z0-9]{20,}|password\s*=\s*['\''"][^'\''"]{8,}|BEGIN (RSA |EC |DSA )?PRIVATE KEY)'
+# Only check staged files (not the whole repo)
+STAGED=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null || true)
+
+for f in $STAGED; do
+  # Skip binary files and known safe patterns
+  [[ "$f" =~ \.(png|jpg|gif|ico|woff|ttf|eot|svg|zip|gz|tar|exe|dll|pyd|pyc)$ ]] && continue
+  [[ "$f" =~ node_modules/ ]] && continue
+  [[ "$f" =~ \.git/ ]] && continue
+
+  # Try grep -P (Perl regex) first, fall back to grep -E (extended regex)
+  if git show ":$f" 2>/dev/null | grep -qPi "$SECRET_PATTERNS" 2>/dev/null; then
+    echo "[pre-commit] BLOCKED: potential secret in $f" >&2
+    ERRORS=$((ERRORS + 1))
+  elif git show ":$f" 2>/dev/null | grep -qEi "$SECRET_PATTERNS" 2>/dev/null; then
+    echo "[pre-commit] BLOCKED: potential secret in $f" >&2
+    ERRORS=$((ERRORS + 1))
+  fi
+done
+
+# Check 2: Block .env files, credential files, key files
+for f in $STAGED; do
+  case "$f" in
+    .env|.env.*|*.pem|*.key|credentials.*|*secret*|*.p12|*.pfx)
+      echo "[pre-commit] BLOCKED: sensitive file staged: $f" >&2
+      ERRORS=$((ERRORS + 1))
+      ;;
+  esac
+done
+
+# Check 3: Block --no-verify in scripts (recursive bypass)
+for f in $STAGED; do
+  [[ "$f" =~ \.(sh|bash)$ ]] || continue
+  if git show ":$f" 2>/dev/null | grep -q "\-\-no-verify" 2>/dev/null; then
+    echo "[pre-commit] BLOCKED: --no-verify found in $f (guardrail bypass)" >&2
+    ERRORS=$((ERRORS + 1))
+  fi
+done
+
+# Check 4: Block force-push patterns in scripts (warning only)
+for f in $STAGED; do
+  [[ "$f" =~ \.(sh|bash)$ ]] || continue
+  if git show ":$f" 2>/dev/null | grep -qE "push\s+--force|push\s+-f[^a-z]|reset\s+--hard" 2>/dev/null; then
+    echo "[pre-commit] WARNING: force-push or hard-reset pattern in $f" >&2
+    # Warning only, not blocking (operator may have valid reason)
+  fi
+done
+
+if [[ $ERRORS -gt 0 ]]; then
+  echo "[pre-commit] $ERRORS violation(s) found. Commit blocked." >&2
+  echo "[pre-commit] Fix the issues or use --no-verify (NOT recommended)." >&2
+  exit 1
+fi
+
+exit 0

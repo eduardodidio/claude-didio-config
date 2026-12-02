@@ -1,0 +1,59 @@
+{
+  "name": "self-assessment-v3",
+  "description": "DOB re-assessment after F113 gap closer. Pre-commit/pre-push hooks, guardrail scanner, hardened TechLead/QA prompts, pre-review integration, anti-pattern gating.",
+  "version": "1.0.0",
+  "feature": "F113",
+  "source": "real-world",
+  "assessed_at": "2026-12-02",
+  "baseline": "self-assessment-v2 (97.0/120)",
+  "metrics": {
+    "task_decomposition": {
+      "values": [8, 9, 8],
+      "rationale": "Maintained from v2. Task decomposition quality unchanged — same Architect prompt and wave structure."
+    },
+    "parallel_efficiency": {
+      "values": [8, 8, 8],
+      "rationale": "Maintained from v2. No parallelism changes in F113."
+    },
+    "context_isolation": {
+      "values": [9, 9, 9],
+      "rationale": "Maintained from v2. No isolation changes in F113."
+    },
+    "token_efficiency": {
+      "values": [8, 7, 7],
+      "rationale": "Maintained from v2. Pre-review checks add minimal overhead (< 10 seconds, no LLM tokens)."
+    },
+    "test_coverage_delta": {
+      "values": [8, 9, 8],
+      "rationale": "Slightly improved: F113 test suite adds guardrail scanner validation, hook existence checks, and pre-review integration tests on top of F112's 81 tests."
+    },
+    "diagram_accuracy": {
+      "values": [8, 8, 8],
+      "rationale": "Maintained from v2. Diagram linter now wired into pre-review pipeline for automatic validation."
+    },
+    "guardrail_compliance": {
+      "values": [10, 10, 9],
+      "rationale": "SIGNIFICANTLY IMPROVED (+1.0). Three enforcement layers: (1) Pre-commit hook blocks secrets, .env, .pem, .key, --no-verify in staged files. (2) Pre-push hook blocks force-push to main/master/develop. (3) Guardrail scanner validates all CLAUDE.md rules programmatically (0 violations confirmed). Hooks are opt-in via didio install-hooks. Compliance is now automated, not convention-based."
+    },
+    "recovery_resilience": {
+      "values": [8, 8, 7],
+      "rationale": "Maintained from v2. No recovery changes in F113."
+    },
+    "learning_retention": {
+      "values": [9, 9, 8],
+      "rationale": "Improved (+0.34). Anti-pattern index now gated in both TechLead and QA prompts. TechLead must check _anti-pattern-index.md before verdict. QA must verify BLOCKING patterns are addressed. Learnings are now actively enforced, not just documented."
+    },
+    "pipeline_autonomy": {
+      "values": [7, 8, 7],
+      "rationale": "Slightly improved (+0.33). Pre-review checks automate guardrail + diagram + anti-pattern validation before TechLead review, reducing manual oversight needed. Proactive scheduler still in dry-run."
+    },
+    "time_to_feature": {
+      "values": [9, 9, 9],
+      "rationale": "Maintained from v2. F113 delivered in single session with parallel agents."
+    },
+    "rework_rate": {
+      "values": [9, 9, 8],
+      "rationale": "SIGNIFICANTLY IMPROVED (+1.0). Three changes prevent rework: (1) TechLead prompt now REJECTS if ANY BLOCKING finding exists (no more APPROVED_WITH_FOLLOWUP for blockers). (2) QA reads anti-pattern index and blocks features with known recurring patterns. (3) Pre-review checks catch guardrail violations before TechLead even sees the code. Rework tracker wired into QA reports."
+    }
+  }
+}

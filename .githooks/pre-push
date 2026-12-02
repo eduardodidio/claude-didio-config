@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# pre-push -- Warn/block force-push to shared branches (main, master, develop)
+# Part of F113: Git Guardrails Automation
+set -euo pipefail
+
+SHARED_BRANCHES="main master develop"
+REMOTE="$1"
+URL="$2"
+
+# Read push info from stdin (git pre-push protocol)
+# Format: <local_ref> <local_sha> <remote_ref> <remote_sha>
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Extract branch name from ref
+  BRANCH="${remote_ref##refs/heads/}"
+
+  # Skip new branch pushes (remote_sha is all zeros)
+  if [[ "$remote_sha" == "0000000000000000000000000000000000000000" ]]; then
+    continue
+  fi
+
+  # Skip delete pushes (local_sha is all zeros)
+  if [[ "$local_sha" == "0000000000000000000000000000000000000000" ]]; then
+    continue
+  fi
+
+  # Check if this is a force push (non-fast-forward)
+  # A force push is detected when remote_sha is NOT an ancestor of local_sha
+  IS_FF=$(git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null && echo "yes" || echo "no")
+
+  if [[ "$IS_FF" == "no" ]]; then
+    # This is a force push -- check if it targets a shared branch
+    IS_SHARED="no"
+    for sb in $SHARED_BRANCHES; do
+      if [[ "$BRANCH" == "$sb" ]]; then
+        IS_SHARED="yes"
+        echo "[pre-push] BLOCKED: Force-push to shared branch '$BRANCH' detected!" >&2
+        echo "[pre-push] This is a protected branch. Use a PR or regular push instead." >&2
+        echo "[pre-push] Override with: DIDIO_ALLOW_FORCE_PUSH=1 git push --force" >&2
+
+        if [[ "${DIDIO_ALLOW_FORCE_PUSH:-0}" != "1" ]]; then
+          exit 1
+        else
+          echo "[pre-push] WARNING: Force-push override active (DIDIO_ALLOW_FORCE_PUSH=1)" >&2
+        fi
+        break
+      fi
+    done
+
+    # Non-shared branch force push: warn only
+    if [[ "$IS_SHARED" == "no" ]]; then
+      echo "[pre-push] WARNING: Force-push to '$BRANCH' (non-shared, allowed)" >&2
+    fi
+  fi
+done
+
+exit 0

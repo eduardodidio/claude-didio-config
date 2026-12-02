@@ -63,6 +63,7 @@ case "$SUBCMD" in
   install-graphify)  exec "$DIDIO_HOME/bin/didio-install-graphify.sh" "$@" ;;
   rtk)               exec "$DIDIO_HOME/bin/didio-rtk.sh" "$@" ;;
   install-rtk)       exec "$DIDIO_HOME/bin/didio-install-rtk.sh" "$@" ;;
+  install-hooks)     exec bash "$DIDIO_HOME/bin/didio-install-hooks.sh" "$@" ;;
   action-listener)   exec "$DIDIO_HOME/bin/didio-action-listener.sh" "$@" ;;
   post-review)       exec "$DIDIO_HOME/bin/didio-post-review.sh" "$@" ;;
   flag)              exec "$DIDIO_HOME/bin/didio-flag.sh" "$@" ;;
@@ -94,6 +95,8 @@ case "$SUBCMD" in
   autonomy-check)    exec bash "$DIDIO_HOME/lib/autonomy-gate.sh" "$@" ;;
   rework-report)     exec bash "$DIDIO_HOME/lib/rework-tracker.sh" "$@" ;;
   lint-diagrams)     exec bash "$DIDIO_HOME/lib/diagram-linter.sh" "$@" ;;
+  guardrail-scan)    exec bash "$DIDIO_HOME/lib/guardrail-scanner.sh" "$@" ;;
+  pre-review)        exec bash "$DIDIO_HOME/lib/pre-review-checks.sh" "$@" ;;
   blackhawk)
     BH_SUB="${1:-}"
     shift || true
@@ -1044,6 +1047,11 @@ Usage:
 
   didio install-rtk
       Install the RTK CLI. Does NOT auto-run 'rtk init -g' (manual step).
+
+  didio install-hooks
+      Install git pre-commit hooks from .githooks/ directory.
+      Blocks commits containing secrets, sensitive files, or guardrail bypasses.
+      Opt-in only — hooks are NOT auto-installed.
 
   didio post-review <feature-id>
       Run post-work review gate after QA completes. Handler reviews the
