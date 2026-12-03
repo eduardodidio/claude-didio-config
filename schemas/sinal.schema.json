@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sinal de portao (board -> sessao)",
+  "description": "Contrato F93 do SIG-*.json novo. consumo e recusa existem so nos arquivos de consumidos/ e recusados/.",
+  "type": "object",
+  "required": ["id", "versao", "portao", "card", "alert_id", "autor", "ts", "expira", "nonce", "assinatura", "estado"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^SIG-\\d{8}-\\d{3,}$" },
+    "versao": { "type": "integer", "enum": [1] },
+    "portao": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[^\\r\\n]+$" },
+    "card": { "type": ["string", "null"], "pattern": "^[A-Z][A-Z0-9]+-\\d+$" },
+    "alert_id": { "type": ["string", "null"], "pattern": "^ALT-\\d{8}-\\d{3}$" },
+    "autor": { "type": "string", "enum": ["board-operador"] },
+    "ts": { "type": "string", "format": "date-time" },
+    "expira": { "type": "string", "format": "date-time" },
+    "nonce": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "assinatura": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "estado": { "type": "string", "enum": ["novo", "consumido", "executado", "recusado"] }
+  }
+}

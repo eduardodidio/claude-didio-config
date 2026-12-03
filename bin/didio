@@ -4,6 +4,7 @@
 set -euo pipefail
 
 DIDIO_HOME="${DIDIO_HOME:-$HOME/.claude-didio-config}"
+PROJECT_ROOT="${PROJECT_ROOT:-${DIDIO_PROJECT_ROOT:-$PWD}}"  # F93: blackhawk status/queue sob set -u
 
 # --- Config validation (F49) ---
 SKIP_VALIDATION="${DIDIO_SKIP_VALIDATION:-0}"
@@ -244,6 +245,9 @@ else:
     ;;
   board|dashboard)
     python3 "$DIDIO_HOME/bin/didio-board-server.py" "$@"
+    ;;
+  sinais)
+    python3 -I "$DIDIO_HOME/bin/didio-sinais.py" "$@"
     ;;
   llm)
     exec "$DIDIO_HOME/bin/didio-llm.sh" "$@"

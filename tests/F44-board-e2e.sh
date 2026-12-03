@@ -83,8 +83,8 @@ fi
 # --- Test 3: GET /api/warroom returns valid JSON with cards and counts ---
 WR_BODY=$(curl -s "http://localhost:$PORT/api/warroom")
 WR_CARDS=$(echo "$WR_BODY" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d['cards']),len(d['counts']))" 2>/dev/null)
-if [ "$WR_CARDS" = "3 6" ]; then
-  ok 3 "GET /api/warroom returns 3 cards and 6 count keys"
+if [ "$WR_CARDS" = "3 8" ]; then
+  ok 3 "GET /api/warroom returns 3 cards and 8 count keys"
 else
   fail 3 "GET /api/warroom unexpected: $WR_CARDS"
 fi

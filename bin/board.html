@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Black Hawk | Board</title>
+<link rel="icon" type="image/jpeg" href="/assets/hawk.jpg">
 <script>
   // Apply theme before paint to avoid flash
   (function(){
@@ -273,7 +274,7 @@ header{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12p
 
   // --- Render boards ---
   function renderWarroom(){
-    var cols=[['incoming','Incoming','var(--text-muted)'],['triaging','Triaging','var(--yellow)'],['needs_input','Assessed','var(--accent)'],['promoted','Promoted','var(--green)'],['deferred','Deferred','var(--text-dim)'],['archived','Archived','var(--text-dim)']];
+    var cols=[['incoming','Incoming','var(--text-muted)'],['triaging','Triaging','var(--yellow)'],['needs_input','Assessed','var(--accent)'],['promoted','Promoted','var(--green)'],['published','Published','var(--green)'],['deferred','Deferred','var(--text-dim)'],['archived','Archived','var(--text-dim)']];
     document.getElementById('board-warroom').innerHTML = cols.map(function(c){
       var cards = wr.cards.filter(function(x){return(x.status||'incoming')===c[0]});
       return '<div class="col"><div class="col-h" style="border-top:3px solid '+c[2]+'"><span>'+c[1]+'</span><span class="col-cnt">'+cards.length+'</span></div>'
@@ -302,7 +303,7 @@ header{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12p
 
   function updateStats(){
     var el=document.getElementById('stats');
-    if(cur==='warroom'){var c=wr.counts||{};el.innerHTML='<b>'+(c.incoming||0)+'</b> incoming &middot; <b>'+(c.promoted||0)+'</b> promoted &middot; <b>'+(c.deferred||0)+'</b> deferred &middot; <b>'+wr.total+'</b> total'}
+    if(cur==='warroom'){var c=wr.counts||{};el.innerHTML='<b>'+(c.incoming||0)+'</b> incoming &middot; <b>'+(c.promoted||0)+'</b> promoted &middot; <b>'+(c.published||0)+'</b> published &middot; <b>'+(c.deferred||0)+'</b> deferred &middot; <b>'+wr.total+'</b> total'}
     else{var c=pl.counts||{};el.innerHTML='<b>'+(c.running||0)+'</b> running &middot; <b>'+(c.done||0)+'</b> done &middot; <b>'+(c.failed||0)+'</b> failed'}
   }
 
@@ -592,6 +593,7 @@ header{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12p
     .then(function(d){
       if(d.ok){
         showToast('Alert approved'+(d.suggestion?' — '+d.suggestion:''));
+        setTimeout(function(){showToast(d.sinal?('sinal '+d.sinal+' gravado — a sessão confere e segue'):('sem sinal: '+(d.sinal_motivo||'desconhecido')),d.sinal?undefined:'var(--yellow)')},400);
         fetchAlerts();
       } else { showToast('Error: '+(d.error||'unknown'),'var(--red)'); }
     }).catch(function(e){showToast('Error: '+e.message,'var(--red)')});

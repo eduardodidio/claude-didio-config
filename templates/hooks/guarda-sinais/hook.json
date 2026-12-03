@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|NotebookEdit|Read",
+        "hooks": [
+          { "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guarda_sinais.py\"",
+            "onFailure": "block" }
+        ]
+      }
+    ]
+  }
+}

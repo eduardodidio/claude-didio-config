@@ -51,12 +51,16 @@ fi
 # ---------------------------------------------------------------------------
 
 TRIAGE_LIB="$PROJECT_ROOT/lib/blackhawk-triage.sh"
+# F93: fora da raiz do framework, cair para a lib instalada em DIDIO_HOME
+if [[ ! -f "$TRIAGE_LIB" && -f "$DIDIO_HOME/lib/blackhawk-triage.sh" ]]; then
+  TRIAGE_LIB="$DIDIO_HOME/lib/blackhawk-triage.sh"
+fi
 if [[ -f "$TRIAGE_LIB" ]]; then
   # shellcheck disable=SC1090
   source "$TRIAGE_LIB"
 else
   echo "[blackhawk-triage] ERROR: lib/blackhawk-triage.sh not found" >&2
-  echo "  Expected at: $TRIAGE_LIB" >&2
+  echo "  Expected at: $TRIAGE_LIB (or $DIDIO_HOME/lib/blackhawk-triage.sh); check DIDIO_HOME" >&2
   exit 2
 fi
 

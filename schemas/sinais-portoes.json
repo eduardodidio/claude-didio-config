@@ -1,0 +1,20 @@
+{
+  "versao": 1,
+  "consumo_ligado_padrao": false,
+  "lista": [
+    { "id": "L1", "regex": "^G-F\\d{2,3}-PLANO$", "exemplo": "G-F12-PLANO" },
+    { "id": "L2", "regex": "^G-F\\d{2,3}-SEGUIR(-[A-Z0-9]{1,20})?$", "exemplo": "G-F12-SEGUIR-W2" }
+  ],
+  "exclusoes": [
+    { "id": "E1", "regex": "SECRET", "cobre": "gravacao de secret" },
+    { "id": "E2", "regex": "HOMOLOG|STAGING", "cobre": "ambientes intermediarios" },
+    { "id": "E3", "regex": "MERGE", "cobre": "qualquer merge" },
+    { "id": "E4", "regex": "COLEGA|ALHEIO", "cobre": "item de terceiros" },
+    { "id": "E5", "regex": "PRD|PROD|PRODUCAO|PRODUÇÃO", "cobre": "producao" },
+    { "id": "E6", "regex": "JIRA|TICKET", "cobre": "escrita em tracker" },
+    { "id": "E7", "regex": "PUSH", "cobre": "push" },
+    { "id": "E8", "regex": "LIGAR", "cobre": "ligar o consumo e afins" },
+    { "id": "E9", "regex": "APLICAR|DESTRUIR|APAGAR|DELETE", "cobre": "acoes destrutivas" },
+    { "id": "E10", "regex": "DEPLOY|RELEASE|MUDANCA|MUDANÇA", "cobre": "publicacao e mudanca" }
+  ]
+}

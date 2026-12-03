@@ -25,6 +25,7 @@ from urllib.parse import parse_qs, urlparse
 
 PROJECT_ROOT = Path(os.environ.get("DIDIO_PROJECT_ROOT", os.getcwd()))
 SCRIPT_DIR = Path(__file__).resolve().parent
+ASSETS_DIR = SCRIPT_DIR / "assets"
 SERVER_START_TIME = 0
 ENABLED_VIEWS = None  # None = all views enabled; set via --views flag
 
@@ -47,7 +48,7 @@ def get_warroom_data():
     """Read warroom cards and compute counts by status."""
     cards_dir = PROJECT_ROOT / "logs" / "warroom" / "cards"
     cards = read_json_files(cards_dir / "*.json")
-    statuses = ["incoming", "triaging", "promoted", "deferred", "archived", "needs_input", "triage_failed"]
+    statuses = ["incoming", "triaging", "promoted", "published", "deferred", "archived", "needs_input", "triage_failed"]
     counts = {s: 0 for s in statuses}
     for card in cards:
         status = card.get("status", "incoming")
@@ -139,6 +140,16 @@ def _get_schema():
     import importlib.util
     schema_path = SCRIPT_DIR.parent / "lib" / "didio_schema.py"
     spec = importlib.util.spec_from_file_location("didio_schema", schema_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _get_emissor():
+    """Lazy import of the F93 signal emitter from lib/ (relative to script, not PROJECT_ROOT)."""
+    import importlib.util
+    path = SCRIPT_DIR.parent / "lib" / "didio_sinais_emissor.py"
+    spec = importlib.util.spec_from_file_location("didio_sinais_emissor", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -282,6 +293,20 @@ class BoardHandler(BaseHTTPRequestHandler):
         except FileNotFoundError:
             self.send_error(404, "board.html not found")
 
+    def send_file(self, nome, content_type):
+        """Send a fixed-name file from ASSETS_DIR (no URL-derived path)."""
+        try:
+            body = (ASSETS_DIR / nome).read_bytes()
+        except OSError:
+            self.send_error(404, "asset not found")
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "max-age=86400")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
@@ -290,6 +315,8 @@ class BoardHandler(BaseHTTPRequestHandler):
             self.send_html(SCRIPT_DIR / "dashboard.html")
         elif path == "/board.html":
             self.send_html(SCRIPT_DIR / "board.html")
+        elif path in ("/favicon.ico", "/assets/hawk.jpg"):
+            self.send_file("hawk.jpg", "image/jpeg")
         elif path == "/api/status":
             import time as _time
             cards_dir = PROJECT_ROOT / "logs" / "warroom" / "cards"
@@ -608,6 +635,14 @@ class BoardHandler(BaseHTTPRequestHandler):
             resp = {"ok": True, "alert_id": alert_id}
             if suggestion.startswith("didio "):
                 resp["suggestion"] = suggestion
+            try:  # F93: o sinal nunca derruba a aprovacao do alerta
+                sig = _get_emissor().emitir(
+                    PROJECT_ROOT, alert.get("portao") or alert.get("frase"), alert.get("card_id"), alert_id)
+                resp["sinal"] = sig.get("sinal")
+                if sig.get("motivo"):
+                    resp["sinal_motivo"] = sig["motivo"]
+            except Exception:
+                resp["sinal"], resp["sinal_motivo"] = None, "erro_emissor"
             self.send_json(resp)
 
         elif path == "/api/alerts/reject":

@@ -25,7 +25,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 VALID_CARD_STATUSES = frozenset({
-    "incoming", "triaging", "promoted", "deferred", "archived",
+    "incoming", "triaging", "promoted", "published", "deferred", "archived",
     "needs_input", "triage_failed",
 })
 

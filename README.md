@@ -1185,6 +1185,48 @@ Zero regressions across all 12 dimensions. 124/124 test suite green.
 
 ---
 
+## Sinais do board (F93)
+
+O clique em **Aprovar** de um alerta no `didio board` (porta 8844) grava um **sinal assinado** em
+`<projeto>/logs/warroom/sinais/SIG-*.json`. O clique **nunca executa nada**: o servidor só emite o arquivo. Uma sessão
+orquestradora o enxerga (vigia) e o consome pela CLI `didio sinais`, com uso único atômico.
+
+- **Só `/api/alerts/approve` emite.** `approve-all`, `dismiss-all`, `reject`, `warroom/move`, `scheduler/approve` e
+  `/api/command` não gravam sinal. Portão excluído, fora da lista ou sem chave → sem arquivo e `emissao_negada` em
+  `eventos.jsonl`.
+- **Assinatura:** HMAC-SHA256 sobre os campos canônicos. A chave fica **fora do workspace**
+  (`didio sinais gerar-chave`, só o operador roda; imprime o caminho, nunca o valor). Chave ausente ou dentro do
+  workspace = falha fechada.
+- **Lista fechada** (`schemas/sinais-portoes.json`, genérica): só `G-Fnn-PLANO` e `G-Fnn-SEGUIR[-X]` podem ser
+  substituídos por clique. **Exclusões** (secret, homolog/staging, merge, terceiros, produção, tracker, push, ligar,
+  aplicar/destruir, deploy/release) sempre exigem frase digitada e vencem a lista. Cada projeto estende no **próprio**
+  `didio.config.json` (`board_sinais.lista_extra` e `board_sinais.exclusoes_extra`): extras só acrescentam, nunca
+  removem exclusões da base; regex inválida ou id repetido = falha fechada (`portoes_invalidos`).
+  Todo sinal sai com `exige_conferencia_responsavel: true`.
+- **Flag `board_sinais.consumo_ligado`** em `didio.config.json` do projeto, **padrão `false`**: com ela desligada,
+  `didio sinais consumir` sai 3 sem mover arquivo.
+
+| Subcomando | Saída | Exit |
+|---|---|---|
+| `didio sinais listar [--json] [--todos]` | novos (ou todos) com `valido`/`motivo` | 0 |
+| `didio sinais validar <id> [--json]` | resultado da validação | 0 válido, 4 inválido |
+| `didio sinais consumir <id> [--terminal T] [--json]` | sinal consumido | 0, 3 flag off, 4 inválido, 5 já consumido |
+| `didio sinais marcar-executado <id> --resultado R [--nota N]` | registro | 0, 6 não consumido/já executado |
+| `didio sinais gerar-chave [--destino P]` | caminho, nunca o valor | 0, 7 já existe/destino no workspace |
+| `didio sinais estado` | flag, chave presente (SIM/NÃO), contagens | 0 |
+
+- **Hook `guarda-sinais`** (`templates/hooks/guarda-sinais/`): `PreToolUse` que bloqueia POST na porta do board,
+  escrita em `logs/warroom/sinais/` e leitura da chave. Instalação manual, só com OK do ENG (ver o README do hook).
+- **Coluna `published`:** o status Jira "em produção" passa a ter coluna própria no War Room (schema, `didio_schema`,
+  servidor e `board.html`).
+- **Vigia:** o projeto chama `<didio> sinais listar --json`; `--didio` deve apontar para o `didio` real, porque
+  `bin/didio-sinais.py` direto não aceita o token `sinais`.
+- **Correções junto:** `didio blackhawk status`/`queue` rodam sem `PROJECT_ROOT` exportado e `triage` acha as libs por
+  `DIDIO_HOME`. Favicon do falcão no board e no Command Center.
+- **Risco residual:** agente e board rodam com o mesmo usuário do SO; um agente que contorne o hook pode ler a chave e
+  forjar sinal. A defesa é em camadas (hook, HMAC, flag desligada, lista e exclusões, auditoria, conferência do
+  responsável), não isolamento forte. Veja [ADR 0023](docs/adr/0023-board-sinais-assinados.md).
+
 ## Rate-limit recovery
 
 Quando o Anthropic API responde com rate-limit no meio de uma Wave,
