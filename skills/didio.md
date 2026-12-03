@@ -89,12 +89,12 @@ opção mais próxima do menu numerado (1–24) abaixo.
    Rode type-check e testes ao final.
 
    **Fase 3 — TechLead (Review):** Após implementar, revise TODO o código
-   produzido seguindo `agents/prompts/review-tasks.md`. Classifique cada
+   produzido seguindo `agents/prompts/techlead.md`. Classifique cada
    achado como BLOCKING / IMPORTANT / MINOR. Se houver BLOCKING, corrija
    antes de avançar. Apresente o resultado ao usuário.
 
    **Fase 4 — QA (Validação):** Após o review, valide seguindo
-   `agents/prompts/qa-validate.md`. Rode testes (frontend e backend se
+   `agents/prompts/qa.md`. Rode testes (frontend e backend se
    aplicável). Reporte resultado final ao usuário.
 
    **A feature SÓ está concluída quando as 4 fases passarem.**
@@ -109,9 +109,9 @@ opção mais próxima do menu numerado (1–24) abaixo.
    Rode type-check e testes.
 
    **Fase 2 — TechLead (Review):** Revise o código da correção seguindo
-   `agents/prompts/review-tasks.md`. Corrija achados BLOCKING.
+   `agents/prompts/techlead.md`. Corrija achados BLOCKING.
 
-   **Fase 3 — QA (Validação):** Valide seguindo `agents/prompts/qa-validate.md`.
+   **Fase 3 — QA (Validação):** Valide seguindo `agents/prompts/qa.md`.
    Rode testes. Reporte resultado final.
 
    **Retrospectiva:** Se o QA passar (verdict=PASSED), a cerimônia de
@@ -121,7 +121,7 @@ opção mais próxima do menu numerado (1–24) abaixo.
 
 3. **🔍 Revisar código desta branch (só TechLead)**
    Leia os commits recentes da branch (`git log --oneline -10` e `git diff main...HEAD`).
-   Revise o código seguindo `agents/prompts/review-tasks.md`.
+   Revise o código seguindo `agents/prompts/techlead.md`.
    Classifique cada achado como BLOCKING / IMPORTANT / MINOR.
    Apresente o resultado ao usuário.
 

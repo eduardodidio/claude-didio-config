@@ -176,6 +176,16 @@ def format_line(p: dict, color: bool | None = None) -> str:
 
 
 def main() -> int:
+    # Force UTF-8 stdout/stderr so status lines with emoji don't crash on
+    # platforms whose console defaults to a legacy codepage (e.g. Windows
+    # cp1252, which cannot encode characters like the chart emoji).
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(encoding="utf-8")
+            except (ValueError, OSError):
+                pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", required=True)
     ap.add_argument("--feature")

@@ -14,7 +14,9 @@ import re
 import sys
 import tempfile
 
-VALID_KINDS = {"command", "role-prompt", "subagent"}
+# "internal": source-only skills (e.g. *-legacy.md fallbacks) that other skills
+# read directly from skills/. They are validated but never compiled/emitted.
+VALID_KINDS = {"command", "role-prompt", "subagent", "internal"}
 VALID_TARGETS = {"claude", "codex"}
 CLI_TARGETS = {"claude", "codex", "all"}
 
@@ -184,7 +186,7 @@ def write_atomic(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".compile-skills-")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
             f.write(content)
         os.replace(tmp_path, path)
     except Exception:
@@ -249,6 +251,9 @@ def compile_target(target, skill_files, skills_dir, output_root, codex_prompts_d
             continue
 
         kind = meta["kind"]
+
+        if kind == "internal":
+            continue
 
         if target == "codex" and kind == "subagent":
             print(f"[compile-skills] skip codex: {meta['name']} (subagent)")

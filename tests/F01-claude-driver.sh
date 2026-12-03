@@ -47,6 +47,8 @@ trap 'rm -rf "$STUB_DIR"' EXIT
 cat > "$STUB_DIR/claude" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" > "$STUB_ARGS_FILE"
+# The driver delivers the prompt via STDIN (Windows argv ~32 KB limit).
+cat > "$STUB_ARGS_FILE.stdin"
 echo '{"type":"system","subtype":"init"}'
 echo '{"type":"result","subtype":"success"}'
 exit "${STUB_EXIT_CODE:-0}"
@@ -72,9 +74,10 @@ export STUB_EXIT_CODE=0
 EXIT_CODE=$?
 
 ARGS="$(cat "$STUB_ARGS_FILE")"
-EXPECTED_ARGS='-p hello world --output-format stream-json --verbose --model sonnet --fallback-model haiku --effort high --dangerously-skip-permissions --allowedTools Edit Write MultiEdit Read Bash Glob Grep'
+EXPECTED_ARGS='--output-format stream-json --verbose --model sonnet --fallback-model haiku --effort high --dangerously-skip-permissions --allowedTools Edit Write MultiEdit Read Bash Glob Grep -p'
 assert_eq "happy path: exit code 0" "0" "$EXIT_CODE"
 assert_eq "happy path: golden flag set (AC3)" "$EXPECTED_ARGS" "$ARGS"
+assert_eq "happy path: prompt delivered via stdin, not argv" "hello world" "$(cat "$STUB_ARGS_FILE.stdin")"
 assert_contains "happy path: NDJSON written to log file" "$(cat "$LOG_FILE")" '"type":"system"'
 if [[ "$ARGS" == *"--effort high"* ]]; then
   PASS=$((PASS + 1))
@@ -101,7 +104,7 @@ export STUB_EXIT_CODE=0
 EXIT_CODE=$?
 
 ARGS="$(cat "$STUB_ARGS_FILE")"
-EXPECTED_ARGS='-p hello world --output-format stream-json --verbose --effort high --dangerously-skip-permissions --allowedTools Edit Write MultiEdit Read Bash Glob Grep'
+EXPECTED_ARGS='--output-format stream-json --verbose --effort high --dangerously-skip-permissions --allowedTools Edit Write MultiEdit Read Bash Glob Grep -p'
 assert_eq "edge case: exit code 0" "0" "$EXIT_CODE"
 assert_eq "edge case: no --model/--fallback-model when empty" "$EXPECTED_ARGS" "$ARGS"
 

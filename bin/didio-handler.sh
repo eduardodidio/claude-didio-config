@@ -89,9 +89,22 @@ if [[ ! -f "$REQUEST_FILE" ]]; then
   exit 2
 fi
 
-# Copy request to _requests/ for audit trail
+# Copy request to _requests/ for audit trail.
+#
+# 2026-09-21 — copia CONDICIONAL. Quando o request ja vive em _requests/ (caso
+# de todo run do pipeline), o `cp` incondicional gerava uma duplicata
+# byte-a-byte a cada execucao (metade (a) do defeito D1 em
+# claude_zuul/logs/decisions/D-20260918-001-resolucao.md). Se ja esta em
+# _requests/, o proprio arquivo E a trilha de auditoria.
 TS="$(date +%Y%m%d-%H%M%S)"
-cp "$REQUEST_FILE" "$REQUESTS_DIR/${FEATURE}-${TS}.md"
+REQUEST_DIR_ABS="$(cd "$(dirname "$REQUEST_FILE")" && pwd -P)"
+REQUESTS_DIR_ABS="$(cd "$REQUESTS_DIR" && pwd -P)"
+
+if [[ "$REQUEST_DIR_ABS" == "$REQUESTS_DIR_ABS" ]]; then
+  echo "[didio-handler] request ja esta em _requests/, nao duplicando: $REQUEST_FILE" >&2
+else
+  cp "$REQUEST_FILE" "$REQUESTS_DIR/${FEATURE}-${TS}.md"
+fi
 
 echo "[didio-handler] spawning Handler for $FEATURE..." >&2
 
