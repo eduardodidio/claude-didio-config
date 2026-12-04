@@ -105,14 +105,26 @@ gather_knowledge() {
   local sources
   sources="$(_ot_config_val "blackhawk.knowledge_sources" "adr,learnings")"
 
+  # Max context size in bytes (configurable, default 50 KB)
+  local max_ctx_bytes
+  max_ctx_bytes="$(_ot_config_val "blackhawk.max_context_bytes" "51200")"
+
+  # Per-section line limits (keep context focused, not exhaustive)
+  local adr_lines=10          # title + decision summary per ADR
+  local learnings_lines=15    # key patterns per role
+  local readme_lines=5        # title + goal per feature
+  local decision_lines=8      # compact JSON per decision
+  local governance_lines=8    # compact JSON per review
+
   cat > "$ctx_file" <<'HEADER'
-# Triage Context (auto-generated)
+# Triage Context (auto-generated, summarized)
 
 This context was gathered for the Black Hawk Alpha triage session.
+Each source is truncated to key lines for efficiency.
 
 HEADER
 
-  # -- ADRs --
+  # -- ADRs (title + decision only) --
   if [[ "$sources" == *"adr"* ]] || true; then
     echo "## Architecture Decision Records" >> "$ctx_file"
     echo "" >> "$ctx_file"
@@ -120,7 +132,7 @@ HEADER
       for adr in "$_OT_PROJECT_ROOT"/docs/adr/*.md; do
         echo "### $(basename "$adr")" >> "$ctx_file"
         echo "" >> "$ctx_file"
-        cat "$adr" >> "$ctx_file"
+        head -"$adr_lines" "$adr" >> "$ctx_file"
         echo "" >> "$ctx_file"
         echo "---" >> "$ctx_file"
         echo "" >> "$ctx_file"
@@ -131,7 +143,7 @@ HEADER
     fi
   fi
 
-  # -- Agent learnings --
+  # -- Agent learnings (truncated per file) --
   if [[ "$sources" == *"learnings"* ]]; then
     echo "## Agent Learnings" >> "$ctx_file"
     echo "" >> "$ctx_file"
@@ -139,7 +151,7 @@ HEADER
       for learn in "$_OT_PROJECT_ROOT"/memory/agent-learnings/*.md; do
         echo "### $(basename "$learn")" >> "$ctx_file"
         echo "" >> "$ctx_file"
-        cat "$learn" >> "$ctx_file"
+        head -"$learnings_lines" "$learn" >> "$ctx_file"
         echo "" >> "$ctx_file"
         echo "---" >> "$ctx_file"
         echo "" >> "$ctx_file"
@@ -150,16 +162,14 @@ HEADER
     fi
   fi
 
-  # -- Feature READMEs (always, for dedup) --
+  # -- Feature READMEs (title + goal only, for dedup detection) --
   echo "## Existing Features" >> "$ctx_file"
   echo "" >> "$ctx_file"
   if compgen -G "$_OT_FEATURES_DIR/*/F*-README.md" > /dev/null 2>&1; then
     for readme in "$_OT_FEATURES_DIR"/*/F*-README.md; do
       echo "### $(basename "$(dirname "$readme")")" >> "$ctx_file"
       echo "" >> "$ctx_file"
-      head -20 "$readme" >> "$ctx_file"
-      echo "" >> "$ctx_file"
-      echo "---" >> "$ctx_file"
+      head -"$readme_lines" "$readme" >> "$ctx_file"
       echo "" >> "$ctx_file"
     done
   else
@@ -167,15 +177,15 @@ HEADER
     echo "" >> "$ctx_file"
   fi
 
-  # -- Recent decisions (last 10) --
+  # -- Recent decisions (last 5, truncated) --
   echo "## Recent Decisions" >> "$ctx_file"
   echo "" >> "$ctx_file"
   if compgen -G "$_OT_PROJECT_ROOT/logs/decisions/D-*.json" > /dev/null 2>&1; then
     # shellcheck disable=SC2012
-    ls -t "$_OT_PROJECT_ROOT"/logs/decisions/D-*.json 2>/dev/null | head -10 | while read -r dfile; do
+    ls -t "$_OT_PROJECT_ROOT"/logs/decisions/D-*.json 2>/dev/null | head -5 | while read -r dfile; do
       echo "### $(basename "$dfile")" >> "$ctx_file"
       echo '```json' >> "$ctx_file"
-      cat "$dfile" >> "$ctx_file"
+      head -"$decision_lines" "$dfile" >> "$ctx_file"
       echo '```' >> "$ctx_file"
       echo "" >> "$ctx_file"
     done
@@ -184,15 +194,15 @@ HEADER
     echo "" >> "$ctx_file"
   fi
 
-  # -- Recent governance reviews (last 10) --
+  # -- Recent governance reviews (last 5, truncated) --
   echo "## Recent Governance Reviews" >> "$ctx_file"
   echo "" >> "$ctx_file"
   if compgen -G "$_OT_PROJECT_ROOT/logs/governance/G-*.json" > /dev/null 2>&1; then
     # shellcheck disable=SC2012
-    ls -t "$_OT_PROJECT_ROOT"/logs/governance/G-*.json 2>/dev/null | head -10 | while read -r gfile; do
+    ls -t "$_OT_PROJECT_ROOT"/logs/governance/G-*.json 2>/dev/null | head -5 | while read -r gfile; do
       echo "### $(basename "$gfile")" >> "$ctx_file"
       echo '```json' >> "$ctx_file"
-      cat "$gfile" >> "$ctx_file"
+      head -"$governance_lines" "$gfile" >> "$ctx_file"
       echo '```' >> "$ctx_file"
       echo "" >> "$ctx_file"
     done
@@ -201,7 +211,34 @@ HEADER
     echo "" >> "$ctx_file"
   fi
 
-  echo "[blackhawk-triage] Knowledge context written to $ctx_file" >&2
+  # -- Hard cap: truncate if context exceeds max_ctx_bytes --
+  local ctx_size
+  ctx_size=$(wc -c < "$ctx_file")
+  if [[ $ctx_size -gt $max_ctx_bytes ]]; then
+    echo "[blackhawk-triage] WARN: context ${ctx_size}B exceeds cap ${max_ctx_bytes}B -- truncating" >&2
+    local total_lines
+    total_lines=$(wc -l < "$ctx_file")
+    # Binary search for the line count that fits within the byte cap
+    local lo=1 hi=$total_lines mid
+    while [[ $lo -lt $hi ]]; do
+      mid=$(( (lo + hi + 1) / 2 ))
+      local mid_size
+      mid_size=$(head -n "$mid" "$ctx_file" | wc -c)
+      if [[ $mid_size -le $max_ctx_bytes ]]; then
+        lo=$mid
+      else
+        hi=$((mid - 1))
+      fi
+    done
+    head -n "$lo" "$ctx_file" > "${ctx_file}.tmp"
+    mv "${ctx_file}.tmp" "$ctx_file"
+    echo "" >> "$ctx_file"
+    echo "_[Context truncated at ${max_ctx_bytes}B cap]_" >> "$ctx_file"
+  fi
+
+  local final_size
+  final_size=$(wc -c < "$ctx_file")
+  echo "[blackhawk-triage] Knowledge context written to $ctx_file (${final_size}B)" >&2
   echo "$ctx_file"
 }
 

@@ -46,22 +46,35 @@ fi
 
 MODEL="${DIDIO_MODEL:-gpt-4o}"
 
-# Build the request JSON. The prompt is passed as a single user message.
-# python3 is used for safe JSON encoding of the prompt (which may contain
-# quotes, newlines, and special characters).
-REQUEST_JSON="$(python3 -c "
-import json, os
-prompt = os.environ.get('DIDIO_PROMPT', '')
-model = os.environ.get('MODEL', 'gpt-4o')
+# Build the request JSON. The prompt is read from DIDIO_PROMPT_FILE (or the
+# env var as fallback) and written to a temp file for curl -d @file, avoiding
+# ARG_MAX limits on the command line.
+_prompt_src="${DIDIO_PROMPT_FILE:-}"
+_cleanup_prompt=""
+if [[ -z "$_prompt_src" || ! -f "$_prompt_src" ]]; then
+  _prompt_src="$(mktemp "${TMPDIR:-/tmp}/didio-openai-prompt.XXXXXX")"
+  printf '%s' "$DIDIO_PROMPT" > "$_prompt_src"
+  _cleanup_prompt="$_prompt_src"
+fi
+
+_req_file="$(mktemp "${TMPDIR:-/tmp}/didio-openai-req.XXXXXX")"
+
+python3 -c "
+import json, sys
+with open(sys.argv[1], 'r', encoding='utf-8') as f:
+    prompt = f.read()
+model = sys.argv[2]
 req = {
     'model': model,
     'messages': [{'role': 'user', 'content': prompt}],
     'temperature': 0.7,
     'max_tokens': 16384
 }
-print(json.dumps(req))
-" 2>/dev/null)" || {
+with open(sys.argv[3], 'w', encoding='utf-8') as out:
+    json.dump(req, out)
+" "$_prompt_src" "$MODEL" "$_req_file" 2>/dev/null || {
   printf '{"type":"error","provider":"openai","message":"failed to build request JSON"}\n' >> "$DIDIO_LOG_FILE" 2>&1
+  rm -f "$_req_file" "$_cleanup_prompt"
   exit 1
 }
 
@@ -72,10 +85,12 @@ curl -s -w '\n' \
   -X POST "${OPENAI_BASE_URL}/chat/completions" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer ${OPENAI_API_KEY}" \
-  -d "$REQUEST_JSON" \
+  -d @"$_req_file" \
   > "$DIDIO_LOG_FILE" 2>&1
 EXIT_CODE=$?
 set -e
+
+rm -f "$_req_file" "$_cleanup_prompt"
 
 # Append a metadata line for log compatibility
 {

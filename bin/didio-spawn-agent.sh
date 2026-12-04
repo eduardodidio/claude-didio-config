@@ -298,6 +298,11 @@ export DIDIO_LOG_FILE="$LOG_FILE"
 export DIDIO_PROJECT_ROOT="$PROJECT_ROOT"
 export DIDIO_AGENT=1
 # F01-T07 — driver contract env vars (see drivers/DRIVER_CONTRACT.md)
+# Write prompt to a temp file to avoid ARG_MAX limits (~24 KB on MINGW/Windows).
+# Drivers read from DIDIO_PROMPT_FILE; DIDIO_PROMPT kept for backward compat.
+DIDIO_PROMPT_FILE="$(mktemp "${TMPDIR:-/tmp}/didio-prompt-${RUN_ID}.XXXXXX")"
+printf '%s' "$FULL_PROMPT" > "$DIDIO_PROMPT_FILE"
+export DIDIO_PROMPT_FILE
 export DIDIO_PROMPT="$FULL_PROMPT"
 export DIDIO_MODEL="$AGENT_MODEL"
 export DIDIO_FALLBACK="$AGENT_FALLBACK"
@@ -464,5 +469,8 @@ if [[ -f "$PROGRESS_LIB" ]]; then
   source "$PROGRESS_LIB"
   didio_feature_progress "$FEATURE" >&2 || true
 fi
+
+# Cleanup prompt temp file
+[[ -n "${DIDIO_PROMPT_FILE:-}" ]] && rm -f "$DIDIO_PROMPT_FILE"
 
 exit $EXIT_CODE

@@ -22,9 +22,23 @@ set -uo pipefail
 # with an isolated prompt — no shared runtime resources.
 unset CLAUDECODE 2>/dev/null || true
 
+# Read the prompt from a temp file (DIDIO_PROMPT_FILE) to avoid ARG_MAX
+# limits on the command line (~24 KB on MINGW/Windows). The prompt is piped
+# via stdin so it never touches the argument list.
+_prompt_src=""
+_cleanup_prompt=""
+if [[ -n "${DIDIO_PROMPT_FILE:-}" && -f "$DIDIO_PROMPT_FILE" ]]; then
+  _prompt_src="$DIDIO_PROMPT_FILE"
+else
+  # Fallback: write env var to a temp file
+  _prompt_src="$(mktemp "${TMPDIR:-/tmp}/didio-claude-prompt.XXXXXX")"
+  printf '%s' "$DIDIO_PROMPT" > "$_prompt_src"
+  _cleanup_prompt="$_prompt_src"
+fi
+
 set +e
-claude \
-  -p "$DIDIO_PROMPT" \
+cat "$_prompt_src" | claude \
+  -p \
   --output-format stream-json \
   --verbose \
   ${DIDIO_MODEL:+--model "$DIDIO_MODEL"} \
@@ -35,5 +49,7 @@ claude \
   > "$DIDIO_LOG_FILE" 2>&1
 EXIT_CODE=$?
 set -e
+
+[[ -n "$_cleanup_prompt" ]] && rm -f "$_cleanup_prompt"
 
 exit $EXIT_CODE
