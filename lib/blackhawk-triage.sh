@@ -498,8 +498,55 @@ locked_json_update(sys.argv[1], update)
       echo "triage_failed"
     fi
   else
-    echo "[blackhawk-triage] WARN: No assessment extracted for $card_id; leaving in triaging" >&2
-    python3 -c "
+    # The agent has tool access and may have written the assessment directly
+    # to the card JSON (via Write/Edit). Check the card file before falling
+    # back to the generic "needs_input" override.
+    local agent_wrote_assessment=""
+    agent_wrote_assessment="$(python3 -c "
+import json, sys
+with open(sys.argv[1], 'r', encoding='utf-8') as f:
+    d = json.load(f)
+a = d.get('overlord_assessment')
+if a and isinstance(a, dict):
+    rec = a.get('recommendation', '')
+    valid = ['promote', 'defer', 'archive', 'needs_input']
+    if rec in valid and a.get('rationale'):
+        print(rec)
+    else:
+        print('')
+else:
+    print('')
+" "$card_file" 2>/dev/null || echo "")"
+
+    if [[ -n "$agent_wrote_assessment" ]]; then
+      # Agent already updated the card — respect its assessment
+      echo "[blackhawk-triage] Agent wrote assessment directly to card $card_id (recommendation=$agent_wrote_assessment)" >&2
+
+      # Ensure status matches the recommendation
+      python3 -c "
+import json, sys, os
+sys.path.insert(0, os.path.join(os.environ.get('DIDIO_PROJECT_ROOT', os.getcwd()), 'lib'))
+from didio_filelock import locked_json_update
+
+def update(d):
+    a = d.get('overlord_assessment', {})
+    rec = a.get('recommendation', 'needs_input')
+    if rec == 'promote':
+        d['status'] = 'promoted'
+    elif rec == 'defer':
+        d['status'] = 'deferred'
+    elif rec == 'archive':
+        d['status'] = 'archived'
+    else:
+        d['status'] = rec
+    return rec
+
+rec = locked_json_update(sys.argv[1], update)
+print(rec)
+" "$card_file"
+    else
+      echo "[blackhawk-triage] WARN: No assessment extracted for $card_id; leaving as needs_input" >&2
+      python3 -c "
 import sys
 from didio_filelock import locked_json_update
 
@@ -514,11 +561,13 @@ def update(d):
         'knowledge_refs': [],
         'questions': ['Agent output could not be parsed. Please review manually.']
     }
+    d['status'] = 'needs_input'
     d['updated_at'] = now
 
 locked_json_update(sys.argv[1], update)
 " "$card_file" "$now"
-    echo "needs_input"
+      echo "needs_input"
+    fi
   fi
 
   # Cleanup temp files
